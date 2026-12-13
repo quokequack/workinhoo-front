@@ -122,43 +122,6 @@ footer .contato div {
   text-align: center;
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(32px);
-  transition:
-    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.reveal.reveal--visivel {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.reveal--delay-1 {
-  transition-delay: 0.1s;
-}
-
-.reveal--delay-2 {
-  transition-delay: 0.2s;
-}
-
-.reveal--delay-3 {
-  transition-delay: 0.3s;
-}
-
-.reveal--delay-4 {
-  transition-delay: 0.4s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
 @media (min-width: 768px) {
   footer {
     margin-top: 0;

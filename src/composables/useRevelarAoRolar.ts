@@ -1,19 +1,12 @@
 import { nextTick, onBeforeUnmount, onMounted, type Ref } from 'vue'
 
 interface OpcoesRevelar {
-  seletor?: string
-  classeVisivel?: string
   threshold?: number
   rootMargin?: string
 }
 
 export function useRevelarAoRolar(raiz: Ref<HTMLElement | null>, opcoes: OpcoesRevelar = {}) {
-  const {
-    seletor = '.reveal',
-    classeVisivel = 'reveal--visivel',
-    threshold = 0.15,
-    rootMargin = '0px',
-  } = opcoes
+  const { threshold = 0.12, rootMargin = '0px' } = opcoes
 
   let observer: IntersectionObserver | null = null
 
@@ -25,7 +18,7 @@ export function useRevelarAoRolar(raiz: Ref<HTMLElement | null>, opcoes: OpcoesR
       (entradas) => {
         entradas.forEach((entrada) => {
           if (entrada.isIntersecting) {
-            entrada.target.classList.add(classeVisivel)
+            entrada.target.classList.add('reveal--visivel')
             observer?.unobserve(entrada.target)
           }
         })
@@ -33,7 +26,7 @@ export function useRevelarAoRolar(raiz: Ref<HTMLElement | null>, opcoes: OpcoesR
       { threshold, rootMargin },
     )
 
-    raiz.value.querySelectorAll(seletor).forEach((el) => observer?.observe(el))
+    raiz.value.querySelectorAll('.reveal').forEach((el) => observer?.observe(el))
   })
 
   onBeforeUnmount(() => {
