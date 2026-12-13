@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { Prestador, BarraRating } from '@/types/prestador'
 import ModalAvaliarPrestador from '@/components/avaliacao/ModalAvaliarPrestador.vue'
+import ChamadaAba from '@/components/prestador/ChamadaAba.vue'
 import CarrosselDepoimentos from '@/components/avaliacao/CarrosselDepoimentos.vue'
 import MenuOrdenacao from '@/components/comum/MenuOrdenacao.vue'
 import { opcoesOrdemAvaliacoes, useOrdenacaoAvaliacoes } from '@/composables/useOrdenacaoAvaliacoes'
@@ -93,18 +94,12 @@ const barras = computed<BarraRating[]>(() => {
 
     <CarrosselDepoimentos titulo="O que os clientes dizem" :avaliacoes="avaliacoesOrdenadas" />
 
-    <div class="section-divider section-divider--bottom"></div>
-
-    <div class="avalie-banner">
-      <p class="avalie-banner__title">Sua experiência pode ajudar outras pessoas</p>
-      <p class="avalie-banner__desc">
-        Conte como foi o atendimento e ajude a comunidade a encontrar profissionais de confiança na
-        Workinhoo
-      </p>
-      <button class="btn btn-primary" type="button" @click="modalAvaliarAberto = true">
-        Avaliar prestador
-      </button>
-    </div>
+    <ChamadaAba
+      titulo="Sua experiência pode ajudar outras pessoas"
+      descricao="Conte como foi o atendimento e ajude a comunidade a encontrar profissionais de confiança na Workinhoo"
+      rotulo-botao="Avaliar prestador"
+      @acao="modalAvaliarAberto = true"
+    />
 
     <ModalAvaliarPrestador
       :aberto="modalAvaliarAberto"
@@ -234,101 +229,6 @@ const barras = computed<BarraRating[]>(() => {
   margin: 2.5rem 0;
 }
 
-.section-divider--bottom {
-  margin: 1.375rem 0 1.125rem;
-}
-
-.avalie-banner {
-  text-align: center;
-  padding: 0.375rem 0 0;
-  animation: fade-up 0.98s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.avalie-banner__title {
-  font-size: 1.5625rem;
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--color-neutral-dark);
-  margin-bottom: 0.625rem;
-  margin-top: 1.25rem;
-}
-
-.avalie-banner__desc {
-  font-size: 0.875rem;
-  color: var(--color-neutral-light);
-  margin-bottom: 1.125rem;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 12.125rem;
-  padding: 0.875rem 3.75rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition:
-    transform 180ms ease,
-    box-shadow 220ms ease,
-    background 180ms ease,
-    filter 180ms ease;
-  border: 0.125rem solid transparent;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    120deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.22) 38%,
-    transparent 72%
-  );
-  transform: translateX(-130%);
-  transition: transform 480ms ease;
-  z-index: 0;
-}
-
-.btn:hover::before {
-  transform: translateX(130%);
-}
-
-.btn > * {
-  position: relative;
-  z-index: 1;
-}
-
-.btn-primary {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-primary-dark) 92%, white) 0%,
-    var(--color-primary-dark) 100%
-  );
-  color: var(--color-neutral-light-white);
-  box-shadow: 0 0.875rem 1.5rem rgba(22, 29, 39, 0.12);
-}
-
-.btn-primary:hover {
-  background: linear-gradient(
-    180deg,
-    var(--color-primary-dark) 0%,
-    var(--color-primary-medium) 100%
-  );
-  transform: translateY(-0.125rem);
-  box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.16);
-  filter: saturate(1.03);
-}
-
-.btn-primary:active {
-  transform: scale(0.985);
-}
-
 @media (max-width: 67.5rem) {
   .avaliacoes-header {
     grid-template-columns: 1fr;
@@ -353,19 +253,6 @@ const barras = computed<BarraRating[]>(() => {
 
   .rating-summary__score {
     font-size: 3.5rem;
-  }
-
-  .btn {
-    padding: 0.875rem 2rem;
-    min-width: 100%;
-    width: 100%;
-    max-width: 18rem;
-  }
-
-  .avalie-banner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
   }
 }
 
@@ -394,10 +281,6 @@ const barras = computed<BarraRating[]>(() => {
   .rating-summary__total {
     font-size: 0.75rem;
   }
-
-  .avalie-banner__title {
-    font-size: 1.5rem;
-  }
 }
 
 @media (max-width: 30rem) {
@@ -408,38 +291,12 @@ const barras = computed<BarraRating[]>(() => {
   .rating-summary__score {
     font-size: 3.125rem;
   }
-
-  .avalie-banner__title {
-    font-size: 1.375rem;
-  }
-
-  .avalie-banner__desc {
-    font-size: 0.8125rem;
-  }
-
-  .btn {
-    max-width: 100%;
-    padding: 0.8125rem 1.25rem;
-  }
-}
-
-@media (hover: none) {
-  .btn-primary:hover {
-    transform: none;
-  }
-
-  .btn:hover::before {
-    transform: translateX(-130%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .panel-avaliacoes,
   .avaliacoes-header,
-  .avalie-banner,
-  .rating-bar-fill,
-  .btn,
-  .btn::before {
+  .rating-bar-fill {
     animation: none !important;
     transition: none !important;
   }

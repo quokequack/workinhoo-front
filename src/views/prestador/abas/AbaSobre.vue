@@ -111,7 +111,7 @@ const displayedBio = computed(() => {
             <div class="preco-valor">R$ {{ esp.precoBase.toFixed(2).replace('.', ',') }}</div>
           </div>
           <button
-            class="btn btn-primary"
+            class="btn-primario especialidade-botao"
             type="button"
             @click="abrirModalSolicitarOrcamento(esp.nome)"
           >
@@ -440,80 +440,6 @@ const displayedBio = computed(() => {
   color: var(--color-neutral-dark);
 }
 
-.btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  border-radius: 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background 220ms ease,
-    border-color 220ms ease,
-    filter 220ms ease;
-  border: 0.125rem solid transparent;
-  line-height: 1.5;
-  cursor: pointer;
-  overflow: hidden;
-  isolation: isolate;
-  min-height: 2.75rem;
-}
-
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    120deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.22) 35%,
-    transparent 70%
-  );
-  transform: translateX(-130%);
-  transition: transform 480ms ease;
-  z-index: 0;
-}
-
-.btn:hover::before {
-  transform: translateX(130%);
-}
-
-.btn > * {
-  position: relative;
-  z-index: 1;
-}
-
-.btn:active {
-  transform: scale(0.985);
-}
-
-.btn-primary {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-primary-dark) 92%, white) 0%,
-    var(--color-primary-dark) 100%
-  );
-  color: var(--color-neutral-light-white);
-  box-shadow: 0 0.625rem 1.5rem rgba(22, 29, 39, 0.1);
-}
-
-.btn-primary:hover {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-primary-dark) 86%, white) 0%,
-    var(--color-primary-medium) 100%
-  );
-  border-color: var(--color-primary-dark);
-  box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.14);
-  transform: translateY(-0.125rem);
-  filter: saturate(1.04);
-}
-
 @keyframes panel-fade-up {
   from {
     opacity: 0;
@@ -554,6 +480,10 @@ const displayedBio = computed(() => {
 }
 
 @media (max-width: 42.5rem) {
+  .especialidade-botao {
+    width: 100%;
+  }
+
   .sobre-grid {
     margin: 1.5rem 1rem;
     gap: 1rem;
@@ -591,10 +521,6 @@ const displayedBio = computed(() => {
   .especialidade-card__footer {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .btn {
-    width: 100%;
   }
 }
 
@@ -634,8 +560,7 @@ const displayedBio = computed(() => {
   .servico-tag,
   .preco-label,
   .especialidade-card__sub,
-  .areas-card__label,
-  .btn {
+  .areas-card__label {
     font-size: 0.75rem;
   }
 
@@ -649,7 +574,6 @@ const displayedBio = computed(() => {
   .especialidade-card:hover,
   .bairro-tag:hover,
   .servico-tag:hover,
-  .btn-primary:hover,
   .show-more:hover {
     transform: none;
   }
@@ -657,10 +581,6 @@ const displayedBio = computed(() => {
   .card:hover::before,
   .especialidade-card:hover::before {
     opacity: 0;
-  }
-
-  .btn:hover::before {
-    transform: translateX(-130%);
   }
 }
 
@@ -675,9 +595,7 @@ const displayedBio = computed(() => {
   .especialidade-card,
   .especialidade-card::before,
   .especialidade-icon,
-  .servico-tag,
-  .btn,
-  .btn::before {
+  .servico-tag {
     animation: none !important;
     transition: none !important;
   }

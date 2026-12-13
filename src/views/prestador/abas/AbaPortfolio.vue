@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { Prestador, PortfolioItem } from '@/types/prestador'
+import ChamadaAba from '@/components/prestador/ChamadaAba.vue'
 import ModalImagemPortfolio from '@/components/prestador/ModalImagemPortfolio.vue'
 import ModalSolicitarOrcamento from '@/components/orcamento/ModalSolicitarOrcamento.vue'
 import checkPurple from '@/assets/icons/check-roxo.svg'
@@ -131,15 +132,12 @@ function fecharModalOrcamento() {
       </button>
     </div>
 
-    <div class="portfolio-divider"></div>
-
-    <div class="portfolio-cta">
-      <p class="portfolio-cta__title">Gostou do trabalho deste profissional?</p>
-      <p class="portfolio-cta__desc">Entre em contato e solicite informações sobre o serviço</p>
-      <button class="btn btn-primary" type="button" @click="abrirModalOrcamento">
-        Solicitar orçamento
-      </button>
-    </div>
+    <ChamadaAba
+      titulo="Gostou do trabalho deste profissional?"
+      descricao="Entre em contato e solicite informações sobre o serviço"
+      rotulo-botao="Solicitar orçamento"
+      @acao="abrirModalOrcamento"
+    />
 
     <ModalImagemPortfolio :aberto="modalAberto" :item="itemSelecionado" @fechar="fecharModal" />
 
@@ -306,66 +304,6 @@ function fecharModalOrcamento() {
   transform: translateY(0) scale(1);
 }
 
-.portfolio-divider {
-  height: 0.0625rem;
-  background: var(--color-neutral-light-light);
-  margin: 0.625rem 0 1.25rem;
-}
-
-.portfolio-cta {
-  text-align: center;
-  padding: 0 1.5rem 0;
-  animation: fade-up 0.95s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.portfolio-cta__title {
-  font-size: 1.5625rem;
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--color-neutral-dark);
-  margin-bottom: 0.625rem;
-  margin-top: 1.25rem;
-}
-
-.portfolio-cta__desc {
-  font-size: 0.875rem;
-  color: var(--color-neutral-light);
-  margin-bottom: 1.125rem;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 12.125rem;
-  padding: 0.875rem 3.75rem;
-  border-radius: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    background 180ms ease,
-    filter 180ms ease;
-  border: 0.125rem solid transparent;
-  cursor: pointer;
-}
-
-.btn:hover {
-  transform: translateY(-0.0625rem);
-}
-
-.btn-primary {
-  background: var(--color-primary-dark);
-  color: var(--color-neutral-light-white);
-  box-shadow: 0 0.75rem 1.5rem rgba(22, 29, 39, 0.12);
-}
-
-.btn-primary:hover {
-  background: var(--color-primary-dark);
-  filter: saturate(1.05);
-}
-
 .sort-menu-enter-active,
 .sort-menu-leave-active {
   transition:
@@ -440,14 +378,6 @@ function fecharModalOrcamento() {
     font-size: 0.8125rem;
     gap: 0.5rem;
   }
-
-  .portfolio-cta {
-    padding-inline: 0;
-  }
-
-  .portfolio-cta__title {
-    font-size: 1.5rem;
-  }
 }
 
 @media (max-width: 30rem) {
@@ -475,8 +405,7 @@ function fecharModalOrcamento() {
 
 @media (hover: none) {
   .portfolio-item:hover,
-  .filter-btn:hover,
-  .btn:hover {
+  .filter-btn:hover {
     transform: none;
   }
 
@@ -498,13 +427,11 @@ function fecharModalOrcamento() {
 @media (prefers-reduced-motion: reduce) {
   .portfolio-panel,
   .portfolio-filters,
-  .portfolio-cta,
   .portfolio-item,
   .portfolio-item img,
   .portfolio-item__overlay,
   .portfolio-item__overlay-content,
-  .filter-btn,
-  .btn {
+  .filter-btn {
     animation: none !important;
     transition: none !important;
   }

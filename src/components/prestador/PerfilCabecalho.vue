@@ -69,11 +69,17 @@ function handleEnviadoOrcamento() {
       </div>
 
       <div class="profile-hero__actions">
-        <button class="btn btn-primary" type="button" @click="abrirModalSolicitarOrcamento">
+        <button
+          class="btn-primario perfil-botao"
+          type="button"
+          @click="abrirModalSolicitarOrcamento"
+        >
           Solicitar orçamento
         </button>
 
-        <button class="btn btn-outline" type="button" @click="abrirModalAvaliar">Avaliar</button>
+        <button class="btn-secundario perfil-botao" type="button" @click="abrirModalAvaliar">
+          Avaliar
+        </button>
       </div>
 
       <div class="profile-hero__meta">
@@ -264,106 +270,6 @@ function handleEnviadoOrcamento() {
   animation: hero-fade-up 1.08s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  border-radius: 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition:
-    transform 180ms ease,
-    box-shadow 220ms ease,
-    background 220ms ease,
-    color 220ms ease,
-    border-color 220ms ease,
-    filter 220ms ease;
-  border: 0.125rem solid transparent;
-  line-height: 1.5;
-  width: min(100%, 11.25rem);
-  min-height: 2.8125rem;
-  cursor: pointer;
-  overflow: hidden;
-  isolation: isolate;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    120deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.22) 35%,
-    transparent 70%
-  );
-  transform: translateX(-130%);
-  transition: transform 480ms ease;
-  z-index: 0;
-}
-
-.btn:hover::before {
-  transform: translateX(130%);
-}
-
-.btn > * {
-  position: relative;
-  z-index: 1;
-}
-
-.btn:hover {
-  transform: translateY(-0.125rem);
-}
-
-.btn:active {
-  transform: translateY(0) scale(0.985);
-}
-
-.btn:focus-visible {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-primary-light) 55%, white);
-  outline-offset: 0.1875rem;
-}
-
-.btn-primary {
-  background: linear-gradient(
-    180deg,
-    var(--color-primary-darkest) 0%,
-    var(--color-primary-dark) 100%
-  );
-  color: var(--color-neutral-light-white);
-  border: none;
-  box-shadow: 0 0.75rem 1.5rem rgba(22, 29, 39, 0.12);
-}
-
-.btn-primary:hover {
-  background: linear-gradient(
-    180deg,
-    var(--color-primary-dark) 0%,
-    var(--color-primary-medium) 100%
-  );
-  box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.16);
-  filter: saturate(1.05);
-}
-
-.btn-outline {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(0.5rem);
-  color: var(--color-primary-darkest);
-  border-color: var(--color-primary-darkest);
-  box-shadow: 0 0.5rem 1.25rem rgba(22, 29, 39, 0.06);
-}
-
-.btn-outline:hover {
-  background: var(--color-primary-medium);
-  color: var(--color-neutral-light-white);
-  border-color: var(--color-primary-medium);
-  box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.14);
-}
-
 .meta-chip {
   display: inline-flex;
   align-items: center;
@@ -445,7 +351,16 @@ function handleEnviadoOrcamento() {
   }
 }
 
+.perfil-botao {
+  min-width: 11.25rem;
+  white-space: nowrap;
+}
+
 @media (max-width: 48rem) {
+  .perfil-botao {
+    min-width: min(100%, 14rem);
+  }
+
   .profile-hero {
     margin-bottom: 2rem;
   }
@@ -473,16 +388,16 @@ function handleEnviadoOrcamento() {
     gap: 0.625rem;
   }
 
-  .btn {
-    width: min(100%, 14rem);
-  }
-
   .profile-hero__meta {
     gap: 0.625rem;
   }
 }
 
 @media (max-width: 37.5rem) {
+  .perfil-botao {
+    width: 100%;
+  }
+
   .profile-hero {
     margin-bottom: 1.75rem;
   }
@@ -537,10 +452,6 @@ function handleEnviadoOrcamento() {
     margin-inline: auto;
   }
 
-  .btn {
-    width: 100%;
-  }
-
   .profile-hero__meta {
     flex-direction: column;
     align-items: stretch;
@@ -569,25 +480,15 @@ function handleEnviadoOrcamento() {
     font-size: 0.75rem;
   }
 
-  .btn {
-    min-height: 2.75rem;
-    font-size: 0.8125rem;
-  }
-
   .meta-chip {
     font-size: 0.71875rem;
   }
 }
 
 @media (hover: none) {
-  .btn:hover,
   .meta-chip:hover,
   .profile-hero__avatar:hover {
     transform: none;
-  }
-
-  .btn:hover::before {
-    transform: translateX(-130%);
   }
 }
 
@@ -598,8 +499,6 @@ function handleEnviadoOrcamento() {
   .profile-hero__actions,
   .profile-hero__meta,
   .profile-hero__banner-glow,
-  .btn,
-  .btn::before,
   .meta-chip,
   .profile-hero__avatar {
     animation: none !important;
