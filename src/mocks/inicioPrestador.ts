@@ -101,6 +101,7 @@ export const portfolioFotos = [
 
 export const avaliacoes = [
   {
+    id: 1,
     nota: 2,
     texto:
       'A melhor nutricionista que já consultei! Conseguiu me ajudar a perder 8kg de forma saudável e meu condicionamento físico melhorou muito.',
@@ -109,6 +110,7 @@ export const avaliacoes = [
     data: '26/05/2026',
   },
   {
+    id: 2,
     nota: 5,
     texto:
       'Profissional incrível que me ajudou a regular minha alimentação em poucos meses. Consegui melhorar meu condicionamento físico de forma consistente.',
@@ -117,6 +119,7 @@ export const avaliacoes = [
     data: '20/05/2026',
   },
   {
+    id: 3,
     nota: 5,
     texto:
       'Excelente profissional de nutrição e treinamento. As orientações nutricionais me ajudaram muito a alcançar meus objetivos pessoais.',
@@ -125,6 +128,7 @@ export const avaliacoes = [
     data: '15/04/2026',
   },
   {
+    id: 4,
     nota: 4,
     texto:
       'Atendimento muito atencioso e personalizado. Já indiquei para várias amigas que também precisavam de ajuda com alimentação.',
@@ -133,6 +137,7 @@ export const avaliacoes = [
     data: '10/03/2026',
   },
   {
+    id: 5,
     nota: 5,
     texto:
       'Resultado incrível em pouco tempo! A profissional é muito dedicada e o plano alimentar foi completamente adaptado à minha rotina.',
