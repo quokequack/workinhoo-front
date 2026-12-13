@@ -2,7 +2,8 @@
 import { ref } from 'vue'
 import { useRevelarAoRolar } from '@/composables/useRevelarAoRolar'
 import CabecalhoPublico from '@/components/layout/CabecalhoPublico.vue'
-import RodapePublico from '@/components/layout/RodapePublico.vue'
+import RodapeSite from '@/components/layout/RodapeSite.vue'
+import type { ColunaRodape } from '@/types/navegacao'
 import pintorImg from '@/assets/images/servicos/pintor.webp'
 import eletristaImg from '@/assets/images/servicos/eletricista.webp'
 import daristaImg from '@/assets/images/servicos/diarista.webp'
@@ -13,6 +14,19 @@ import pedreiroImg from '@/assets/images/servicos/pedreiro.webp'
 
 const conteudo = ref<HTMLElement | null>(null)
 useRevelarAoRolar(conteudo, { threshold: 0.15 })
+
+const colunasRodape: ColunaRodape[] = [
+  {
+    titulo: 'Links rápidos',
+    links: [
+      { rotulo: 'Sobre', href: '#sobre' },
+      { rotulo: 'Como funciona', href: '#como-funciona' },
+      { rotulo: 'Serviços', href: '#servicos' },
+      { rotulo: 'Entrar', para: { name: 'entrar' } },
+      { rotulo: 'Cadastrar', para: { name: 'cadastrar' } },
+    ],
+  },
+]
 </script>
 
 <template>
@@ -271,7 +285,7 @@ useRevelarAoRolar(conteudo, { threshold: 0.15 })
     </section>
   </main>
 
-  <RodapePublico />
+  <RodapeSite :colunas="colunasRodape" />
 </template>
 
 <style scoped>
@@ -351,7 +365,7 @@ main {
 }
 
 .sobre .content {
-  width: 90%;
+  width: min(90%, var(--largura-conteudo));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -489,7 +503,7 @@ main {
 }
 
 .para-quem {
-  width: 90%;
+  width: min(90%, var(--largura-conteudo));
   margin: 0 auto;
   padding: 3rem 0;
   display: flex;
@@ -586,7 +600,7 @@ main {
   flex-direction: column;
   align-items: center;
   gap: 1.5rem;
-  width: 90%;
+  width: min(90%, var(--largura-conteudo));
 }
 
 .como-funciona-passo-invertido {
@@ -682,7 +696,7 @@ main {
 
 .como-funciona .banner {
   background-color: var(--color-primary-medium);
-  width: 90%;
+  width: min(90%, var(--largura-conteudo));
   border-radius: 24px;
   box-shadow: 0px 5px 20px 2px #8b8b8b1a;
   display: flex;
@@ -812,7 +826,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  width: 90%;
+  width: min(90%, var(--largura-conteudo));
 }
 
 .servico-card {
@@ -931,7 +945,6 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .card,
   .servico-card,
   .btn-criar-conta,
@@ -954,7 +967,7 @@ main {
     justify-content: space-between;
     margin: 1.5rem auto;
     padding: 3rem 3rem;
-    width: 90%;
+    width: min(90%, var(--largura-conteudo));
   }
 
   .criar-conta .left-content {
@@ -988,7 +1001,7 @@ main {
   }
 
   .sobre .content {
-    width: 90%;
+    width: min(90%, var(--largura-conteudo));
     gap: 3rem;
   }
 
@@ -1032,7 +1045,7 @@ main {
   }
 
   .para-quem {
-    width: 90%;
+    width: min(90%, var(--largura-conteudo));
     padding: 5rem 0;
     flex-direction: row;
     justify-content: space-between;
@@ -1084,7 +1097,7 @@ main {
     flex-direction: row;
     justify-content: space-between;
     gap: 3rem;
-    width: 90%;
+    width: min(90%, var(--largura-conteudo));
   }
 
   .como-funciona-passo-invertido {
@@ -1119,7 +1132,7 @@ main {
   }
 
   .como-funciona .banner {
-    width: 90%;
+    width: min(90%, var(--largura-conteudo));
     padding: 3rem;
     gap: 3rem;
     margin: 3rem 0;
@@ -1160,7 +1173,7 @@ main {
 
   .servicos-grid {
     gap: 1.25rem;
-    width: 90%;
+    width: min(90%, var(--largura-conteudo));
   }
 
   .servicos-linha {
@@ -1215,7 +1228,6 @@ main {
   .criar-conta {
     margin: 1.5rem auto;
     padding: 4rem;
-    width: 85%;
   }
 
   .criar-conta .left-content {
@@ -1243,7 +1255,6 @@ main {
   }
 
   .sobre .content {
-    width: 85%;
     gap: 3.5rem;
   }
 
@@ -1304,7 +1315,6 @@ main {
   }
 
   .para-quem {
-    width: 85%;
     padding: 5rem 0;
   }
 
@@ -1377,7 +1387,6 @@ main {
   }
 
   .como-funciona .banner {
-    width: 85%;
     gap: 3rem;
     padding: 3rem;
     margin: 3rem 0;
@@ -1418,7 +1427,6 @@ main {
 
   .servicos-grid {
     gap: 1.5rem;
-    width: 85%;
   }
 
   .servicos-linha {

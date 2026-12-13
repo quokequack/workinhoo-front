@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LayoutInicio from '@/components/inicio/LayoutInicio.vue'
+import LayoutLogado from '@/components/layout/LayoutLogado.vue'
 import HeroInicio from '@/components/inicio/HeroInicio.vue'
 import SecaoNumeros from '@/components/inicio/prestador/SecaoNumeros.vue'
 import SecaoSolicitacoesRecebidas from '@/components/inicio/prestador/SecaoSolicitacoesRecebidas.vue'
@@ -10,17 +10,10 @@ import { usuario } from '@/mocks/inicioPrestador'
 import estrelaIcon from '@/assets/icons/estrela-hero.svg'
 import pinIcon from '@/assets/icons/pin-hero.svg'
 import especialidadesIcon from '@/assets/icons/especialidades-hero.svg'
-
-const navItems = [
-  { label: 'Início', href: '#inicio' },
-  { label: 'Solicitações', href: '#solicitacoes' },
-  { label: 'Serviços', href: '#servicos' },
-  { label: 'Avaliações', href: '#avaliacoes' },
-]
 </script>
 
 <template>
-  <LayoutInicio :nav-items="navItems">
+  <LayoutLogado>
     <HeroInicio titulo="Seu perfil está disponível para clientes da sua região">
       <ul class="hero-indicadores reveal reveal--delay-3">
         <li class="hero-indicador">
@@ -50,7 +43,7 @@ const navItems = [
     <SecaoServicos />
     <SecaoPortfolio />
     <SecaoAvaliacoes />
-  </LayoutInicio>
+  </LayoutLogado>
 </template>
 
 <style scoped>

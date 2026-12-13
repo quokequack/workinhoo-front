@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LayoutInicio from '@/components/inicio/LayoutInicio.vue'
+import LayoutLogado from '@/components/layout/LayoutLogado.vue'
 import HeroInicio from '@/components/inicio/HeroInicio.vue'
 import SecaoCategorias from '@/components/inicio/contratador/SecaoCategorias.vue'
 import SecaoDestaques from '@/components/inicio/contratador/SecaoDestaques.vue'
@@ -8,7 +8,7 @@ import SecaoSejaPrestador from '@/components/inicio/contratador/SecaoSejaPrestad
 </script>
 
 <template>
-  <LayoutInicio>
+  <LayoutLogado>
     <HeroInicio titulo="Precisa de um serviço? Encontre especialistas em minutos.">
       <template #descricao>
         <p class="hero-descricao">
@@ -27,7 +27,7 @@ import SecaoSejaPrestador from '@/components/inicio/contratador/SecaoSejaPrestad
     <SecaoDestaques />
     <SecaoSolicitacoesRecentes />
     <SecaoSejaPrestador />
-  </LayoutInicio>
+  </LayoutLogado>
 </template>
 
 <style scoped>

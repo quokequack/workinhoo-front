@@ -13,7 +13,6 @@ withDefaults(defineProps<{ fundo?: 'branco' | 'claro' }>(), { fundo: 'branco' })
 <style scoped>
 .secao-inicio {
   padding: 2.5rem 0;
-  scroll-margin-top: 6rem;
 }
 
 .secao-inicio--branco {
@@ -28,7 +27,7 @@ withDefaults(defineProps<{ fundo?: 'branco' | 'claro' }>(), { fundo: 'branco' })
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  width: min(90%, 75rem);
+  width: min(90%, var(--largura-conteudo));
   margin: 0 auto;
 }
 

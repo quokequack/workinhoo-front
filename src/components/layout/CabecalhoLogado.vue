@@ -2,19 +2,7 @@
 import { ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-
-interface NavItem {
-  label: string
-  href: string
-}
-
-const props = withDefaults(defineProps<{ navItems?: NavItem[] }>(), {
-  navItems: () => [
-    { label: 'Início', href: '#inicio' },
-    { label: 'Serviços', href: '#servicos' },
-    { label: 'Solicitações', href: '#solicitacoes' },
-  ],
-})
+import { useNavegacaoLogada } from '@/composables/useNavegacaoLogada'
 import searchIcon from '@/assets/icons/busca.svg'
 import profileIcon from '@/assets/icons/perfil.svg'
 import menuIcon from '@/assets/icons/seta-menu.svg'
@@ -25,6 +13,7 @@ import menuLogoutIcon from '@/assets/icons/menu-sair.svg'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const navegacao = useNavegacaoLogada()
 
 const menuMobileAberto = ref(false)
 const menuPerfilAberto = ref(false)
@@ -82,9 +71,9 @@ async function sair() {
         </div>
 
         <nav class="logged-header__nav">
-          <a v-for="item in props.navItems" :key="item.href" :href="item.href">
-            {{ item.label }}
-          </a>
+          <RouterLink v-for="item in navegacao" :key="item.rotulo" :to="item.para">
+            {{ item.rotulo }}
+          </RouterLink>
         </nav>
 
         <div class="logged-header__actions">
@@ -138,7 +127,12 @@ async function sair() {
                   <span>Minhas solicitações</span>
                 </a>
 
-                <a href="#" class="profile-dropdown__item" @click="fecharTudo">
+                <a
+                  v-if="!authStore.isPrestador"
+                  href="#"
+                  class="profile-dropdown__item"
+                  @click="fecharTudo"
+                >
                   <img :src="menuToolsIcon" alt="" class="profile-dropdown__item-icon" />
                   <span>Tornar-se prestador</span>
                 </a>
@@ -193,16 +187,16 @@ async function sair() {
         </div>
 
         <nav class="logged-header__drawer-nav">
-          <a
-            v-for="(item, i) in props.navItems"
-            :key="item.href"
-            :href="item.href"
+          <RouterLink
+            v-for="(item, i) in navegacao"
+            :key="item.rotulo"
+            :to="item.para"
             class="logged-header__drawer-link"
             @click="fecharTudo"
           >
             <span class="logged-header__drawer-link-num">{{ String(i + 1).padStart(2, '0') }}</span>
-            <span class="logged-header__drawer-link-text">{{ item.label }}</span>
-          </a>
+            <span class="logged-header__drawer-link-text">{{ item.rotulo }}</span>
+          </RouterLink>
         </nav>
       </aside>
     </Transition>
@@ -678,8 +672,7 @@ async function sair() {
   transition: opacity 0.25s ease;
 }
 
-.logged-header__drawer-link:hover::after,
-.logged-header__drawer-link.router-link-active::after {
+.logged-header__drawer-link:hover::after {
   opacity: 1;
 }
 
@@ -689,9 +682,7 @@ async function sair() {
 }
 
 .logged-header__drawer-link:hover .logged-header__drawer-link-num,
-.logged-header__drawer-link:hover .logged-header__drawer-link-text,
-.logged-header__drawer-link.router-link-active .logged-header__drawer-link-num,
-.logged-header__drawer-link.router-link-active .logged-header__drawer-link-text {
+.logged-header__drawer-link:hover .logged-header__drawer-link-text {
   color: var(--color-neutral-light-white);
 }
 
@@ -776,7 +767,7 @@ async function sair() {
   }
 
   .logged-header__container {
-    width: min(92%, 85rem);
+    width: min(90%, var(--largura-conteudo));
     margin: 0 auto;
     padding: 1.4rem 0;
     gap: 0;
@@ -834,13 +825,11 @@ async function sair() {
     transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .logged-header__nav a:hover,
-  .logged-header__nav a.router-link-active {
+  .logged-header__nav a:hover {
     color: #2e378c;
   }
 
-  .logged-header__nav a:hover::after,
-  .logged-header__nav a.router-link-active::after {
+  .logged-header__nav a:hover::after {
     width: 100%;
   }
 

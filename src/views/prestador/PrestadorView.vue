@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import LayoutLogado from '@/components/layout/LayoutLogado.vue'
 import PerfilCabecalho from '@/components/prestador/PerfilCabecalho.vue'
 import PerfilAbas from '@/components/prestador/PerfilAbas.vue'
 import { prestadorMock } from '@/mocks/prestador'
@@ -36,49 +37,36 @@ const prestadorComResumo = computed(() => ({
 </script>
 
 <template>
-  <main class="page-main" id="main-content">
-    <PerfilCabecalho :prestador="prestadorComResumo" />
+  <LayoutLogado>
+    <div class="perfil-prestador">
+      <PerfilCabecalho :prestador="prestadorComResumo" />
 
-    <PerfilAbas />
+      <PerfilAbas />
 
-    <router-view v-slot="{ Component }">
-      <Transition name="tab-fade" mode="out-in">
-        <component :is="Component" :prestador="prestadorComResumo" />
-      </Transition>
-    </router-view>
-  </main>
+      <router-view v-slot="{ Component }">
+        <Transition name="tab-fade" mode="out-in">
+          <component :is="Component" :prestador="prestadorComResumo" />
+        </Transition>
+      </router-view>
+    </div>
+  </LayoutLogado>
 </template>
 
 <style scoped>
-.page-main {
+.perfil-prestador {
   position: relative;
-  width: min(100%, 90rem);
-  max-width: 90%;
-  margin-inline: auto;
-  padding: 2rem 1rem 4rem;
-  background-color: var(--color-neutral-light-white);
-  animation: page-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
-  overflow: visible;
+  width: min(90%, var(--largura-conteudo));
+  margin-inline: auto;
+  padding: 2rem 0 4rem;
+  animation: page-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.page-main::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 100dvw;
-  transform: translateX(-50%);
-  background: var(--color-neutral-light-white);
-  z-index: -2;
-  pointer-events: none;
-}
-
-.page-main::after {
+.perfil-prestador::after {
   content: '';
   position: absolute;
   inset: 0 auto auto 50%;
+  z-index: -1;
   width: min(80vw, 42rem);
   height: 14rem;
   transform: translateX(-50%);
@@ -90,12 +78,6 @@ const prestadorComResumo = computed(() => ({
   filter: blur(2.25rem);
   opacity: 0.7;
   pointer-events: none;
-  z-index: -1;
-}
-
-.page-main > * {
-  position: relative;
-  z-index: 1;
 }
 
 .tab-fade-enter-active,
@@ -131,32 +113,12 @@ const prestadorComResumo = computed(() => ({
   }
 }
 
-@media (max-width: 90rem) {
-  .page-main {
-    max-width: 92%;
-  }
-}
-
-@media (max-width: 64rem) {
-  .page-main {
-    max-width: 94%;
-    padding: 1.5rem 1rem 3.5rem;
-  }
-
-  .page-main::after {
-    width: min(90vw, 34rem);
-    height: 12rem;
-    filter: blur(2rem);
-  }
-}
-
 @media (max-width: 48rem) {
-  .page-main {
-    max-width: 96%;
-    padding: 1rem 0.75rem 3rem;
+  .perfil-prestador {
+    padding: 1.5rem 0 3rem;
   }
 
-  .page-main::after {
+  .perfil-prestador::after {
     width: min(96vw, 28rem);
     height: 10rem;
     opacity: 0.6;
@@ -164,24 +126,8 @@ const prestadorComResumo = computed(() => ({
   }
 }
 
-@media (max-width: 30rem) {
-  .page-main {
-    max-width: 100%;
-    padding: 0.875rem 0.75rem 2.5rem;
-  }
-
-  .page-main::after {
-    width: 100%;
-    height: 8rem;
-    opacity: 0.5;
-    filter: blur(1.5rem);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .page-main,
-  .page-main::before,
-  .page-main::after,
+  .perfil-prestador,
   .tab-fade-enter-active,
   .tab-fade-leave-active {
     animation: none !important;

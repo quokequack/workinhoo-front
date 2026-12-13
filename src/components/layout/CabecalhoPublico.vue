@@ -441,7 +441,7 @@ header .logo {
 
 @media (min-width: 768px) {
   header {
-    width: 90%;
+    width: min(90%, var(--largura-conteudo));
     height: 6rem;
     padding: 0 1.5rem;
     border-bottom-left-radius: 24px;
@@ -494,7 +494,6 @@ header .logo {
 
 @media (min-width: 1280px) {
   header {
-    width: 85%;
     height: 6.5rem;
     padding: 0 1.75rem;
   }

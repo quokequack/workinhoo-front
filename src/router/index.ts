@@ -8,8 +8,26 @@ declare module 'vue-router' {
   }
 }
 
+async function esperarElemento(seletor: string, tentativas = 40) {
+  for (let i = 0; i < tentativas; i++) {
+    const elemento = document.querySelector(seletor)
+    if (elemento) return elemento
+    await new Promise((resolver) => setTimeout(resolver, 50))
+  }
+  return null
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  async scrollBehavior(to, from, posicaoSalva) {
+    if (posicaoSalva) return posicaoSalva
+    if (to.hash) {
+      const alvo = await esperarElemento(to.hash)
+      if (alvo) return { el: alvo, top: window.innerWidth < 768 ? 160 : 16, behavior: 'smooth' }
+    }
+    if (to.matched[0] && to.matched[0] === from.matched[0]) return false
+    return { top: 0 }
+  },
   routes: [
     {
       path: '/',

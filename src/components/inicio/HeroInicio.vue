@@ -31,7 +31,7 @@ const primeiroNome = computed(() => authStore.user?.nome.split(' ')[0] ?? '')
   position: relative;
   display: flex;
   align-items: flex-start;
-  width: min(90%, 75rem);
+  width: min(90%, var(--largura-conteudo));
   min-height: 31.25rem;
   margin: 2rem auto 0;
   padding: 1.5rem;

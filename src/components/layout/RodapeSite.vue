@@ -1,64 +1,58 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useRevelarAoRolar } from '@/composables/useRevelarAoRolar'
+import type { ColunaRodape } from '@/types/navegacao'
 
-const categoriasPopulares = [
-  'Eletricistas',
-  'Pedreiros',
-  'Diaristas',
-  'Encanadores',
-  'Professores',
-  'Mecânicos',
-]
+defineProps<{
+  colunas: ColunaRodape[]
+}>()
 
 const rodape = ref<HTMLElement | null>(null)
 useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
 </script>
 
 <template>
-  <footer ref="rodape" class="logged-footer">
-    <div class="logged-footer__content">
-      <section class="logged-footer__brand reveal">
+  <footer ref="rodape" class="rodape" :style="{ '--rodape-colunas': colunas.length + 1 }">
+    <div class="rodape__content">
+      <section class="rodape__brand reveal">
         <h2>Workinhoo</h2>
         <p>Conectando você a profissionais locais.</p>
       </section>
 
-      <section class="logged-footer__column reveal reveal--delay-1">
-        <h3>Navegação</h3>
+      <section
+        v-for="(coluna, i) in colunas"
+        :key="coluna.titulo"
+        class="rodape__column reveal"
+        :class="`reveal--delay-${i + 1}`"
+      >
+        <h3>{{ coluna.titulo }}</h3>
         <ul>
-          <li><a href="#inicio">Início</a></li>
-          <li><a href="#servicos">Serviços</a></li>
-          <li><a href="#solicitacoes">Solicitações</a></li>
-          <li><a href="#">Ajuda</a></li>
-          <li><a href="#">Tornar-se prestador</a></li>
-        </ul>
-      </section>
-
-      <section class="logged-footer__column reveal reveal--delay-2">
-        <h3>Categorias populares</h3>
-        <ul>
-          <li v-for="categoria in categoriasPopulares" :key="categoria">
-            <a href="#">{{ categoria }}</a>
+          <li v-for="link in coluna.links" :key="link.rotulo">
+            <RouterLink v-if="link.para" :to="link.para">{{ link.rotulo }}</RouterLink>
+            <a v-else :href="link.href ?? '#'">{{ link.rotulo }}</a>
           </li>
         </ul>
       </section>
 
-      <section class="logged-footer__column reveal reveal--delay-3">
+      <section class="rodape__column reveal" :class="`reveal--delay-${colunas.length + 1}`">
         <h3>Contato</h3>
-        <p class="logged-footer__contact">workinhoo@gmail.com</p>
+        <ul>
+          <li><a href="mailto:workinhoo@gmail.com">workinhoo@gmail.com</a></li>
+        </ul>
       </section>
     </div>
 
-    <div class="logged-footer__bottom reveal reveal--delay-4">
+    <div class="rodape__bottom reveal reveal--delay-4">
       <p>© 2026 Workinhoo. Todos os direitos reservados.</p>
     </div>
   </footer>
 </template>
 
 <style scoped>
-.logged-footer {
+.rodape {
   width: 100%;
-  padding: 4rem 4rem 2rem;
+  padding: 4rem 0 2rem;
   background:
     radial-gradient(circle at top left, rgba(87, 81, 198, 0.12) 0%, transparent 28%),
     radial-gradient(circle at bottom right, rgba(121, 112, 255, 0.08) 0%, transparent 22%),
@@ -68,7 +62,7 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   overflow: hidden;
 }
 
-.logged-footer::before {
+.rodape::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -82,46 +76,44 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   pointer-events: none;
 }
 
-.logged-footer__content {
+.rodape__content {
   position: relative;
   z-index: 1;
-  width: 100%;
-  max-width: 82rem;
+  width: min(90%, var(--largura-conteudo));
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 18.4375rem 1fr 1fr 1fr;
+  grid-template-columns: 18.4375rem repeat(var(--rodape-colunas), minmax(0, 1fr));
   align-items: start;
   column-gap: 4rem;
 }
 
-.logged-footer__brand,
-.logged-footer__column {
+.rodape__brand,
+.rodape__column {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
 
-.logged-footer__brand {
+.rodape__brand {
   gap: 0.75rem;
 }
 
-.logged-footer__column {
+.rodape__column {
   gap: 0.9rem;
 }
 
-.logged-footer__brand h2,
-.logged-footer__column h3,
-.logged-footer__brand p,
-.logged-footer__column ul,
-.logged-footer__column li,
-.logged-footer__column a,
-.logged-footer__contact,
-.logged-footer__bottom p {
+.rodape__brand h2,
+.rodape__column h3,
+.rodape__brand p,
+.rodape__column ul,
+.rodape__column li,
+.rodape__column a,
+.rodape__bottom p {
   margin: 0;
 }
 
-.logged-footer__brand h2,
-.logged-footer__column h3 {
+.rodape__brand h2,
+.rodape__column h3 {
   position: relative;
   font-size: 1.125rem;
   font-weight: 600;
@@ -129,8 +121,8 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   letter-spacing: -0.01em;
 }
 
-.logged-footer__brand h2::after,
-.logged-footer__column h3::after {
+.rodape__brand h2::after,
+.rodape__column h3::after {
   content: '';
   display: block;
   width: 2.25rem;
@@ -141,8 +133,7 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   box-shadow: 0 0 18px rgba(140, 132, 255, 0.28);
 }
 
-.logged-footer__brand p,
-.logged-footer__contact {
+.rodape__brand p {
   color: rgba(255, 255, 255, 0.76);
   font-size: 0.9375rem;
   font-weight: 400;
@@ -152,12 +143,11 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
     transform 0.25s ease;
 }
 
-.logged-footer__brand:hover p,
-.logged-footer__column:hover .logged-footer__contact {
+.rodape__brand:hover p {
   color: rgba(255, 255, 255, 0.9);
 }
 
-.logged-footer__column ul {
+.rodape__column ul {
   list-style: none;
   padding: 0;
   display: flex;
@@ -165,11 +155,11 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   gap: 0.875rem;
 }
 
-.logged-footer__column li {
+.rodape__column li {
   width: fit-content;
 }
 
-.logged-footer__column a {
+.rodape__column a {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -184,7 +174,7 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
     opacity 0.24s ease;
 }
 
-.logged-footer__column a::after {
+.rodape__column a::after {
   content: '';
   position: absolute;
   left: 0;
@@ -198,55 +188,29 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.logged-footer__column a:hover {
+.rodape__column a:hover {
   color: var(--color-neutral-light-white);
   transform: translateX(4px);
 }
 
-.logged-footer__column a:hover::after {
+.rodape__column a:hover::after {
   transform: scaleX(1);
 }
 
-.logged-footer__column a:active {
+.rodape__column a:active {
   transform: translateX(2px) scale(0.98);
 }
 
-.logged-footer__contact {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-}
-
-.logged-footer__contact::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -0.2rem;
-  width: 100%;
-  height: 0.1rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(140, 132, 255, 0.75) 0%, rgba(198, 194, 255, 0.85) 100%);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.logged-footer__column:hover .logged-footer__contact::after {
-  transform: scaleX(1);
-}
-
-.logged-footer__bottom {
+.rodape__bottom {
   position: relative;
   z-index: 1;
-  width: 100%;
-  max-width: 82rem;
+  width: min(90%, var(--largura-conteudo));
   margin: 5rem auto 0;
   padding: 1.5rem 0 0;
   border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.logged-footer__bottom p {
+.rodape__bottom p {
   color: rgba(255, 255, 255, 0.72);
   font-size: 0.9375rem;
   font-weight: 400;
@@ -255,57 +219,55 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   transition: color 0.25s ease;
 }
 
-.logged-footer__bottom:hover p {
+.rodape__bottom:hover p {
   color: rgba(255, 255, 255, 0.88);
 }
 
 @media (max-width: 1024px) {
-  .logged-footer {
-    padding: 3rem 2rem 2rem;
+  .rodape {
+    padding: 3rem 0 2rem;
   }
 
-  .logged-footer__content {
+  .rodape__content {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 2.5rem;
     column-gap: 3rem;
   }
 
-  .logged-footer__brand {
+  .rodape__brand {
     max-width: 18.4375rem;
   }
 
-  .logged-footer__bottom {
+  .rodape__bottom {
     margin-top: 3rem;
     padding: 1.5rem 0 0;
   }
 }
 
 @media (max-width: 768px) {
-  .logged-footer {
-    padding: 2.5rem 1.5rem 1.5rem;
+  .rodape {
+    padding: 2.5rem 0 1.5rem;
   }
 
-  .logged-footer__content {
+  .rodape__content {
     grid-template-columns: 1fr;
     gap: 2rem;
   }
 
-  .logged-footer__bottom {
+  .rodape__bottom {
     margin-top: 2.5rem;
   }
 
-  .logged-footer__bottom p {
+  .rodape__bottom p {
     line-height: 1.8rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logged-footer__column a,
-  .logged-footer__column a::after,
-  .logged-footer__contact,
-  .logged-footer__contact::after,
-  .logged-footer__brand p,
-  .logged-footer__bottom p {
+  .rodape__column a,
+  .rodape__column a::after,
+  .rodape__brand p,
+  .rodape__bottom p {
     transition: none;
   }
 }
