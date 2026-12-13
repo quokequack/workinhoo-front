@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { reactive, ref, computed, nextTick, watch, onMounted } from 'vue'
-import type { DragEndEvent, LeafletMouseEvent, Map, Marker } from 'leaflet'
+import { reactive, ref, computed, watch, onMounted } from 'vue'
 import SelectCustomizado from '@/components/comum/SelectCustomizado.vue'
+import ModalLocalizacaoMapa from '@/components/cadastro/ModalLocalizacaoMapa.vue'
 import { listarBairros } from '@/services/catalogo'
 
 interface Servicos {
@@ -77,11 +77,10 @@ const opcoesBairros = ref<OpcaoSelect[]>([])
 const carregandoBairros = ref(false)
 let montado = false
 
-const mapaRef = ref<HTMLDivElement | null>(null)
 const mapaAberto = ref(false)
-const localizacaoSalva = ref(prestadorForm.latitude !== null && prestadorForm.longitude !== null)
-let mapaInstance: Map | null = null
-let marcador: Marker | null = null
+const localizacaoSalva = computed(
+  () => prestadorForm.latitude !== null && prestadorForm.longitude !== null,
+)
 
 watch(especialidadesIds, (novasIds, antigasIds) => {
   if (!antigasIds) return
@@ -183,95 +182,15 @@ onMounted(() => {
   }
 })
 
-async function abrirMapa() {
-  mapaAberto.value = true
-  await nextTick()
-  if (!mapaRef.value) return
-
-  const L = (await import('leaflet')).default
-  await import('leaflet/dist/leaflet.css')
-
-  if (mapaInstance) return
-
-  const lat = prestadorForm.latitude ?? -9.665
-  const lng = prestadorForm.longitude ?? -35.735
-
-  mapaInstance = L.map(mapaRef.value).setView([lat, lng], 13)
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap',
-    maxZoom: 19,
-  }).addTo(mapaInstance)
-
-  const icone = L.icon({
-    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-  })
-
-  if (prestadorForm.latitude !== null && prestadorForm.longitude !== null) {
-    marcador = L.marker([prestadorForm.latitude, prestadorForm.longitude], {
-      icon: icone,
-      draggable: true,
-    }).addTo(mapaInstance)
-    marcador.on('dragend', (e: DragEndEvent) => {
-      const pos = (e.target as Marker).getLatLng()
-      prestadorForm.latitude = pos.lat
-      prestadorForm.longitude = pos.lng
-    })
-  }
-
-  const mapa = mapaInstance
-  mapa.on('click', (e: LeafletMouseEvent) => {
-    const { lat, lng } = e.latlng
-    prestadorForm.latitude = lat
-    prestadorForm.longitude = lng
-    if (marcador) {
-      marcador.setLatLng([lat, lng])
-    } else {
-      marcador = L.marker([lat, lng], { icon: icone, draggable: true }).addTo(mapa)
-      marcador.on('dragend', (ev: DragEndEvent) => {
-        const pos = (ev.target as Marker).getLatLng()
-        prestadorForm.latitude = pos.lat
-        prestadorForm.longitude = pos.lng
-      })
-    }
-  })
-}
-
-function usarLocalizacaoAtual() {
-  if (!navigator.geolocation) return
-  navigator.geolocation.getCurrentPosition((pos) => {
-    prestadorForm.latitude = pos.coords.latitude
-    prestadorForm.longitude = pos.coords.longitude
-    if (mapaInstance && marcador) {
-      marcador.setLatLng([pos.coords.latitude, pos.coords.longitude])
-      mapaInstance.setView([pos.coords.latitude, pos.coords.longitude], 15)
-    } else if (mapaInstance) {
-      mapaInstance.setView([pos.coords.latitude, pos.coords.longitude], 15)
-    }
-  })
-}
-
-function confirmarLocalizacao() {
-  localizacaoSalva.value = prestadorForm.latitude !== null && prestadorForm.longitude !== null
-  fecharMapa()
-}
-
-function fecharMapa() {
-  if (mapaInstance) {
-    mapaInstance.remove()
-    mapaInstance = null
-    marcador = null
-  }
+function confirmarLocalizacao(latitude: number, longitude: number) {
+  prestadorForm.latitude = latitude
+  prestadorForm.longitude = longitude
   mapaAberto.value = false
 }
 
 function removerLocalizacao() {
   prestadorForm.latitude = null
   prestadorForm.longitude = null
-  localizacaoSalva.value = false
-  fecharMapa()
 }
 
 const bairrosSelecionados = computed({
@@ -332,9 +251,9 @@ function handleCadastrar() {
 <template>
   <form
     @submit.prevent="handleCadastrar"
-    class="step-form"
+    class="form-etapa"
     :class="{
-      'step-form-entrar': !entrou,
+      'form-etapa--entrar': !entrou,
       'form-agitando': agitando,
     }"
     @animationend="onAnimacaoEntrar"
@@ -572,7 +491,7 @@ function handleCadastrar() {
               >
             </div>
             <div class="localizacao-acoes">
-              <button type="button" class="btn-loc-acao" @click="abrirMapa">Editar</button>
+              <button type="button" class="btn-loc-acao" @click="mapaAberto = true">Editar</button>
               <button
                 type="button"
                 class="btn-loc-acao btn-loc-remover"
@@ -583,7 +502,7 @@ function handleCadastrar() {
             </div>
           </div>
 
-          <button v-else type="button" class="btn-mapa" @click="abrirMapa">
+          <button v-else type="button" class="btn-mapa" @click="mapaAberto = true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path
                 d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
@@ -597,66 +516,13 @@ function handleCadastrar() {
             Adicionar localização no mapa
           </button>
 
-          <Teleport to="body">
-            <Transition name="modal">
-              <div v-if="mapaAberto" class="mapa-overlay">
-                <div class="mapa-card">
-                  <div class="mapa-cabecalho">
-                    <div>
-                      <h3 class="mapa-titulo">Sua localização</h3>
-                      <p class="mapa-subtitulo">
-                        Clique no mapa ou arraste o marcador para ajustar
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      class="btn-fechar-mapa"
-                      @click="fecharMapa()"
-                      aria-label="Fechar"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                        <path
-                          d="M18 6L6 18M6 6l12 12"
-                          stroke="currentColor"
-                          stroke-width="2.2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                  <div ref="mapaRef" class="mapa-container"></div>
-                  <div class="mapa-rodape">
-                    <button type="button" class="btn-gps" @click="usarLocalizacaoAtual">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
-                        <path
-                          d="M12 2v3M12 19v3M2 12h3M19 12h3"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                        />
-                      </svg>
-                      Usar localização atual
-                    </button>
-                    <div class="mapa-rodape-acoes">
-                      <button type="button" class="btn-secundario-sm" @click="fecharMapa()">
-                        Cancelar
-                      </button>
-                      <button
-                        type="button"
-                        class="btn-primario-sm"
-                        @click="confirmarLocalizacao"
-                        :disabled="prestadorForm.latitude === null"
-                      >
-                        Confirmar
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Transition>
-          </Teleport>
+          <ModalLocalizacaoMapa
+            :aberto="mapaAberto"
+            :latitude="prestadorForm.latitude"
+            :longitude="prestadorForm.longitude"
+            @fechar="mapaAberto = false"
+            @confirmar="confirmarLocalizacao"
+          />
         </div>
       </div>
     </Transition>
@@ -702,16 +568,6 @@ function handleCadastrar() {
 </template>
 
 <style scoped>
-.step-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.step-form-entrar {
-  animation: form-entrar 0.3s ease;
-}
-
 .pergunta-wrapper {
   display: flex;
   flex-direction: column;
@@ -828,38 +684,6 @@ function handleCadastrar() {
   font-size: 1.1rem;
   font-weight: 700;
   color: var(--color-neutral-darkest);
-}
-
-.rotulo-opcional {
-  font-weight: 400;
-  color: var(--color-neutral-light-dark);
-  margin-left: 0.25rem;
-}
-
-.form-textarea {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border: 1.5px solid var(--color-neutral-light-medium);
-  border-radius: 10px;
-  font-size: 0.82rem;
-  color: var(--color-neutral-dark);
-  background: var(--color-neutral-light-white);
-  resize: vertical;
-  min-height: 90px;
-  transition:
-    border-color 0.22s ease,
-    box-shadow 0.22s ease;
-  outline: none;
-  line-height: 1.55;
-}
-
-.form-textarea::placeholder {
-  color: var(--color-neutral-light-dark);
-}
-
-.form-textarea:focus {
-  border-color: var(--color-primary-medium);
-  box-shadow: 0 0 0 3px rgba(62, 58, 168, 0.13);
 }
 
 .select-erro :deep(.select-gatilho) {
@@ -1107,158 +931,6 @@ function handleCadastrar() {
   background: rgba(255, 97, 109, 0.08);
 }
 
-.mapa-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(17, 17, 17, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  z-index: 100;
-}
-
-.mapa-card {
-  width: 100%;
-  max-width: 580px;
-  background: var(--color-neutral-light-white);
-  border-radius: 18px;
-  border: 1px solid var(--color-neutral-light-light);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.18);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.mapa-cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 1.25rem 1.25rem 1rem;
-  gap: 0.5rem;
-}
-
-.mapa-titulo {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--color-neutral-darkest);
-  line-height: 1.2;
-}
-
-.mapa-subtitulo {
-  font-size: 0.76rem;
-  color: var(--color-neutral-medium);
-  margin-top: 0.2rem;
-}
-
-.btn-fechar-mapa {
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  color: var(--color-neutral-medium);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.3rem;
-  border-radius: 6px;
-  flex-shrink: 0;
-  transition:
-    color 0.2s ease,
-    background 0.2s ease;
-}
-
-.btn-fechar-mapa:hover {
-  color: var(--color-neutral-dark);
-  background: var(--color-neutral-light-light);
-}
-
-.mapa-container {
-  width: 100%;
-  height: 320px;
-}
-
-.mapa-rodape {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 1.25rem;
-  border-top: 1px solid var(--color-neutral-light-light);
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.btn-gps {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--color-primary-medium);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0.3rem 0.5rem;
-  border-radius: 8px;
-  transition: background 0.2s ease;
-}
-
-.btn-gps:hover {
-  background: rgba(62, 58, 168, 0.07);
-}
-
-.mapa-rodape-acoes {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.btn-primario-sm,
-.btn-secundario-sm {
-  height: 36px;
-  padding: 0 1rem;
-  border-radius: 9px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.btn-primario-sm {
-  background: var(--color-primary-medium);
-  color: white;
-  border: none;
-}
-
-.btn-primario-sm:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(62, 58, 168, 0.35);
-}
-
-.btn-primario-sm:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.btn-secundario-sm {
-  background: transparent;
-  color: var(--color-neutral-dark);
-  border: 1.5px solid var(--color-neutral-light-medium);
-}
-
-.btn-secundario-sm:hover {
-  background: var(--color-neutral-light-light);
-}
-
-.form-acoes {
-  display: flex;
-  gap: 0.75rem;
-}
-
-.form-acoes > * {
-  flex: 1;
-}
-
 .servicos-expandir-enter-active {
   transition:
     opacity 0.3s ease,
@@ -1279,41 +951,5 @@ function handleCadastrar() {
 .servicos-expandir-leave-to {
   opacity: 0;
   transform: translateY(-8px);
-}
-
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.16s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-active .mapa-card {
-  animation: modal-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes modal-pop {
-  from {
-    transform: translateY(14px) scale(0.98);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
-}
-
-@media (min-width: 768px) {
-  .step-form {
-    gap: 1.1rem;
-  }
-
-  .mapa-container {
-    height: 380px;
-  }
 }
 </style>
