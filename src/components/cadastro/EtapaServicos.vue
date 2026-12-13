@@ -661,7 +661,7 @@ function handleCadastrar() {
       </div>
     </Transition>
 
-    <div v-if="props.erro" class="erro-global">{{ props.erro }}</div>
+    <p v-if="props.erro" class="erro-servidor-texto">{{ props.erro }}</p>
 
     <div class="form-acoes">
       <button type="button" class="btn-secundario" @click="$emit('voltar')">
@@ -680,8 +680,8 @@ function handleCadastrar() {
         <svg
           v-if="carregando"
           class="spinner"
-          width="16"
-          height="16"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
         >
@@ -690,9 +690,8 @@ function handleCadastrar() {
             cy="12"
             r="10"
             stroke="currentColor"
-            stroke-width="2.5"
-            stroke-dasharray="31.4"
-            stroke-dashoffset="10"
+            stroke-width="3"
+            stroke-dasharray="31.4 31.4"
             stroke-linecap="round"
           />
         </svg>
@@ -711,45 +710,6 @@ function handleCadastrar() {
 
 .step-form-entrar {
   animation: form-entrar 0.3s ease;
-}
-
-@keyframes form-entrar {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes agitar {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-
-  20% {
-    transform: translateX(-6px);
-  }
-
-  40% {
-    transform: translateX(6px);
-  }
-
-  60% {
-    transform: translateX(-4px);
-  }
-
-  80% {
-    transform: translateX(4px);
-  }
-}
-
-.form-agitando {
-  animation: agitar 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 .pergunta-wrapper {
@@ -870,48 +830,10 @@ function handleCadastrar() {
   color: var(--color-neutral-darkest);
 }
 
-.form-grupo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.form-rotulo {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--color-neutral-dark);
-}
-
 .rotulo-opcional {
   font-weight: 400;
   color: var(--color-neutral-light-dark);
   margin-left: 0.25rem;
-}
-
-.form-input {
-  width: 100%;
-  padding: 0.52rem 0.75rem;
-  border: 1.5px solid var(--color-neutral-light-medium);
-  border-radius: 10px;
-  font-size: 0.82rem;
-  color: var(--color-neutral-dark);
-  background: var(--color-neutral-light-white);
-  transition:
-    border-color 0.22s ease,
-    box-shadow 0.22s ease,
-    transform 0.22s ease;
-  outline: none;
-  height: 40px;
-}
-
-.form-input::placeholder {
-  color: var(--color-neutral-light-dark);
-}
-
-.form-input:focus {
-  border-color: var(--color-primary-medium);
-  box-shadow: 0 0 0 3px rgba(62, 58, 168, 0.13);
-  transform: translateY(-1px);
 }
 
 .form-textarea {
@@ -940,20 +862,9 @@ function handleCadastrar() {
   box-shadow: 0 0 0 3px rgba(62, 58, 168, 0.13);
 }
 
-.input-erro {
-  border-color: var(--color-error-medium) !important;
-  box-shadow: 0 0 0 3px rgba(255, 97, 109, 0.12) !important;
-}
-
 .select-erro :deep(.select-gatilho) {
   border-color: var(--color-error-medium) !important;
   box-shadow: 0 0 0 3px rgba(255, 97, 109, 0.12) !important;
-}
-
-.erro-texto {
-  font-size: 0.72rem;
-  color: var(--color-error-dark);
-  font-weight: 500;
 }
 
 .dica-texto {
@@ -1339,99 +1250,13 @@ function handleCadastrar() {
   background: var(--color-neutral-light-light);
 }
 
-.erro-global {
-  padding: 0.65rem 0.9rem;
-  background: rgba(255, 97, 109, 0.08);
-  border: 1.5px solid var(--color-error-medium);
-  border-radius: 10px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--color-error-dark);
-}
-
 .form-acoes {
   display: flex;
   gap: 0.75rem;
-  margin-top: 0.25rem;
 }
 
-.btn-primario,
-.btn-secundario {
+.form-acoes > * {
   flex: 1;
-  height: 44px;
-  border-radius: 12px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  transition:
-    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.25s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-primario {
-  background: var(--color-primary-medium);
-  color: white;
-  border: none;
-}
-
-.btn-primario::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 55%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.btn-primario:hover:not(:disabled) {
-  transform: translateY(-3px) scale(1.01);
-  box-shadow: 0 12px 32px rgba(62, 58, 168, 0.42);
-}
-
-.btn-primario:hover:not(:disabled)::after {
-  opacity: 1;
-}
-
-.btn-primario:active {
-  transform: translateY(0) scale(0.98);
-  box-shadow: none;
-}
-
-.btn-primario:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.btn-secundario {
-  background: transparent;
-  color: var(--color-primary-medium);
-  border: 1.5px solid var(--color-primary-medium);
-}
-
-.btn-secundario:hover {
-  background: rgba(62, 58, 168, 0.05);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(62, 58, 168, 0.15);
-}
-
-.btn-secundario:active {
-  transform: translateY(0) scale(0.98);
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.spinner {
-  animation: spin 0.8s linear infinite;
 }
 
 .servicos-expandir-enter-active {

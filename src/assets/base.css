@@ -48,6 +48,21 @@
   --color-error-dark: #ed3241;
   --color-error-medium: #ff616d;
   --color-error-light: #ffe2e5;
+
+  --raio-sm: 8px;
+  --raio-campo: 10px;
+  --raio-botao: 12px;
+  --raio-modal: 1.125rem;
+
+  --anel-foco: 0 0 0 3px rgba(62, 58, 168, 0.13);
+  --anel-foco-erro: 0 0 0 3px rgba(255, 97, 109, 0.12);
+  --sombra-botao: 0 12px 32px rgba(62, 58, 168, 0.42);
+  --sombra-modal: 0 1.5rem 5rem rgba(0, 0, 0, 0.18), 0 0.125rem 0.5rem rgba(22, 29, 39, 0.08);
+  --fundo-overlay:
+    radial-gradient(circle at top, rgba(113, 63, 255, 0.08), transparent 32%),
+    rgba(17, 17, 17, 0.52);
+
+  --z-modal: 400;
 }
 
 *,

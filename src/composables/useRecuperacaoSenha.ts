@@ -6,6 +6,7 @@ import {
   validarCodigoRecuperacao,
   alterarSenha,
 } from '@/services/recuperacaoSenha'
+import { senhaEhForte, verificarRequisitosSenha } from '@/utils/senha'
 
 interface ModalCodigo {
   toastSucesso: (mensagem: string) => void
@@ -22,8 +23,6 @@ export function useRecuperacaoSenha() {
   const enviado = ref(false)
   const tocado = reactive({ email: false, senha: false, confirmarSenha: false })
   const agitando = ref(false)
-  const senhaVisivel = ref(false)
-  const confirmarVisivel = ref(false)
   const modalCodigoAberto = ref(false)
   const modalSucessoAberto = ref(false)
   const carregando = ref(false)
@@ -31,15 +30,8 @@ export function useRecuperacaoSenha() {
   const erroEmailServidor = ref('')
   const erroSenhaServidor = ref('')
 
-  const requisitos = computed(() => ({
-    maiuscula: /[A-Z]/.test(form.senha),
-    minuscula: /[a-z]/.test(form.senha),
-    numero: /[0-9]/.test(form.senha),
-    especial: /[^A-Za-z0-9]/.test(form.senha),
-    tamanho: form.senha.length >= 8,
-  }))
-
-  const senhaForte = computed(() => Object.values(requisitos.value).every(Boolean))
+  const requisitos = computed(() => verificarRequisitosSenha(form.senha))
+  const senhaForte = computed(() => senhaEhForte(requisitos.value))
 
   const mostrarRequisitos = computed(
     () => (tocado.senha || enviado.value) && !!form.senha && !senhaForte.value,
@@ -199,8 +191,6 @@ export function useRecuperacaoSenha() {
     enviado,
     tocado,
     agitando,
-    senhaVisivel,
-    confirmarVisivel,
     modalCodigoAberto,
     modalSucessoAberto,
     carregando,
