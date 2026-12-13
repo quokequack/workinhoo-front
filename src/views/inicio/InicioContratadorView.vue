@@ -689,11 +689,6 @@ onBeforeUnmount(() => {
   text-align: center;
 }
 
-.section-header--between {
-  flex-direction: column;
-  align-items: flex-start;
-}
-
 .section-title {
   margin: 0;
   color: var(--color-neutral-dark);
@@ -2087,13 +2082,6 @@ onBeforeUnmount(() => {
 @media (min-width: 768px) {
   .logged-main {
     padding-top: 0rem;
-  }
-
-  .section-header--between {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1.5rem;
   }
 
   .section-title {

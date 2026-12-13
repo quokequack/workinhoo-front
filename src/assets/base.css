@@ -52,6 +52,7 @@
   --raio-sm: 8px;
   --raio-campo: 10px;
   --raio-botao: 12px;
+  --raio-cartao: 1rem;
   --raio-modal: 1.125rem;
 
   --anel-foco: 0 0 0 3px rgba(62, 58, 168, 0.13);

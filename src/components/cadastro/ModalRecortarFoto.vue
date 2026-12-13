@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ModalBase from '@/components/comum/ModalBase.vue'
 import { ref, watch, onUnmounted } from 'vue'
 
 const props = defineProps<{ aberto: boolean; imagemSrc: string | null }>()
@@ -147,164 +148,81 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="modal">
-      <div v-if="aberto" class="modal-overlay">
-        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Editar foto de perfil">
-          <button class="btn-fechar" type="button" aria-label="Fechar" @click="emit('fechar')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M18 6L6 18M6 6l12 12"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </button>
+  <ModalBase
+    :aberto="aberto"
+    rotulo="Editar foto de perfil"
+    largura="25rem"
+    :fechar-ao-clicar-fora="false"
+    @fechar="emit('fechar')"
+  >
+    <div class="modal-cabecalho">
+      <h2 class="modal-titulo">Editar foto de perfil</h2>
+      <p class="modal-subtitulo">Arraste para reposicionar e use o controle para ajustar o zoom.</p>
+    </div>
 
-          <div class="modal-cabecalho">
-            <h2 class="modal-titulo">Editar foto de perfil</h2>
-            <p class="modal-subtitulo">
-              Arraste para reposicionar e use o controle para ajustar o zoom.
-            </p>
-          </div>
-
-          <div class="crop-wrapper">
-            <canvas
-              ref="canvasRef"
-              :width="280"
-              :height="280"
-              class="crop-canvas"
-              :class="{ 'cursor-grab': !arrastando, 'cursor-grabbing': arrastando }"
-              @mousedown="onMouseDown"
-              @touchstart.prevent="onTouchStart"
-              @touchmove.prevent="onTouchMove"
-              @touchend="onTouchEnd"
-            />
-            <div class="crop-dica">Arraste a imagem</div>
-          </div>
-
-          <div class="zoom-wrapper">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="zoom-icon">
-              <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2" />
-              <path
-                d="M21 21l-4.35-4.35"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-              <path d="M8 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-
-            <input
-              type="range"
-              min="1"
-              max="3"
-              step="0.01"
-              v-model.number="zoom"
-              class="zoom-slider"
-              aria-label="Zoom da foto"
-            />
-
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="zoom-icon">
-              <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2" />
-              <path
-                d="M21 21l-4.35-4.35"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-              <path
-                d="M8 11h6M11 8v6"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-            </svg>
-          </div>
-
-          <div class="form-acoes modal-acoes">
-            <button class="btn-secundario btn-bloco" type="button" @click="emit('fechar')">
-              Cancelar
-            </button>
-            <button class="btn-primario btn-bloco" type="button" @click="confirmar">
-              Confirmar foto
-            </button>
-          </div>
-        </div>
+    <div class="recorte">
+      <div class="crop-wrapper">
+        <canvas
+          ref="canvasRef"
+          :width="280"
+          :height="280"
+          class="crop-canvas"
+          :class="{ 'cursor-grab': !arrastando, 'cursor-grabbing': arrastando }"
+          @mousedown="onMouseDown"
+          @touchstart.prevent="onTouchStart"
+          @touchmove.prevent="onTouchMove"
+          @touchend="onTouchEnd"
+        />
+        <div class="crop-dica">Arraste a imagem</div>
       </div>
-    </Transition>
-  </Teleport>
+
+      <div class="zoom-wrapper">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="zoom-icon">
+          <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2" />
+          <path
+            d="M21 21l-4.35-4.35"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <path d="M8 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+
+        <input
+          type="range"
+          min="1"
+          max="3"
+          step="0.01"
+          v-model.number="zoom"
+          class="zoom-slider"
+          aria-label="Zoom da foto"
+        />
+
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="zoom-icon">
+          <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2" />
+          <path
+            d="M21 21l-4.35-4.35"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <path d="M8 11h6M11 8v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="modal-rodape">
+      <button class="btn-secundario" type="button" @click="emit('fechar')">Cancelar</button>
+      <button class="btn-primario" type="button" @click="confirmar">Confirmar foto</button>
+    </div>
+  </ModalBase>
 </template>
 
 <style scoped>
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(17, 17, 17, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
-  z-index: 50;
-}
-
-.modal-card {
-  width: 100%;
-  max-width: 400px;
-  background: var(--color-neutral-light-white);
-  border-radius: 18px;
-  border: 1px solid var(--color-neutral-light-light);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.18);
-  padding: 2rem 2rem 1.75rem;
-  position: relative;
+.recorte {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-}
-
-.btn-fechar {
-  position: absolute;
-  right: 1rem;
-  top: 1rem;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  color: var(--color-neutral-medium);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.3rem;
-  border-radius: 6px;
-  transition:
-    color 0.2s ease,
-    background 0.2s ease;
-}
-
-.btn-fechar:hover {
-  color: var(--color-neutral-dark);
-  background: var(--color-neutral-light-light);
-}
-
-.modal-cabecalho {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding-top: 0.25rem;
-}
-
-.modal-titulo {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--color-neutral-dark);
-  line-height: 1.2;
-}
-
-.modal-subtitulo {
-  font-size: 0.8rem;
-  color: var(--color-neutral-medium);
-  line-height: 1.4;
 }
 
 .crop-wrapper {
@@ -385,101 +303,5 @@ onUnmounted(() => {
   cursor: pointer;
   border: none;
   box-shadow: 0 2px 6px rgba(62, 58, 168, 0.35);
-}
-
-.modal-acoes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.65rem;
-  margin-top: 0;
-}
-
-.btn-primario,
-.btn-secundario {
-  border-radius: 12px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  height: 44px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition:
-    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.25s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-}
-
-.btn-primario {
-  background: var(--color-primary-medium);
-  color: white;
-}
-
-.btn-primario::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 55%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  border-radius: inherit;
-}
-
-.btn-primario:hover {
-  transform: translateY(-3px) scale(1.01);
-  box-shadow: 0 12px 32px rgba(62, 58, 168, 0.42);
-}
-
-.btn-primario:hover::after {
-  opacity: 1;
-}
-
-.btn-primario:active,
-.btn-secundario:active {
-  transform: translateY(0) scale(0.98);
-  box-shadow: none;
-}
-
-.btn-secundario {
-  background: var(--color-neutral-light-lightest);
-  color: var(--color-neutral-dark);
-  border: 1.5px solid var(--color-neutral-light-medium);
-}
-
-.btn-secundario:hover {
-  background: var(--color-neutral-light-light);
-  transform: translateY(-2px);
-}
-
-.btn-bloco {
-  width: 100%;
-}
-
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.16s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-active .modal-card {
-  animation: modal-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes modal-pop {
-  from {
-    transform: translateY(14px) scale(0.98);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
 }
 </style>

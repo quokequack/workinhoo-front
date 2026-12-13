@@ -836,10 +836,6 @@ watch(
   flex-shrink: 0;
 }
 
-.hero__avatar-wrap {
-  display: none;
-}
-
 .profile-stats {
   padding: 2.5rem 0;
   background: var(--color-neutral-light-white);
@@ -1305,36 +1301,6 @@ watch(
   min-width: 0;
 }
 
-.service-card__icon-wrap {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.service-card:hover .service-card__icon-wrap {
-  transform: scale(1.06);
-}
-
-.service-card__icon-circle {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.service-card__icon-circle img {
-  width: 1.125rem;
-  height: 1.125rem;
-  filter: brightness(10);
-}
-
 .service-card__type-label {
   font-size: 0.6875rem;
   color: var(--color-neutral-lightest);
@@ -1563,12 +1529,6 @@ watch(
   background: rgba(62, 58, 168, 0.04);
   border-color: var(--color-primary-medium);
   box-shadow: 0 0.5rem 1.25rem rgba(62, 58, 168, 0.15);
-}
-
-.add-work-btn__plus {
-  font-size: 1.1rem;
-  line-height: 1;
-  font-weight: 400;
 }
 
 .reviews {
@@ -1857,19 +1817,6 @@ watch(
   }
 }
 
-@keyframes pulseStatus {
-  0%,
-  100% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-
-  50% {
-    transform: scaleY(1.1);
-    opacity: 0.82;
-  }
-}
-
 @media (min-width: 768px) {
   .provider-main {
     padding-top: 0;
@@ -1980,21 +1927,6 @@ watch(
     padding: 1.5rem;
   }
 
-  .service-card__icon-wrap {
-    width: 3.5rem;
-    height: 3.5rem;
-  }
-
-  .service-card__icon-circle {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-
-  .service-card__icon-circle img {
-    width: 1.375rem;
-    height: 1.375rem;
-  }
-
   .service-card__name {
     font-size: 1.125rem;
   }
@@ -2052,11 +1984,9 @@ watch(
 @media (prefers-reduced-motion: reduce) {
   .pv-reveal,
   .hero__ambient,
-  .status-dot--waiting,
   .stat-card,
   .stat-card__icon-wrap,
   .service-card,
-  .service-card__icon-wrap,
   .request-item,
   .respond-btn,
   .edit-btn,

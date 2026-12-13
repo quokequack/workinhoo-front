@@ -1,5 +1,6 @@
 @import './base.css';
 @import './formularios.css';
+@import './modais.css';
 
 a {
   text-decoration: none;
