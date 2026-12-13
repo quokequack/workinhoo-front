@@ -133,8 +133,8 @@ function enviar() {
 
       <div class="modal-corpo">
         <div class="form-row">
-          <div class="form-group form-group--wide">
-            <label class="form-label">Serviço desejado</label>
+          <div class="form-grupo">
+            <label class="form-rotulo">Serviço desejado</label>
             <SelectCustomizado
               v-model="servicoSelecionado"
               :opcoes="opcoesServico"
@@ -142,8 +142,8 @@ function enviar() {
             />
           </div>
 
-          <div class="form-group form-group--local">
-            <label class="form-label">Local do atendimento</label>
+          <div class="form-grupo">
+            <label class="form-rotulo">Local do atendimento</label>
             <div class="local-row">
               <SelectCustomizado
                 v-model="bairroSelecionado"
@@ -159,8 +159,8 @@ function enviar() {
           </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">
+        <div class="form-grupo">
+          <label class="form-rotulo">
             Descrição do problema ou necessidade
             <span class="rotulo-opcional">(opcional)</span>
           </label>
@@ -173,18 +173,18 @@ function enviar() {
             rows="4"
           ></textarea>
 
-          <div class="char-count" aria-live="polite">{{ descricao.length }}/255</div>
+          <div class="contador-caracteres" aria-live="polite">{{ descricao.length }}/255</div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">Faixa de horário desejada</label>
-          <div class="horario-chips">
+        <div class="form-grupo">
+          <label class="form-rotulo">Faixa de horário desejada</label>
+          <div class="chips-opcoes">
             <button
               v-for="h in HORARIOS"
               :key="h"
               type="button"
-              class="horario-chip"
-              :class="{ active: horarios.includes(h) }"
+              class="chip-opcao"
+              :class="{ 'chip-opcao--ativo': horarios.includes(h) }"
               @click="alternarHorario(h)"
             >
               {{ h }}
@@ -258,7 +258,7 @@ function enviar() {
   padding: 1rem;
   border-radius: var(--raio-cartao);
   background: var(--color-neutral-light-lightest);
-  animation: fade-up 0.45s ease both;
+  animation: surgir 0.45s ease both;
   animation-delay: 0.04s;
 }
 
@@ -333,10 +333,6 @@ function enviar() {
 }
 
 .modal-corpo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
   margin-top: 1.25rem;
 }
 
@@ -349,138 +345,10 @@ function enviar() {
   z-index: 2;
 }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  min-width: 0;
-  animation: fade-up 0.45s ease both;
-  position: relative;
-}
-
-.form-group:nth-child(3) {
-  margin-top: -1.5rem;
-}
-
-.form-group:nth-child(1) {
-  animation-delay: 0.08s;
-}
-
-.form-group:nth-child(2) {
-  animation-delay: 0.12s;
-}
-
-.form-group--wide,
-.form-group--local,
-.local-row {
-  position: relative;
-}
-
-.form-label {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--color-neutral-dark);
-  letter-spacing: 0.01em;
-}
-
-.rotulo-opcional {
-  font-weight: 400;
-  color: var(--color-neutral-light-dark);
-  margin-left: 0.25rem;
-}
-
 .local-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
-}
-
-.form-textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.75rem 0.875rem;
-  border-radius: 0.875rem;
-  border: 0.0625rem solid var(--color-neutral-light-light);
-  background: var(--color-neutral-light-white);
-  color: var(--color-neutral-dark);
-  font-size: 0.82rem;
-  resize: vertical;
-  line-height: 1.55;
-  min-height: 7rem;
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    background 0.18s ease,
-    transform 0.18s ease;
-  box-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.7);
-  position: relative;
-  z-index: 1;
-}
-
-.form-textarea::placeholder {
-  color: var(--color-neutral-lightest);
-}
-
-.form-textarea:hover {
-  border-color: color-mix(in srgb, var(--color-primary-lightest) 70%, white);
-}
-
-.form-textarea:focus {
-  outline: none;
-  border-color: var(--color-primary-medium);
-  background: color-mix(in srgb, var(--color-primary-lightest) 7%, white);
-  box-shadow:
-    0 0 0 0.25rem color-mix(in srgb, var(--color-primary-lightest) 28%, transparent),
-    0 0.75rem 1.5rem rgba(22, 29, 39, 0.06);
-  transform: translateY(-0.0625rem);
-}
-
-.char-count {
-  align-self: flex-end;
-  font-size: 0.75rem;
-  color: var(--color-neutral-light-dark);
-  margin-top: 0.125rem;
-}
-
-.horario-chips {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.horario-chip {
-  padding: 0.4375rem 1.25rem;
-  border-radius: 0.75rem;
-  border: 0.09375rem solid var(--color-neutral-light-light);
-  background: var(--color-neutral-light-white);
-  color: var(--color-neutral-dark);
-  font-size: 0.82rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    all 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
-  box-shadow: 0 0.1875rem 0.625rem rgba(22, 29, 39, 0.03);
-}
-
-.horario-chip:hover {
-  transform: translateY(-0.0625rem);
-  box-shadow: 0 0.5rem 1rem rgba(22, 29, 39, 0.06);
-}
-
-.horario-chip:active {
-  transform: scale(0.98);
-}
-
-.horario-chip.active {
-  border-color: var(--color-primary-dark);
-  background: color-mix(in srgb, var(--color-primary-lightest) 30%, white);
-  color: var(--color-primary-dark);
-  font-weight: 600;
-  box-shadow:
-    0 0.625rem 1.25rem rgba(22, 29, 39, 0.08),
-    inset 0 0 0 0.0625rem rgba(255, 255, 255, 0.65);
 }
 
 .upload-area {
@@ -498,7 +366,7 @@ function enviar() {
     background 0.18s ease,
     transform 0.18s ease,
     box-shadow 0.18s ease;
-  animation: fade-up 0.45s ease both;
+  animation: surgir 0.45s ease both;
   animation-delay: 0.16s;
   position: relative;
   z-index: 1;
@@ -631,24 +499,6 @@ function enviar() {
   transform: scale(1.06);
 }
 
-.servico-menu-enter-to,
-.servico-menu-leave-from {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.375rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (max-width: 48rem) {
   .form-row {
     grid-template-columns: 1fr;
@@ -685,10 +535,6 @@ function enviar() {
   .upload-area {
     padding: 1rem;
   }
-
-  .form-textarea {
-    min-height: 6.5rem;
-  }
 }
 
 @media (max-width: 30rem) {
@@ -701,26 +547,19 @@ function enviar() {
     font-size: 0.75rem;
   }
 
-  .horario-chip,
   .upload-btn-label,
-  .bairro-tag,
-  .form-label,
-  .form-textarea,
-  .char-count {
+  .bairro-tag {
     font-size: 0.78rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .prestador-info,
-  .form-group,
   .upload-area,
   .bairro-tag,
-  .horario-chip,
   .upload-btn-label,
   .file-item,
-  .file-remove,
-  .form-textarea {
+  .file-remove {
     animation: none !important;
     transition: none !important;
   }

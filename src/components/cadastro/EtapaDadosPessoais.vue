@@ -208,9 +208,9 @@ onUnmounted(() => {
 <template>
   <form
     @submit.prevent="handleProximo"
-    class="step-form"
+    class="form-etapa"
     :class="{
-      'step-form-entrar': !entrou,
+      'form-etapa--entrar': !entrou,
       'form-agitando': agitando,
     }"
     @animationend="onAnimacaoEntrar"
@@ -386,28 +386,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.step-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.step-form-entrar {
-  animation: form-entrar 0.3s ease;
-}
-
-@keyframes form-entrar {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .foto-area {
   display: flex;
   align-items: center;
@@ -514,11 +492,5 @@ onUnmounted(() => {
 .btn-trocar-foto:hover {
   border-color: var(--color-primary-medium);
   color: var(--color-primary-medium);
-}
-
-@media (min-width: 768px) {
-  .step-form {
-    gap: 1rem;
-  }
 }
 </style>

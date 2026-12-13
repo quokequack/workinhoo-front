@@ -83,8 +83,8 @@ watch(
     </div>
 
     <div class="modal-corpo">
-      <div class="form-group">
-        <label class="form-label">Sua nota</label>
+      <div class="form-grupo">
+        <label class="form-rotulo">Sua nota</label>
 
         <div class="stars-row" role="group" aria-label="Selecione uma nota de 1 a 5 estrelas">
           <button
@@ -109,19 +109,19 @@ watch(
         </div>
       </div>
 
-      <div class="form-group form-group-char">
-        <label class="form-label">
+      <div class="form-grupo">
+        <label class="form-rotulo">
           Como foi o atendimento?
           <span class="rotulo-opcional">(opcional)</span>
         </label>
 
-        <div class="tag-chips">
+        <div class="chips-opcoes">
           <button
             v-for="tag in tags"
             :key="tag"
             type="button"
-            class="tag-chip"
-            :class="{ active: tagsSelecionadas.includes(tag) }"
+            class="chip-opcao"
+            :class="{ 'chip-opcao--ativo': tagsSelecionadas.includes(tag) }"
             @click="toggleTag(tag)"
           >
             {{ tag }}
@@ -129,8 +129,8 @@ watch(
         </div>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">
+      <div class="form-grupo">
+        <label class="form-rotulo">
           Descreva sua experiência
           <span class="rotulo-opcional">(opcional)</span>
         </label>
@@ -143,7 +143,7 @@ watch(
           rows="4"
         ></textarea>
 
-        <div class="char-count" aria-live="polite">{{ descricao.length }}/255</div>
+        <div class="contador-caracteres" aria-live="polite">{{ descricao.length }}/255</div>
       </div>
     </div>
 
@@ -172,52 +172,6 @@ watch(
 .nome-destaque {
   color: var(--color-primary-medium);
   position: relative;
-}
-
-.modal-corpo {
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  animation: fade-up 0.45s ease both;
-}
-
-.rotulo-opcional {
-  font-weight: 400;
-  color: var(--color-neutral-light-dark);
-  margin-left: 0.25rem;
-  font-size: 0.82rem;
-}
-
-.char-count {
-  align-self: flex-end;
-  font-size: 0.75rem;
-  color: var(--color-neutral-light-dark);
-  margin-top: 0.125rem;
-}
-
-.form-group:nth-child(1) {
-  animation-delay: 0.04s;
-}
-
-.form-group:nth-child(2) {
-  animation-delay: 0.08s;
-}
-
-.form-group:nth-child(3) {
-  animation-delay: 0.12s;
-}
-
-.form-label {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--color-neutral-dark);
-  letter-spacing: 0.01em;
 }
 
 .stars-row {
@@ -284,99 +238,6 @@ watch(
   fill: #fbbf24;
 }
 
-.tag-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.tag-chip {
-  padding: 0.4375rem 1rem;
-  border-radius: 0.75rem;
-  border: 0.09375rem solid var(--color-neutral-light-light);
-  background: var(--color-neutral-light-white);
-  color: var(--color-neutral-dark);
-  font-size: 0.82rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    all 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
-  box-shadow: 0 0.1875rem 0.625rem rgba(22, 29, 39, 0.03);
-}
-
-.tag-chip:hover:not(.active) {
-  border-color: var(--color-primary-lightest);
-  color: var(--color-primary-dark);
-  transform: translateY(-0.0625rem);
-  box-shadow: 0 0.5rem 1rem rgba(22, 29, 39, 0.06);
-}
-
-.tag-chip:active {
-  transform: scale(0.98);
-}
-
-.tag-chip.active {
-  border-color: var(--color-primary-dark);
-  background: color-mix(in srgb, var(--color-primary-lightest) 30%, white);
-  color: var(--color-primary-dark);
-  font-weight: 600;
-  box-shadow:
-    0 0.625rem 1.25rem rgba(22, 29, 39, 0.08),
-    inset 0 0 0 0.0625rem rgba(255, 255, 255, 0.65);
-}
-
-.form-textarea {
-  width: 100%;
-  min-height: 7rem;
-  box-sizing: border-box;
-  padding: 0.75rem 0.875rem;
-  border-radius: 0.875rem;
-  border: 0.09375rem solid var(--color-neutral-light-light);
-  background: var(--color-neutral-light-white);
-  color: var(--color-neutral-dark);
-  font-size: 0.82rem;
-  resize: vertical;
-  line-height: 1.55;
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    background 0.18s ease,
-    transform 0.18s ease;
-  box-shadow: inset 0 0.0625rem 0 rgba(255, 255, 255, 0.7);
-}
-
-.form-textarea::placeholder {
-  color: var(--color-neutral-lightest);
-}
-
-.form-textarea:hover {
-  border-color: color-mix(in srgb, var(--color-primary-lightest) 70%, white);
-}
-
-.form-textarea:focus {
-  outline: none;
-  border-color: var(--color-primary-medium);
-  background: color-mix(in srgb, var(--color-primary-lightest) 7%, white);
-  box-shadow:
-    0 0 0 0.25rem color-mix(in srgb, var(--color-primary-lightest) 28%, transparent),
-    0 0.75rem 1.5rem rgba(22, 29, 39, 0.06);
-  transform: translateY(-0.0625rem);
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.375rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (max-width: 48rem) {
   .stars-row {
     gap: 0.375rem;
@@ -389,32 +250,8 @@ watch(
   }
 }
 
-@media (max-width: 30rem) {
-  .form-label {
-    font-size: 0.82rem;
-  }
-
-  .tag-chips {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem;
-  }
-
-  .tag-chip {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .form-textarea {
-    min-height: 6.5rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .form-group,
-  .star-btn,
-  .tag-chip,
-  .form-textarea {
+  .star-btn {
     animation: none !important;
     transition: none !important;
   }
