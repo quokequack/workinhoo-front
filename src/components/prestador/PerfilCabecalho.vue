@@ -124,7 +124,7 @@ function handleEnviadoOrcamento() {
   overflow-x: hidden;
   overflow-y: visible;
   margin-bottom: 2.5rem;
-  animation: hero-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .profile-hero__banner {
@@ -230,7 +230,7 @@ function handleEnviadoOrcamento() {
   color: var(--color-neutral-dark);
   letter-spacing: -0.02em;
   margin-bottom: 0.5rem;
-  animation: hero-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .profile-hero__roles {
@@ -242,7 +242,7 @@ function handleEnviadoOrcamento() {
   color: var(--color-neutral-medium);
   margin-bottom: 1.25rem;
   flex-wrap: wrap;
-  animation: hero-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .profile-hero__roles span:nth-child(even) {
@@ -258,7 +258,7 @@ function handleEnviadoOrcamento() {
   gap: 0.75rem;
   margin-bottom: 1.5625rem;
   flex-wrap: wrap;
-  animation: hero-fade-up 1s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .profile-hero__meta {
@@ -267,7 +267,7 @@ function handleEnviadoOrcamento() {
   justify-content: center;
   gap: 0.75rem;
   flex-wrap: wrap;
-  animation: hero-fade-up 1.08s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 1.08s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .meta-chip {
@@ -307,18 +307,6 @@ function handleEnviadoOrcamento() {
   background: var(--color-neutral-light-light);
   margin: 0 auto;
   width: 100%;
-}
-
-@keyframes hero-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @keyframes hero-float {

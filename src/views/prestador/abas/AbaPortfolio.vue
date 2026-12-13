@@ -152,7 +152,7 @@ function fecharModalOrcamento() {
 <style scoped>
 .portfolio-panel {
   padding: 0 1.5rem;
-  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .section-title {
@@ -176,7 +176,7 @@ function fecharModalOrcamento() {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 1.25rem 0;
-  animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .filter-btn {
@@ -326,18 +326,6 @@ function fecharModalOrcamento() {
 .modal-enter-from,
 .modal-leave-to {
   opacity: 0;
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.625rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @media (max-width: 75rem) {

@@ -128,7 +128,7 @@ const barras = computed<BarraRating[]>(() => {
     0 0.0625rem 0.1875rem rgba(22, 29, 39, 0.07),
     0 1rem 2.25rem rgba(22, 29, 39, 0.04);
   align-items: center;
-  animation: fade-up 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rating-summary {
@@ -306,18 +306,6 @@ const barras = computed<BarraRating[]>(() => {
   from {
     opacity: 0;
     transform: translateY(0.75rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.625rem);
   }
 
   to {

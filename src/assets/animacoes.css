@@ -30,6 +30,18 @@
   }
 }
 
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal:not(.reveal--visivel) {
     opacity: 1;

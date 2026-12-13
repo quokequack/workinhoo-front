@@ -79,7 +79,7 @@ const categoriasTexto = computed(() => {
   color: var(--color-neutral-dark);
   margin: 0 0 0.625rem;
   letter-spacing: -0.02em;
-  animation: fade-up 0.45s ease both;
+  animation: surgir 0.45s ease both;
   animation-delay: 0.06s;
 }
 
@@ -90,7 +90,7 @@ const categoriasTexto = computed(() => {
   font-weight: 400;
   color: #5f7088;
   margin: 0 0 0.625rem;
-  animation: fade-up 0.45s ease both;
+  animation: surgir 0.45s ease both;
   animation-delay: 0.1s;
 }
 
@@ -98,7 +98,7 @@ const categoriasTexto = computed(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.625rem;
-  animation: fade-up 0.45s ease both;
+  animation: surgir 0.45s ease both;
   animation-delay: 0.14s;
 }
 
@@ -142,20 +142,8 @@ const categoriasTexto = computed(() => {
   white-space: nowrap;
   text-align: right;
   margin-top: 1.5rem;
-  animation: fade-up 0.45s ease both;
+  animation: surgir 0.45s ease both;
   animation-delay: 0.18s;
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.375rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @media (max-width: 40rem) {

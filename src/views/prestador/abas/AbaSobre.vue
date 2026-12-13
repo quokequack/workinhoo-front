@@ -133,7 +133,7 @@ const displayedBio = computed(() => {
 
 <style scoped>
 #panel-sobre {
-  animation: panel-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sobre-grid {
@@ -438,18 +438,6 @@ const displayedBio = computed(() => {
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--color-neutral-dark);
-}
-
-@keyframes panel-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.875rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @keyframes section-fade {

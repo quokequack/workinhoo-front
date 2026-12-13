@@ -56,7 +56,7 @@ function changeTab(routeName: string) {
   box-sizing: border-box;
   flex-wrap: wrap;
   align-items: center;
-  animation: tabs-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tab-btn {
@@ -150,18 +150,6 @@ function changeTab(routeName: string) {
     rgba(255, 255, 255, 0.18) 35%,
     transparent 70%
   );
-}
-
-@keyframes tabs-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.625rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @media (hover: hover) and (pointer: fine) {

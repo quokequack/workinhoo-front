@@ -59,7 +59,7 @@ const prestadorComResumo = computed(() => ({
   width: min(90%, var(--largura-conteudo));
   margin-inline: auto;
   padding: 2rem 0 4rem;
-  animation: page-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .perfil-prestador::after {
@@ -99,18 +99,6 @@ const prestadorComResumo = computed(() => ({
   opacity: 0;
   transform: translateY(-0.375rem) scale(0.996);
   filter: blur(0.125rem);
-}
-
-@keyframes page-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.875rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @media (max-width: 48rem) {
