@@ -18,7 +18,10 @@ const state = reactive({ codigo: '' })
 const tocado = ref(false)
 
 function normalizarToken(valor: string) {
-  return valor.toLowerCase().replace(/[^a-f0-9]/g, '').slice(0, 8)
+  return valor
+    .toLowerCase()
+    .replace(/[^a-f0-9]/g, '')
+    .slice(0, 8)
 }
 
 const codigoLimpo = computed(() => normalizarToken(state.codigo))
@@ -31,7 +34,7 @@ watch(
       state.codigo = ''
       tocado.value = false
     }
-  }
+  },
 )
 
 function inserirTextoNoCursor(input: HTMLInputElement, texto: string) {
@@ -150,14 +153,19 @@ defineExpose({
   toastSucesso,
   toastErro,
   toastReenviado,
-  limparEstado
+  limparEstado,
 })
 </script>
 
 <template>
   <Teleport to="body">
     <div class="toast-fixed">
-      <ToastRecuperacao :aberto="toastAberto" :tipo="toastTipo" :mensagem="toastMensagem" @fechar="fecharToast" />
+      <ToastRecuperacao
+        :aberto="toastAberto"
+        :tipo="toastTipo"
+        :mensagem="toastMensagem"
+        @fechar="fecharToast"
+      />
     </div>
   </Teleport>
 
@@ -167,8 +175,13 @@ defineExpose({
         <div class="modal-card" role="dialog" aria-modal="true" aria-label="Verifique seu email">
           <button class="btn-fechar" type="button" aria-label="Fechar" @click="emit('fechar')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                stroke-linejoin="round" />
+              <path
+                d="M18 6L6 18M6 6l12 12"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </button>
 
@@ -183,10 +196,21 @@ defineExpose({
           <div class="form-grupo">
             <label class="form-rotulo">Código de verificação</label>
 
-            <input :value="codigoLimpo" @beforeinput="onBeforeInput" @keydown="onKeydown" @input="onInput"
-              @paste="onPaste" @blur="tocado = true" class="form-input" autocomplete="one-time-code"
-              placeholder="— — — — — — — —" :class="{ 'input-erro': tocado && !codigoValido }" maxlength="8"
-              autocapitalize="none" spellcheck="false" />
+            <input
+              :value="codigoLimpo"
+              @beforeinput="onBeforeInput"
+              @keydown="onKeydown"
+              @input="onInput"
+              @paste="onPaste"
+              @blur="tocado = true"
+              class="form-input"
+              autocomplete="one-time-code"
+              placeholder="— — — — — — — —"
+              :class="{ 'input-erro': tocado && !codigoValido }"
+              maxlength="8"
+              autocapitalize="none"
+              spellcheck="false"
+            />
 
             <p v-if="tocado && !codigoValido" class="erro-texto">
               Informe um token com 8 caracteres.
@@ -194,7 +218,12 @@ defineExpose({
           </div>
 
           <div class="form-acoes">
-            <button class="btn-primario btn-bloco" type="button" @click="confirmar" :disabled="!!carregando">
+            <button
+              class="btn-primario btn-bloco"
+              type="button"
+              @click="confirmar"
+              :disabled="!!carregando"
+            >
               Confirmar código
             </button>
           </div>
@@ -207,7 +236,12 @@ defineExpose({
 
           <div class="modal-rodape">
             <span class="rodape-texto">Não recebeu o email?</span>
-            <button type="button" class="btn-secundario btn-bloco" @click="reenviar" :disabled="!!carregando">
+            <button
+              type="button"
+              class="btn-secundario btn-bloco"
+              @click="reenviar"
+              :disabled="!!carregando"
+            >
               Reenviar código
             </button>
           </div>
@@ -270,7 +304,9 @@ defineExpose({
   justify-content: center;
   padding: 0.3rem;
   border-radius: 6px;
-  transition: color 0.2s ease, background 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
 }
 
 .btn-fechar:hover {
@@ -324,7 +360,10 @@ defineExpose({
   font-family: inherit;
   color: var(--color-neutral-dark);
   background: var(--color-neutral-light-white);
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
   outline: none;
   height: 40px;
   letter-spacing: 0.12em;
@@ -368,7 +407,9 @@ defineExpose({
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -451,7 +492,10 @@ defineExpose({
   font-family: inherit;
   background: transparent;
   cursor: pointer;
-  transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease;
+  transition:
+    background 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s ease;
 }
 
 .btn-secundario:hover:not(:disabled) {

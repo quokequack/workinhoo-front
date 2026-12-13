@@ -72,7 +72,10 @@ const podeAvancarCategorias = computed(
 )
 
 const categoriasVisiveisDesktop = computed(() =>
-  categorias.slice(menuCategoriasIndex.value, menuCategoriasIndex.value + categoriasPorPaginaDesktop),
+  categorias.slice(
+    menuCategoriasIndex.value,
+    menuCategoriasIndex.value + categoriasPorPaginaDesktop,
+  ),
 )
 
 const prestadoresVisiveis = computed(() => {
@@ -82,7 +85,9 @@ const prestadoresVisiveis = computed(() => {
 })
 
 const podeVoltarPrestadores = computed(() => cardCentralIndex.value > 2)
-const podeAvancarPrestadores = computed(() => cardCentralIndex.value < prestadoresDestaque.length - 3)
+const podeAvancarPrestadores = computed(
+  () => cardCentralIndex.value < prestadoresDestaque.length - 3,
+)
 
 function avancarCategorias() {
   if (!podeAvancarCategorias.value || animandoCategorias.value) return
@@ -231,7 +236,8 @@ onBeforeUnmount(() => {
               Precisa de um serviço? Encontre especialistas em minutos.
             </h2>
             <p class="hero__subtitle reveal reveal--delay-3">
-              Busque prestadores avaliados, compare perfis e solicite serviços diretamente pela plataforma.
+              Busque prestadores avaliados, compare perfis e solicite serviços diretamente pela
+              plataforma.
             </p>
           </div>
 
@@ -248,7 +254,11 @@ onBeforeUnmount(() => {
         <div class="categories__mobile reveal reveal--delay-2">
           <div class="categories__track">
             <article v-for="categoria in categorias" :key="categoria.nome" class="category-card">
-              <img class="category-card__icon" :src="categoria.imagem" :alt="`Ícone da categoria ${categoria.nome}`" />
+              <img
+                class="category-card__icon"
+                :src="categoria.imagem"
+                :alt="`Ícone da categoria ${categoria.nome}`"
+              />
               <h3>{{ categoria.nome }}</h3>
               <p>+ {{ categoria.quantidade }} especialidades</p>
             </article>
@@ -259,32 +269,57 @@ onBeforeUnmount(() => {
 
         <div class="categories__desktop reveal reveal--delay-2">
           <div class="categories__carousel">
-            <button type="button" class="categories__arrow"
-              :class="{ 'categories__arrow--disabled': !podeVoltarCategorias || animandoCategorias }"
-              :disabled="!podeVoltarCategorias || animandoCategorias" aria-label="Voltar categorias"
-              @click="voltarCategorias">
+            <button
+              type="button"
+              class="categories__arrow"
+              :class="{
+                'categories__arrow--disabled': !podeVoltarCategorias || animandoCategorias,
+              }"
+              :disabled="!podeVoltarCategorias || animandoCategorias"
+              aria-label="Voltar categorias"
+              @click="voltarCategorias"
+            >
               <img :src="setaCategorias" alt="" />
             </button>
 
-            <div ref="categoriasDesktopViewport" class="categories__desktop-viewport"
-              @mousedown="iniciarDragCategorias">
-              <div class="categories__desktop-track" :class="{
-                'carousel-track--next': animandoCategorias && direcaoCategorias === 'next',
-                'carousel-track--prev': animandoCategorias && direcaoCategorias === 'prev',
-              }">
-                <article v-for="categoria in categoriasVisiveisDesktop" :key="categoria.nome" class="category-card">
-                  <img class="category-card__icon" :src="categoria.imagem"
-                    :alt="`Ícone da categoria ${categoria.nome}`" />
+            <div
+              ref="categoriasDesktopViewport"
+              class="categories__desktop-viewport"
+              @mousedown="iniciarDragCategorias"
+            >
+              <div
+                class="categories__desktop-track"
+                :class="{
+                  'carousel-track--next': animandoCategorias && direcaoCategorias === 'next',
+                  'carousel-track--prev': animandoCategorias && direcaoCategorias === 'prev',
+                }"
+              >
+                <article
+                  v-for="categoria in categoriasVisiveisDesktop"
+                  :key="categoria.nome"
+                  class="category-card"
+                >
+                  <img
+                    class="category-card__icon"
+                    :src="categoria.imagem"
+                    :alt="`Ícone da categoria ${categoria.nome}`"
+                  />
                   <h3>{{ categoria.nome }}</h3>
                   <p>+ {{ categoria.quantidade }} especialidades</p>
                 </article>
               </div>
             </div>
 
-            <button type="button" class="categories__arrow categories__arrow--next"
-              :class="{ 'categories__arrow--disabled': !podeAvancarCategorias || animandoCategorias }"
-              :disabled="!podeAvancarCategorias || animandoCategorias" aria-label="Avançar categorias"
-              @click="avancarCategorias">
+            <button
+              type="button"
+              class="categories__arrow categories__arrow--next"
+              :class="{
+                'categories__arrow--disabled': !podeAvancarCategorias || animandoCategorias,
+              }"
+              :disabled="!podeAvancarCategorias || animandoCategorias"
+              aria-label="Avançar categorias"
+              @click="avancarCategorias"
+            >
               <img :src="setaCategorias" alt="" />
             </button>
           </div>
@@ -298,23 +333,31 @@ onBeforeUnmount(() => {
 
       <section class="featured reveal">
         <div class="section-header section-header--center reveal reveal--delay-1">
-          <h2 class="section-title">
-            Prestadores <em>em destaque</em>
-          </h2>
+          <h2 class="section-title">Prestadores <em>em destaque</em></h2>
           <p class="section-subtitle">Baseado em avaliações e serviços concluídos</p>
         </div>
 
         <template v-if="prestadoresDestaque.length > 0">
           <div class="featured__mobile reveal reveal--delay-2">
             <div class="featured__track">
-              <article v-for="prestador in prestadoresDestaque" :key="prestador.nome" class="provider-card">
+              <article
+                v-for="prestador in prestadoresDestaque"
+                :key="prestador.nome"
+                class="provider-card"
+              >
                 <div class="provider-card__glow"></div>
 
                 <div class="provider-card__info">
                   <div class="provider-card__photo-group">
                     <div class="provider-card__avatar">
-                      <img class="provider-card__photo" :src="prestador.imagem" :alt="`Foto de ${prestador.nome}`"
-                        width="75" height="75" loading="lazy" />
+                      <img
+                        class="provider-card__photo"
+                        :src="prestador.imagem"
+                        :alt="`Foto de ${prestador.nome}`"
+                        width="75"
+                        height="75"
+                        loading="lazy"
+                      />
                     </div>
 
                     <div class="provider-card__name-group">
@@ -330,7 +373,9 @@ onBeforeUnmount(() => {
                       </div>
                       <div class="provider-card__meta-text">
                         <span class="provider-card__meta-value">{{ prestador.nota }}</span>
-                        <span class="provider-card__meta-label"><b>{{ prestador.avaliacoes }}</b> avaliações</span>
+                        <span class="provider-card__meta-label"
+                          ><b>{{ prestador.avaliacoes }}</b> avaliações</span
+                        >
                       </div>
                     </div>
 
@@ -340,7 +385,9 @@ onBeforeUnmount(() => {
                       </div>
                       <div class="provider-card__meta-text">
                         <span class="provider-card__meta-value">{{ prestador.localizacao }}</span>
-                        <span class="provider-card__meta-label"><b>{{ prestador.bairros }}</b> bairros</span>
+                        <span class="provider-card__meta-label"
+                          ><b>{{ prestador.bairros }}</b> bairros</span
+                        >
                       </div>
                     </div>
                   </div>
@@ -358,21 +405,35 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="featured__desktop reveal reveal--delay-2">
-            <div ref="prestadoresDesktopViewport" class="featured__desktop-viewport"
-              @mousedown="iniciarDragPrestadores">
-              <div class="featured__desktop-track" :class="{
-                'carousel-track--next': animandoPrestadores && direcaoPrestadores === 'next',
-                'carousel-track--prev': animandoPrestadores && direcaoPrestadores === 'prev',
-              }">
-                <article v-for="prestador in prestadoresVisiveis" :key="prestador.nome" class="provider-card"
-                  :class="{ 'provider-card--central': isCentral(prestador) }">
+            <div
+              ref="prestadoresDesktopViewport"
+              class="featured__desktop-viewport"
+              @mousedown="iniciarDragPrestadores"
+            >
+              <div
+                class="featured__desktop-track"
+                :class="{
+                  'carousel-track--next': animandoPrestadores && direcaoPrestadores === 'next',
+                  'carousel-track--prev': animandoPrestadores && direcaoPrestadores === 'prev',
+                }"
+              >
+                <article
+                  v-for="prestador in prestadoresVisiveis"
+                  :key="prestador.nome"
+                  class="provider-card"
+                  :class="{ 'provider-card--central': isCentral(prestador) }"
+                >
                   <div class="provider-card__glow"></div>
 
                   <div class="provider-card__info">
                     <div class="provider-card__photo-group">
                       <div class="provider-card__avatar">
-                        <img class="provider-card__photo" :src="prestador.imagem" :alt="`Foto de ${prestador.nome}`"
-                          loading="lazy" />
+                        <img
+                          class="provider-card__photo"
+                          :src="prestador.imagem"
+                          :alt="`Foto de ${prestador.nome}`"
+                          loading="lazy"
+                        />
                       </div>
 
                       <div class="provider-card__name-group">
@@ -388,7 +449,9 @@ onBeforeUnmount(() => {
                         </div>
                         <div class="provider-card__meta-text">
                           <span class="provider-card__meta-value">{{ prestador.nota }}</span>
-                          <span class="provider-card__meta-label"><b>{{ prestador.avaliacoes }}</b> avaliações</span>
+                          <span class="provider-card__meta-label"
+                            ><b>{{ prestador.avaliacoes }}</b> avaliações</span
+                          >
                         </div>
                       </div>
 
@@ -398,7 +461,9 @@ onBeforeUnmount(() => {
                         </div>
                         <div class="provider-card__meta-text">
                           <span class="provider-card__meta-value">{{ prestador.localizacao }}</span>
-                          <span class="provider-card__meta-label"><b>{{ prestador.bairros }}</b> bairros</span>
+                          <span class="provider-card__meta-label"
+                            ><b>{{ prestador.bairros }}</b> bairros</span
+                          >
                         </div>
                       </div>
                     </div>
@@ -419,15 +484,23 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="featured__nav">
-              <button type="button" class="featured__nav-btn featured__nav-btn--prev"
-                :disabled="!podeVoltarPrestadores || animandoPrestadores" aria-label="Voltar prestadores"
-                @click="voltarPrestadores">
+              <button
+                type="button"
+                class="featured__nav-btn featured__nav-btn--prev"
+                :disabled="!podeVoltarPrestadores || animandoPrestadores"
+                aria-label="Voltar prestadores"
+                @click="voltarPrestadores"
+              >
                 <img :src="setaCarrosselImg" alt="" />
               </button>
 
-              <button type="button" class="featured__nav-btn featured__nav-btn--next"
-                :disabled="!podeAvancarPrestadores || animandoPrestadores" aria-label="Avançar prestadores"
-                @click="avancarPrestadores">
+              <button
+                type="button"
+                class="featured__nav-btn featured__nav-btn--next"
+                :disabled="!podeAvancarPrestadores || animandoPrestadores"
+                aria-label="Avançar prestadores"
+                @click="avancarPrestadores"
+              >
                 <img :src="setaCarrosselImg" alt="" />
               </button>
             </div>
@@ -441,8 +514,15 @@ onBeforeUnmount(() => {
               Estamos cadastrando novos profissionais na plataforma. Em breve você encontrará os
               melhores prestadores da sua região aqui.
             </p>
-            <img :src="prestadoresVazioImg" alt="Nenhum prestador em destaque" class="featured__empty-img" />
-            <button type="button" class="provider-card__btn provider-card__btn--primary featured__empty-cta">
+            <img
+              :src="prestadoresVazioImg"
+              alt="Nenhum prestador em destaque"
+              class="featured__empty-img"
+            />
+            <button
+              type="button"
+              class="provider-card__btn provider-card__btn--primary featured__empty-cta"
+            >
               Quero ser prestador
             </button>
           </div>
@@ -464,13 +544,20 @@ onBeforeUnmount(() => {
 
           <template v-if="solicitacoesRecentes.length > 0">
             <div class="requests__grid reveal reveal--delay-2">
-              <article v-for="solicitacao in solicitacoesRecentes" :key="`${solicitacao.nome}-${solicitacao.data}`"
-                class="request-card">
+              <article
+                v-for="solicitacao in solicitacoesRecentes"
+                :key="`${solicitacao.nome}-${solicitacao.data}`"
+                class="request-card"
+              >
                 <div class="request-card__shine"></div>
 
                 <div class="request-card__top">
                   <div class="request-card__person">
-                    <img :src="solicitacao.imagem" :alt="`Foto de ${solicitacao.nome}`" class="request-card__avatar" />
+                    <img
+                      :src="solicitacao.imagem"
+                      :alt="`Foto de ${solicitacao.nome}`"
+                      class="request-card__avatar"
+                    />
                     <button type="button" class="request-card__profile-btn">Ver perfil</button>
                   </div>
 
@@ -488,9 +575,12 @@ onBeforeUnmount(() => {
                 <hr class="request-card__divider" />
 
                 <div class="request-card__footer">
-                  <div class="request-card__status-wrap" :class="{
-                    'request-card__status-wrap--done': isSolicitacaoConcluida(solicitacao.status),
-                  }">
+                  <div
+                    class="request-card__status-wrap"
+                    :class="{
+                      'request-card__status-wrap--done': isSolicitacaoConcluida(solicitacao.status),
+                    }"
+                  >
                     <span class="request-card__status-bar"></span>
                     <span class="request-card__status-text">{{ solicitacao.status }}</span>
                   </div>
@@ -503,7 +593,11 @@ onBeforeUnmount(() => {
 
           <template v-else>
             <div class="requests__empty reveal reveal--delay-2">
-              <img :src="solicitacoesVazioImg" alt="Nenhuma solicitação recente" class="requests__empty-img" />
+              <img
+                :src="solicitacoesVazioImg"
+                alt="Nenhuma solicitação recente"
+                class="requests__empty-img"
+              />
 
               <div class="requests__empty-content">
                 <h3>Você ainda não entrou em contato com nenhum profissional.</h3>
@@ -528,8 +622,12 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="provider-cta__cards reveal reveal--delay-2">
-            <article v-for="beneficio in beneficiosPrestador" :key="beneficio.titulo" class="provider-benefit"
-              :class="beneficio.classe">
+            <article
+              v-for="beneficio in beneficiosPrestador"
+              :key="beneficio.titulo"
+              class="provider-benefit"
+              :class="beneficio.classe"
+            >
               <div class="provider-benefit__icon-wrap">
                 <img :src="beneficio.icone" :alt="beneficio.titulo" />
               </div>
@@ -541,7 +639,9 @@ onBeforeUnmount(() => {
             </article>
           </div>
 
-          <button type="button" class="provider-cta__btn reveal reveal--delay-3">Quero ser prestador &gt;</button>
+          <button type="button" class="provider-cta__btn reveal reveal--delay-3">
+            Quero ser prestador &gt;
+          </button>
         </div>
       </section>
     </main>
@@ -683,12 +783,13 @@ onBeforeUnmount(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(135deg,
-      rgba(255, 255, 255, 0.08) 0%,
-      transparent 26%,
-      transparent 65%,
-      rgba(255, 255, 255, 0.05) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    transparent 26%,
+    transparent 65%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
   pointer-events: none;
   z-index: 0;
 }
@@ -801,7 +902,12 @@ onBeforeUnmount(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.22) 35%, transparent 68%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 35%,
+    transparent 68%
+  );
   transform: translateX(-130%);
   transition: transform 520ms ease;
   z-index: 0;
@@ -916,7 +1022,12 @@ onBeforeUnmount(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(140deg, rgba(166, 164, 223, 0.12) 0%, transparent 42%, transparent 100%);
+  background: linear-gradient(
+    140deg,
+    rgba(166, 164, 223, 0.12) 0%,
+    transparent 42%,
+    transparent 100%
+  );
   opacity: 0;
   transition: opacity 240ms ease;
   pointer-events: none;
@@ -1251,7 +1362,12 @@ onBeforeUnmount(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.22) 35%, transparent 70%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 35%,
+    transparent 70%
+  );
   transform: translateX(-130%);
   transition: transform 480ms ease;
 }
@@ -1423,7 +1539,12 @@ onBeforeUnmount(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, transparent 0%, rgba(166, 164, 223, 0.12) 34%, transparent 68%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(166, 164, 223, 0.12) 34%,
+    transparent 68%
+  );
   transform: translateX(-130%);
   transition: transform 620ms ease;
   pointer-events: none;
@@ -1621,7 +1742,7 @@ onBeforeUnmount(() => {
 .request-card__status-text {
   color: #425876;
   font-family: 'Poppins', sans-serif;
-  font-size: 0.750rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 0.72rem;
   max-width: 2rem;
@@ -1947,7 +2068,6 @@ onBeforeUnmount(() => {
 }
 
 @keyframes heroFloat {
-
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -1959,7 +2079,6 @@ onBeforeUnmount(() => {
 }
 
 @keyframes pulseStatus {
-
   0%,
   100% {
     transform: scaleY(1);
@@ -1973,7 +2092,6 @@ onBeforeUnmount(() => {
 }
 
 @keyframes softGlow {
-
   0%,
   100% {
     text-shadow: 0 0 0 rgba(62, 58, 166, 0);
@@ -2011,13 +2129,15 @@ onBeforeUnmount(() => {
     padding: 3rem;
     border-radius: 1.5rem;
     background:
-      linear-gradient(100deg,
+      linear-gradient(
+        100deg,
         rgba(30, 29, 82, 1) 35%,
         rgba(51, 48, 136, 0.96) 50%,
         rgba(51, 48, 136, 0.82) 55%,
         rgba(62, 58, 166, 0.45) 70%,
         rgba(62, 58, 166, 0.18) 90%,
-        rgba(62, 58, 166, 0.12) 100%),
+        rgba(62, 58, 166, 0.12) 100%
+      ),
       url('@/assets/images/ilustracoes/hero-inicio.webp');
     background-repeat: no-repeat;
     background-position: right center;
@@ -2439,12 +2559,12 @@ onBeforeUnmount(() => {
   }
 
   .provider-card:hover {
-  transform: translateY(-0.32rem);
-  border-color: rgba(107, 104, 202, 0.26);
-  box-shadow:
-    0 0.5rem 1.25rem rgba(22, 29, 39, 0.08),
-    0 1.4rem 2.6rem rgba(22, 29, 39, 0.08);
-}
+    transform: translateY(-0.32rem);
+    border-color: rgba(107, 104, 202, 0.26);
+    box-shadow:
+      0 0.5rem 1.25rem rgba(22, 29, 39, 0.08),
+      0 1.4rem 2.6rem rgba(22, 29, 39, 0.08);
+  }
 
   .provider-cta__inner {
     width: min(94%, 85rem);
@@ -2524,7 +2644,6 @@ onBeforeUnmount(() => {
 }
 
 @media (hover: none) {
-
   .category-card:hover,
   .provider-card:hover,
   .request-card:hover,
@@ -2550,7 +2669,6 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .reveal,
   .hero__ambient,
   .request-card__status-bar,

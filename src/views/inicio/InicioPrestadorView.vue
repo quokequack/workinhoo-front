@@ -6,7 +6,13 @@ import { useRevelarAoRolar } from '@/composables/useRevelarAoRolar'
 import { useAuthStore } from '@/stores/auth'
 import ModalResponderSolicitacao from '@/components/orcamento/ModalResponderSolicitacao.vue'
 import type { Solicitacao } from '@/types/solicitacao'
-import { usuario, solicitacoes, servicos, portfolioFotos, avaliacoes } from '@/mocks/inicioPrestador'
+import {
+  usuario,
+  solicitacoes,
+  servicos,
+  portfolioFotos,
+  avaliacoes,
+} from '@/mocks/inicioPrestador'
 
 import heroImg from '@/assets/images/ilustracoes/hero-inicio.webp'
 
@@ -37,17 +43,27 @@ const navItems = [
 ]
 
 const statCards = [
-  { titulo: 'Solicitações recebidas', label: 'Solicitações recebidas', valor: '04', icone: solicitacoesRecebidasIcon },
+  {
+    titulo: 'Solicitações recebidas',
+    label: 'Solicitações recebidas',
+    valor: '04',
+    icone: solicitacoesRecebidasIcon,
+  },
   { titulo: 'Avaliação média', label: 'Avaliação média', valor: '4.0', icone: estrelaPrestadorImg },
   { titulo: 'Total de avaliações', label: 'Avaliações recebidas', valor: '06', icone: groupIcon },
   { titulo: 'Portfólio', label: 'Trabalhos publicados', valor: '10', icone: picsIcon },
-  { titulo: 'Especialidades', label: 'Especialidades cadastradas', valor: '02', icone: especialidadesImg },
+  {
+    titulo: 'Especialidades',
+    label: 'Especialidades cadastradas',
+    valor: '02',
+    icone: especialidadesImg,
+  },
 ]
 
 const solicitacaoSelecionada = ref<Solicitacao | null>(null)
 const modalResponderAberto = ref(false)
 
-function abrirResponder(sol: typeof solicitacoes[0]) {
+function abrirResponder(sol: (typeof solicitacoes)[0]) {
   solicitacaoSelecionada.value = {
     clienteNome: sol.clienteNome,
     dataRecebida: sol.dataRecebida,
@@ -76,9 +92,16 @@ const sortedSolicitacoes = computed(() =>
       : toMs(b.dataRecebida) - toMs(a.dataRecebida)
   }),
 )
-function toggleSortSolicitacao() { sortSolicitacaoOpen.value = !sortSolicitacaoOpen.value }
-function setSortSolicitacao(opt: SortSolicitacao) { sortSolicitacao.value = opt; sortSolicitacaoOpen.value = false }
-function closeSortSolicitacao() { sortSolicitacaoOpen.value = false }
+function toggleSortSolicitacao() {
+  sortSolicitacaoOpen.value = !sortSolicitacaoOpen.value
+}
+function setSortSolicitacao(opt: SortSolicitacao) {
+  sortSolicitacao.value = opt
+  sortSolicitacaoOpen.value = false
+}
+function closeSortSolicitacao() {
+  sortSolicitacaoOpen.value = false
+}
 
 const temSolicitacoes = computed(() => solicitacoes.length > 0)
 const temPortfolio = computed(() => portfolioFotos.length > 0)
@@ -143,12 +166,23 @@ const avTrackStyle = computed(() => {
 const avCanPrev = computed(() => avCurrentSlide.value > 0)
 const avCanNext = computed(() => avCurrentSlide.value < avTotalSlides.value - 1)
 
-function avSetSort(opt: SortAv) { avSortBy.value = opt; avSortMenuOpen.value = false; avCurrentSlide.value = 0 }
-function avToggleSort() { avSortMenuOpen.value = !avSortMenuOpen.value }
-function avCloseSort() { avSortMenuOpen.value = false }
-function avPrev() { if (avCanPrev.value) avCurrentSlide.value-- }
-function avNext() { if (avCanNext.value) avCurrentSlide.value++ }
-
+function avSetSort(opt: SortAv) {
+  avSortBy.value = opt
+  avSortMenuOpen.value = false
+  avCurrentSlide.value = 0
+}
+function avToggleSort() {
+  avSortMenuOpen.value = !avSortMenuOpen.value
+}
+function avCloseSort() {
+  avSortMenuOpen.value = false
+}
+function avPrev() {
+  if (avCanPrev.value) avCurrentSlide.value--
+}
+function avNext() {
+  if (avCanNext.value) avCurrentSlide.value++
+}
 
 function avOnPointerDown(e: PointerEvent) {
   if (!avCarouselRef.value) return
@@ -176,15 +210,23 @@ function avOnPointerUp(e: PointerEvent) {
   avCarouselRef.value?.releasePointerCapture?.(e.pointerId)
   avFinalizarDrag()
 }
-function avOnPointerCancel() { avFinalizarDrag() }
+function avOnPointerCancel() {
+  avFinalizarDrag()
+}
 
-function avUpdateViewport() { avIsMobile.value = window.innerWidth <= 1080 }
+function avUpdateViewport() {
+  avIsMobile.value = window.innerWidth <= 1080
+}
 
 const authStore = useAuthStore()
 const primeiroNome = computed(() => authStore.user?.nome.split(' ')[0] ?? '')
 
 const conteudo = ref<HTMLElement | null>(null)
-useRevelarAoRolar(conteudo, { seletor: '.pv-reveal', classeVisivel: 'pv-reveal--visible', threshold: 0.1 })
+useRevelarAoRolar(conteudo, {
+  seletor: '.pv-reveal',
+  classeVisivel: 'pv-reveal--visible',
+  threshold: 0.1,
+})
 
 onMounted(() => {
   avUpdateViewport()
@@ -195,8 +237,15 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', avUpdateViewport)
 })
 
-watch(avItemsPerView, () => { avCurrentSlide.value = 0 })
-watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
+watch(avItemsPerView, () => {
+  avCurrentSlide.value = 0
+})
+watch(
+  () => avaliacoes.length,
+  () => {
+    avCurrentSlide.value = 0
+  },
+)
 </script>
 
 <template>
@@ -221,16 +270,23 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
           <ul class="hero__stats pv-reveal pv-reveal--delay-3">
             <li class="hero__stat">
               <img :src="estrelaPrestadorImg" alt="" class="hero__stat-icon" />
-              <span>Avaliação média: <strong>{{ usuario.avaliacao.toFixed(1) }}</strong></span>
+              <span
+                >Avaliação média: <strong>{{ usuario.avaliacao.toFixed(1) }}</strong></span
+              >
             </li>
             <li class="hero__stat">
               <img :src="pinLocalizacaoImg" alt="" class="hero__stat-icon" />
-              <span><strong>{{ String(usuario.bairros).padStart(2, '0') }}</strong> bairros atendidos</span>
+              <span
+                ><strong>{{ String(usuario.bairros).padStart(2, '0') }}</strong> bairros
+                atendidos</span
+              >
             </li>
             <li class="hero__stat">
               <img :src="especialidadesImg" alt="" class="hero__stat-icon" />
-              <span><strong>{{ String(usuario.especialidades).padStart(2, '0') }}</strong> especialidades
-                cadastradas</span>
+              <span
+                ><strong>{{ String(usuario.especialidades).padStart(2, '0') }}</strong>
+                especialidades cadastradas</span
+              >
             </li>
           </ul>
         </div>
@@ -264,18 +320,38 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
             <div class="req-sort" @click.stop>
               <span class="req-sort__label">Ordenar por:</span>
               <div class="sort-dropdown">
-                <button type="button" class="sort-select" :aria-expanded="sortSolicitacaoOpen" aria-haspopup="menu"
-                  @click="toggleSortSolicitacao">
+                <button
+                  type="button"
+                  class="sort-select"
+                  :aria-expanded="sortSolicitacaoOpen"
+                  aria-haspopup="menu"
+                  @click="toggleSortSolicitacao"
+                >
                   <span class="sort-select__label">{{ sortSolicitacaoLabel }}</span>
-                  <img :src="arrowDownIcon" alt="" class="sort-select__icon" :class="{ 'is-open': sortSolicitacaoOpen }"
-                    width="12" height="12" aria-hidden="true" />
+                  <img
+                    :src="arrowDownIcon"
+                    alt=""
+                    class="sort-select__icon"
+                    :class="{ 'is-open': sortSolicitacaoOpen }"
+                    width="12"
+                    height="12"
+                    aria-hidden="true"
+                  />
                 </button>
                 <transition name="sort-menu">
                   <div v-if="sortSolicitacaoOpen" class="sort-menu" role="menu">
-                    <button v-for="opt in ([['recentes', 'Mais recentes'], ['antigas', 'Mais antigas']] as const)"
-                      :key="opt[0]" type="button" class="sort-menu__item"
-                      :class="{ active: sortSolicitacao === opt[0] }" role="menuitem"
-                      @click="setSortSolicitacao(opt[0])">
+                    <button
+                      v-for="opt in [
+                        ['recentes', 'Mais recentes'],
+                        ['antigas', 'Mais antigas'],
+                      ] as const"
+                      :key="opt[0]"
+                      type="button"
+                      class="sort-menu__item"
+                      :class="{ active: sortSolicitacao === opt[0] }"
+                      role="menuitem"
+                      @click="setSortSolicitacao(opt[0])"
+                    >
                       <span>{{ opt[1] }}</span>
                       <span v-if="sortSolicitacao === opt[0]" class="sort-menu__check">•</span>
                     </button>
@@ -287,16 +363,26 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 
           <template v-if="temSolicitacoes">
             <div class="requests-list pv-reveal pv-reveal--delay-1">
-              <article v-for="sol in sortedSolicitacoes" :key="sol.clienteNome" class="request-item">
+              <article
+                v-for="sol in sortedSolicitacoes"
+                :key="sol.clienteNome"
+                class="request-item"
+              >
                 <div class="request-item__avatar-wrap">
                   <img :src="sol.imagem" :alt="sol.clienteNome" class="request-item__avatar" />
                 </div>
 
                 <div class="request-item__info">
                   <h3 class="request-item__name">{{ sol.clienteNome }}</h3>
-                  <p class="request-item__detail">Serviço solicitado: <strong>{{ sol.servicoSolicitado }}</strong></p>
-                  <p class="request-item__detail">Recebida em: <strong>{{ sol.dataRecebida }}</strong></p>
-                  <p class="request-item__detail">Status: <strong>{{ sol.status }}</strong></p>
+                  <p class="request-item__detail">
+                    Serviço solicitado: <strong>{{ sol.servicoSolicitado }}</strong>
+                  </p>
+                  <p class="request-item__detail">
+                    Recebida em: <strong>{{ sol.dataRecebida }}</strong>
+                  </p>
+                  <p class="request-item__detail">
+                    Status: <strong>{{ sol.status }}</strong>
+                  </p>
                 </div>
 
                 <button type="button" class="respond-btn" @click="abrirResponder(sol)">
@@ -312,7 +398,9 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
               <img :src="solicitacoesVazioImg" alt="" class="requests-empty__img" />
               <div class="requests-empty__text">
                 <h3>Nenhuma solicitação recebida</h3>
-                <p>Quando clientes solicitarem orçamentos para seus serviços, eles aparecerão aqui</p>
+                <p>
+                  Quando clientes solicitarem orçamentos para seus serviços, eles aparecerão aqui
+                </p>
               </div>
             </div>
           </template>
@@ -324,7 +412,8 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
           <div class="services-offered__header pv-reveal">
             <h2 class="pv-section-title pv-section-title--left">Serviços que você oferece</h2>
             <p class="pv-section-subtitle">
-              Cadastre e organize os serviços que você oferece para que os clientes encontrem exatamente o que procuram
+              Cadastre e organize os serviços que você oferece para que os clientes encontrem
+              exatamente o que procuram
             </p>
           </div>
 
@@ -403,26 +492,53 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
           <div class="avaliacoes-toolbar pv-reveal" @click.stop>
             <span>Ordenar por:</span>
             <div class="sort-dropdown">
-              <button class="sort-select" type="button" :aria-expanded="avSortMenuOpen" aria-haspopup="menu"
-                @click="avToggleSort">
+              <button
+                class="sort-select"
+                type="button"
+                :aria-expanded="avSortMenuOpen"
+                aria-haspopup="menu"
+                @click="avToggleSort"
+              >
                 <span class="sort-select__label">{{ avSortLabel }}</span>
-                <img class="sort-select__icon" :class="{ 'is-open': avSortMenuOpen }" :src="arrowDownIcon" alt=""
-                  width="12" height="12" aria-hidden="true" />
+                <img
+                  class="sort-select__icon"
+                  :class="{ 'is-open': avSortMenuOpen }"
+                  :src="arrowDownIcon"
+                  alt=""
+                  width="12"
+                  height="12"
+                  aria-hidden="true"
+                />
               </button>
               <transition name="sort-menu">
                 <div v-if="avSortMenuOpen" class="sort-menu" role="menu">
-                  <button class="sort-menu__item" :class="{ active: avSortBy === 'recentes' }" type="button"
-                    role="menuitem" @click="avSetSort('recentes')">
+                  <button
+                    class="sort-menu__item"
+                    :class="{ active: avSortBy === 'recentes' }"
+                    type="button"
+                    role="menuitem"
+                    @click="avSetSort('recentes')"
+                  >
                     <span>Mais recentes</span>
                     <span v-if="avSortBy === 'recentes'" class="sort-menu__check">•</span>
                   </button>
-                  <button class="sort-menu__item" :class="{ active: avSortBy === 'maiores' }" type="button"
-                    role="menuitem" @click="avSetSort('maiores')">
+                  <button
+                    class="sort-menu__item"
+                    :class="{ active: avSortBy === 'maiores' }"
+                    type="button"
+                    role="menuitem"
+                    @click="avSetSort('maiores')"
+                  >
                     <span>Avaliações mais altas</span>
                     <span v-if="avSortBy === 'maiores'" class="sort-menu__check">•</span>
                   </button>
-                  <button class="sort-menu__item" :class="{ active: avSortBy === 'menores' }" type="button"
-                    role="menuitem" @click="avSetSort('menores')">
+                  <button
+                    class="sort-menu__item"
+                    :class="{ active: avSortBy === 'menores' }"
+                    type="button"
+                    role="menuitem"
+                    @click="avSetSort('menores')"
+                  >
                     <span>Avaliações mais baixas</span>
                     <span v-if="avSortBy === 'menores'" class="sort-menu__check">•</span>
                   </button>
@@ -433,39 +549,86 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 
           <div class="depoimentos-layout pv-reveal pv-reveal--delay-1">
             <aside class="depoimentos-side">
-              <img class="depoimentos-side__quote" :src="quoteSoftIcon" alt="" width="80" height="60"
-                aria-hidden="true" />
+              <img
+                class="depoimentos-side__quote"
+                :src="quoteSoftIcon"
+                alt=""
+                width="80"
+                height="60"
+                aria-hidden="true"
+              />
               <h2 class="depoimentos-side__title">O que estão dizendo sobre você</h2>
               <div class="depoimentos-side__controls">
-                <button class="carousel-arrow" :class="{ disabled: !avCanPrev }" :disabled="!avCanPrev" type="button"
-                  aria-label="Ver avaliações anteriores" @click="avPrev">
+                <button
+                  class="carousel-arrow"
+                  :class="{ disabled: !avCanPrev }"
+                  :disabled="!avCanPrev"
+                  type="button"
+                  aria-label="Ver avaliações anteriores"
+                  @click="avPrev"
+                >
                   <img :src="arrowLeftIcon" alt="" width="12" height="12" aria-hidden="true" />
                 </button>
                 <div class="carousel-progress" aria-hidden="true">
-                  <div class="carousel-progress__fill" :style="{ width: avProgressPercent + '%' }"></div>
+                  <div
+                    class="carousel-progress__fill"
+                    :style="{ width: avProgressPercent + '%' }"
+                  ></div>
                 </div>
-                <button class="carousel-arrow" :class="{ disabled: !avCanNext }" :disabled="!avCanNext" type="button"
-                  aria-label="Ver próximas avaliações" @click="avNext">
+                <button
+                  class="carousel-arrow"
+                  :class="{ disabled: !avCanNext }"
+                  :disabled="!avCanNext"
+                  type="button"
+                  aria-label="Ver próximas avaliações"
+                  @click="avNext"
+                >
                   <img :src="avArrowRightIcon" alt="" width="12" height="12" aria-hidden="true" />
                 </button>
               </div>
             </aside>
 
-            <div ref="avCarouselRef" class="avaliacoes-carousel" @pointerdown="avOnPointerDown"
-              @pointermove="avOnPointerMove" @pointerup="avOnPointerUp" @pointercancel="avOnPointerCancel"
-              @pointerleave="avOnPointerCancel">
+            <div
+              ref="avCarouselRef"
+              class="avaliacoes-carousel"
+              @pointerdown="avOnPointerDown"
+              @pointermove="avOnPointerMove"
+              @pointerup="avOnPointerUp"
+              @pointercancel="avOnPointerCancel"
+              @pointerleave="avOnPointerCancel"
+            >
               <div class="avaliacoes-track" :style="avTrackStyle">
                 <article v-for="av in avSortedAvaliacoes" :key="av.autor" class="avaliacao-card">
-                  <img class="avaliacao-card__quote" :src="quoteIcon" alt="" width="20" height="20"
-                    aria-hidden="true" />
+                  <img
+                    class="avaliacao-card__quote"
+                    :src="quoteIcon"
+                    alt=""
+                    width="20"
+                    height="20"
+                    aria-hidden="true"
+                  />
                   <div class="avaliacao-card__stars" :aria-label="`${av.nota} estrelas`">
-                    <img v-for="i in 5" :key="i" class="star-icon star-icon--small" :src="iconeEstrela(av.nota, i - 1)"
-                      alt="" width="16" height="16" aria-hidden="true" />
+                    <img
+                      v-for="i in 5"
+                      :key="i"
+                      class="star-icon star-icon--small"
+                      :src="iconeEstrela(av.nota, i - 1)"
+                      alt=""
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                    />
                   </div>
                   <p class="avaliacao-card__text">{{ av.texto }}</p>
                   <div class="avaliacao-card__author">
-                    <img class="author-avatar" :src="av.avatarUrl" :alt="`Foto de ${av.autor}`" width="44" height="44"
-                      loading="lazy" />
+                    <img
+                      class="author-avatar"
+                      :src="av.avatarUrl"
+                      :alt="`Foto de ${av.autor}`"
+                      width="44"
+                      height="44"
+                      loading="lazy"
+                    />
                     <div>
                       <div class="author-name">{{ av.autor }}</div>
                       <div class="author-date">{{ av.data }}</div>
@@ -482,8 +645,12 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
     <RodapeLogado />
   </div>
 
-  <ModalResponderSolicitacao :aberto="modalResponderAberto" :solicitacao="solicitacaoSelecionada"
-    @fechar="modalResponderAberto = false" @enviado="modalResponderAberto = false" />
+  <ModalResponderSolicitacao
+    :aberto="modalResponderAberto"
+    :solicitacao="solicitacaoSelecionada"
+    @fechar="modalResponderAberto = false"
+    @enviado="modalResponderAberto = false"
+  />
 </template>
 
 <style scoped>
@@ -520,7 +687,7 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 }
 
 .service-card__divider {
-  height: 0.650px;
+  height: 0.65px;
   background: rgba(62, 58, 166, 0.1);
   width: 100%;
 }
@@ -739,7 +906,7 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  background-color: #AEBDD5;
+  background-color: #aebdd5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -913,7 +1080,9 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 
 .sort-menu-enter-active,
 .sort-menu-leave-active {
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
   transform-origin: top right;
 }
 
@@ -1005,7 +1174,6 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
   color: var(--color-neutral-light);
   margin: 0;
   font-weight: 500;
-
 }
 
 .request-item__detail strong {
@@ -1192,7 +1360,7 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 .edit-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.750rem;
+  gap: 0.75rem;
   padding: 0.4rem 0.85rem;
   border: 0.125rem solid rgba(62, 58, 166, 0.5);
   border-radius: 0.55rem;
@@ -1244,7 +1412,7 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 .service-tag {
   display: inline-flex;
   align-items: center;
-  padding: 0.40rem 0.80rem;
+  padding: 0.4rem 0.8rem;
   border-radius: 5px;
   background: var(--color-primary-lightest);
   color: var(--neutral-dark);
@@ -1566,9 +1734,11 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 
 .carousel-progress__fill {
   height: 100%;
-  background: linear-gradient(90deg,
-      var(--color-primary-medium) 0%,
-      color-mix(in srgb, var(--color-primary-light) 72%, white) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary-medium) 0%,
+    color-mix(in srgb, var(--color-primary-light) 72%, white) 100%
+  );
   border-radius: 9999rem;
   transition: width 220ms ease;
 }
@@ -1624,7 +1794,9 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 .star-icon {
   display: block;
   flex-shrink: 0;
-  transition: transform 180ms ease, filter 220ms ease;
+  transition:
+    transform 180ms ease,
+    filter 220ms ease;
 }
 
 .star-icon--small {
@@ -1679,7 +1851,6 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 }
 
 @keyframes float-soft {
-
   0%,
   100% {
     transform: translate3d(0, 0, 0);
@@ -1691,7 +1862,6 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 }
 
 @keyframes heroFloat {
-
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -1703,7 +1873,6 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 }
 
 @keyframes pulseStatus {
-
   0%,
   100% {
     transform: scaleY(1);
@@ -1860,7 +2029,6 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 }
 
 @media (hover: none) {
-
   .stat-card:hover,
   .request-item:hover,
   .service-card:hover,
@@ -1897,7 +2065,6 @@ watch(() => avaliacoes.length, () => { avCurrentSlide.value = 0 })
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .pv-reveal,
   .hero__ambient,
   .status-dot--waiting,

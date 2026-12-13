@@ -31,9 +31,7 @@ const itensFiltrados = computed(() => {
     return props.prestador.portfolio
   }
 
-  return props.prestador.portfolio.filter((item) =>
-    item.categorias.includes(filtroAtivo.value)
-  )
+  return props.prestador.portfolio.filter((item) => item.categorias.includes(filtroAtivo.value))
 })
 
 function setFiltro(categoria: string) {
@@ -62,35 +60,69 @@ function fecharModalOrcamento() {
 <template>
   <div id="panel-portfolio" class="portfolio-panel" role="tabpanel" aria-labelledby="tab-portfolio">
     <h2 class="section-title">Trabalhos realizados</h2>
-    <p class="section-subtitle">
-      Confira alguns serviços já realizados por este profissional
-    </p>
+    <p class="section-subtitle">Confira alguns serviços já realizados por este profissional</p>
 
     <div class="portfolio-filters" role="group" aria-label="Filtrar por serviço">
-      <button class="filter-btn" :class="{ active: filtroAtivo === 'todos' }" type="button" @click="setFiltro('todos')">
-        <img v-if="filtroAtivo === 'todos'" class="filter-btn__icon" :src="CHECK_PURPLE" alt="" width="14" height="14"
-          aria-hidden="true" />
+      <button
+        class="filter-btn"
+        :class="{ active: filtroAtivo === 'todos' }"
+        type="button"
+        @click="setFiltro('todos')"
+      >
+        <img
+          v-if="filtroAtivo === 'todos'"
+          class="filter-btn__icon"
+          :src="CHECK_PURPLE"
+          alt=""
+          width="14"
+          height="14"
+          aria-hidden="true"
+        />
         <span>Todos</span>
       </button>
 
-      <button v-for="servico in todosServicos" :key="servico" class="filter-btn"
-        :class="{ active: filtroAtivo === servico }" type="button" @click="setFiltro(servico)">
-        <img v-if="filtroAtivo === servico" class="filter-btn__icon" :src="CHECK_PURPLE" alt="" width="14" height="14"
-          aria-hidden="true" />
+      <button
+        v-for="servico in todosServicos"
+        :key="servico"
+        class="filter-btn"
+        :class="{ active: filtroAtivo === servico }"
+        type="button"
+        @click="setFiltro(servico)"
+      >
+        <img
+          v-if="filtroAtivo === servico"
+          class="filter-btn__icon"
+          :src="CHECK_PURPLE"
+          alt=""
+          width="14"
+          height="14"
+          aria-hidden="true"
+        />
         <span>{{ servico }}</span>
       </button>
     </div>
 
     <div class="portfolio-grid">
-      <button v-for="item in itensFiltrados" :key="item.id" class="portfolio-item" type="button"
-        :aria-label="`Ver detalhes de ${item.titulo || item.alt}`" @click="abrirModal(item)">
+      <button
+        v-for="item in itensFiltrados"
+        :key="item.id"
+        class="portfolio-item"
+        type="button"
+        :aria-label="`Ver detalhes de ${item.titulo || item.alt}`"
+        @click="abrirModal(item)"
+      >
         <img :src="item.imagemUrl" :alt="item.alt" width="400" height="400" loading="lazy" />
 
         <div class="portfolio-item__overlay">
           <div class="portfolio-item__overlay-content">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
               <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
             </svg>
             <span>Ver detalhes</span>
@@ -103,9 +135,7 @@ function fecharModalOrcamento() {
 
     <div class="portfolio-cta">
       <p class="portfolio-cta__title">Gostou do trabalho deste profissional?</p>
-      <p class="portfolio-cta__desc">
-        Entre em contato e solicite informações sobre o serviço
-      </p>
+      <p class="portfolio-cta__desc">Entre em contato e solicite informações sobre o serviço</p>
       <button class="btn btn-primary" type="button" @click="abrirModalOrcamento">
         Solicitar orçamento
       </button>
@@ -113,7 +143,11 @@ function fecharModalOrcamento() {
 
     <ModalImagemPortfolio :aberto="modalAberto" :item="itemSelecionado" @fechar="fecharModal" />
 
-    <ModalSolicitarOrcamento :aberto="modalOrcamentoAberto" :prestador="prestador" @fechar="fecharModalOrcamento" />
+    <ModalSolicitarOrcamento
+      :aberto="modalOrcamentoAberto"
+      :prestador="prestador"
+      @fechar="fecharModalOrcamento"
+    />
   </div>
 </template>
 
@@ -226,7 +260,9 @@ function fecharModalOrcamento() {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), filter 300ms ease;
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 300ms ease;
 }
 
 .portfolio-item__overlay {
@@ -237,7 +273,9 @@ function fecharModalOrcamento() {
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: background 260ms ease, opacity 260ms ease;
+  transition:
+    background 260ms ease,
+    opacity 260ms ease;
 }
 
 .portfolio-item__overlay-content {
@@ -374,7 +412,10 @@ function fecharModalOrcamento() {
   justify-content: center;
   padding: 0.3rem;
   border-radius: 0.375rem;
-  transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .btn-fechar:hover {
@@ -656,7 +697,9 @@ function fecharModalOrcamento() {
   font-size: 0.78rem;
   color: var(--color-neutral-dark);
   font-family: 'Poppins', sans-serif;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .file-item:hover {
@@ -679,7 +722,9 @@ function fecharModalOrcamento() {
   color: var(--color-neutral-light);
   line-height: 1;
   flex-shrink: 0;
-  transition: color 180ms ease, transform 180ms ease;
+  transition:
+    color 180ms ease,
+    transform 180ms ease;
 }
 
 .file-remove:hover {
@@ -830,7 +875,10 @@ function fecharModalOrcamento() {
   font-family: 'Poppins', sans-serif;
   text-align: left;
   cursor: pointer;
-  transition: background 180ms ease, transform 180ms ease, color 180ms ease;
+  transition:
+    background 180ms ease,
+    transform 180ms ease,
+    color 180ms ease;
 }
 
 .sort-menu__item:hover {
@@ -852,7 +900,9 @@ function fecharModalOrcamento() {
 
 .sort-menu-enter-active,
 .sort-menu-leave-active {
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
   transform-origin: top center;
 }
 
@@ -1030,7 +1080,6 @@ function fecharModalOrcamento() {
 }
 
 @media (hover: none) {
-
   .portfolio-item:hover,
   .filter-btn:hover,
   .horario-chip:hover,
@@ -1057,7 +1106,6 @@ function fecharModalOrcamento() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .portfolio-panel,
   .portfolio-filters,
   .portfolio-cta,

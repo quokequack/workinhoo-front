@@ -17,13 +17,9 @@ const agitando = ref(false)
 const carregando = ref(false)
 const erroServidor = ref('')
 
-const emailValido = computed(() =>
-  form.email.includes('@') && form.email.includes('.')
-)
+const emailValido = computed(() => form.email.includes('@') && form.email.includes('.'))
 
-const emailErro = computed(() =>
-  enviado.value && (!form.email || !emailValido.value)
-)
+const emailErro = computed(() => enviado.value && (!form.email || !emailValido.value))
 
 function validar() {
   return emailValido.value && !!form.senha
@@ -66,10 +62,22 @@ async function handleEntrar() {
 
 <template>
   <div class="entrar-pagina">
-    <PainelLateral titulo="Acesse sua conta" subtitulo="Entre para continuar." :imagem="ilustracaoEntrar"
-      imagem-alt="Ilustração de login" btn-label="Início" btn-to="/" header-texto="Não tem conta?"
-      link-label="Cadastrar" link-to="/cadastrar"
-      :lista="['Encontre profissionais próximos', 'Divulgue seus serviços', 'Tudo de forma simples']" />
+    <PainelLateral
+      titulo="Acesse sua conta"
+      subtitulo="Entre para continuar."
+      :imagem="ilustracaoEntrar"
+      imagem-alt="Ilustração de login"
+      btn-label="Início"
+      btn-to="/"
+      header-texto="Não tem conta?"
+      link-label="Cadastrar"
+      link-to="/cadastrar"
+      :lista="[
+        'Encontre profissionais próximos',
+        'Divulgue seus serviços',
+        'Tudo de forma simples',
+      ]"
+    />
 
     <main class="entrar-main">
       <div class="mobile-banner">
@@ -92,32 +100,71 @@ async function handleEntrar() {
           <h1 class="form-titulo">Acesse sua conta</h1>
         </div>
 
-        <form @submit.prevent="handleEntrar" class="entrar-form" :class="{ 'form-agitando': agitando }" novalidate>
+        <form
+          @submit.prevent="handleEntrar"
+          class="entrar-form"
+          :class="{ 'form-agitando': agitando }"
+          novalidate
+        >
           <div class="form-grupo">
             <label class="form-rotulo">Email</label>
-            <input v-model="form.email" type="email" class="form-input" :class="{ 'input-erro': emailErro }"
-              placeholder="seu@email.com" autocomplete="email" />
+            <input
+              v-model="form.email"
+              type="email"
+              class="form-input"
+              :class="{ 'input-erro': emailErro }"
+              placeholder="seu@email.com"
+              autocomplete="email"
+            />
             <p v-if="enviado && !form.email" class="erro-texto">Campo obrigatório</p>
-            <p v-else-if="enviado && form.email && !emailValido" class="erro-texto">Email inválido</p>
+            <p v-else-if="enviado && form.email && !emailValido" class="erro-texto">
+              Email inválido
+            </p>
           </div>
 
           <div class="form-grupo">
             <label class="form-rotulo">Senha</label>
             <div class="input-senha">
-              <input v-model="form.senha" :type="senhaVisivel ? 'text' : 'password'" class="form-input"
-                :class="{ 'input-erro': enviado && !form.senha }" placeholder="••••••••"
-                autocomplete="current-password" />
-              <button type="button" class="btn-olho" @click="senhaVisivel = !senhaVisivel"
-                :aria-label="senhaVisivel ? 'Ocultar senha' : 'Ver senha'">
+              <input
+                v-model="form.senha"
+                :type="senhaVisivel ? 'text' : 'password'"
+                class="form-input"
+                :class="{ 'input-erro': enviado && !form.senha }"
+                placeholder="••••••••"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="btn-olho"
+                @click="senhaVisivel = !senhaVisivel"
+                :aria-label="senhaVisivel ? 'Ocultar senha' : 'Ver senha'"
+              >
                 <svg v-if="senhaVisivel" width="17" height="17" viewBox="0 0 24 24" fill="none">
                   <path
                     d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                  <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <line
+                    x1="1"
+                    y1="1"
+                    x2="23"
+                    y2="23"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
                 </svg>
                 <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" />
+                  <path
+                    d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
                   <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
                 </svg>
               </button>
@@ -126,14 +173,21 @@ async function handleEntrar() {
           </div>
 
           <div class="esqueceu-wrapper">
-            <router-link to="/recuperar-senha" class="link-esqueceu">Esqueceu sua senha?</router-link>
+            <router-link to="/recuperar-senha" class="link-esqueceu"
+              >Esqueceu sua senha?</router-link
+            >
           </div>
 
           <Transition name="erro-servidor">
             <p v-if="erroServidor" class="erro-servidor-texto">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
-                <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path
+                  d="M12 8v4M12 16h.01"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
               </svg>
               {{ erroServidor }}
             </p>
@@ -144,8 +198,15 @@ async function handleEntrar() {
               <span v-if="!carregando">Entrar</span>
               <span v-else class="btn-loading">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="spinner">
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="31.4 31.4"
-                    stroke-linecap="round" />
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-dasharray="31.4 31.4"
+                    stroke-linecap="round"
+                  />
                 </svg>
               </span>
             </button>
@@ -157,9 +218,7 @@ async function handleEntrar() {
             <span class="divisor-linha"></span>
           </div>
 
-          <router-link to="/cadastrar" class="btn-secundario btn-bloco">
-            Criar conta
-          </router-link>
+          <router-link to="/cadastrar" class="btn-secundario btn-bloco"> Criar conta </router-link>
         </form>
       </div>
     </main>
@@ -328,7 +387,6 @@ async function handleEntrar() {
 }
 
 @keyframes agitar {
-
   0%,
   100% {
     transform: translateX(0);
@@ -376,7 +434,10 @@ async function handleEntrar() {
   font-family: inherit;
   color: var(--color-neutral-dark);
   background: var(--color-neutral-light-white);
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
   outline: none;
   height: 40px;
 }
@@ -422,7 +483,9 @@ async function handleEntrar() {
   display: flex;
   align-items: center;
   padding: 0.25rem;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .btn-olho:hover {
@@ -464,7 +527,9 @@ async function handleEntrar() {
 }
 
 .erro-servidor-enter-active {
-  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    opacity 0.22s ease,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .erro-servidor-leave-active {
@@ -496,7 +561,9 @@ async function handleEntrar() {
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -583,7 +650,10 @@ async function handleEntrar() {
   font-family: inherit;
   text-decoration: none;
   background: transparent;
-  transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease;
+  transition:
+    background 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s ease;
 }
 
 .btn-secundario:hover {

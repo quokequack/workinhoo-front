@@ -3,13 +3,16 @@ import { ref, computed, nextTick, watch } from 'vue'
 import type { Prestador } from '@/types/prestador'
 import ModalSucesso from '@/components/comum/ModalSucesso.vue'
 
-const props = withDefaults(defineProps<{
-  aberto: boolean
-  prestador: Prestador
-  servicoInicial?: string
-}>(), {
-  servicoInicial: ''
-})
+const props = withDefaults(
+  defineProps<{
+    aberto: boolean
+    prestador: Prestador
+    servicoInicial?: string
+  }>(),
+  {
+    servicoInicial: '',
+  },
+)
 
 const emit = defineEmits<{
   fechar: []
@@ -29,9 +32,7 @@ const servicoMenuOpen = ref(false)
 const bairroMenuOpen = ref(false)
 const cidadeMenuOpen = ref(false)
 
-const todosServicos = computed(() =>
-  props.prestador.especialidades.map((e) => e.nome)
-)
+const todosServicos = computed(() => props.prestador.especialidades.map((e) => e.nome))
 
 const modalSucessoAberto = ref(false)
 
@@ -65,7 +66,7 @@ watch(
       resetarEstado()
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 function closeDropdowns() {
@@ -168,20 +169,36 @@ function enviar() {
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="aberto" class="modal-overlay">
-        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Solicitar orçamento"
-          @click="closeDropdowns">
+        <div
+          class="modal-card"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Solicitar orçamento"
+          @click="closeDropdowns"
+        >
           <div class="modal-scroll">
             <button class="btn-fechar" type="button" aria-label="Fechar" @click="emit('fechar')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                  stroke-linejoin="round" />
+                <path
+                  d="M18 6L6 18M6 6l12 12"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
               </svg>
             </button>
 
             <h2 class="modal-titulo">Solicitar orçamento para</h2>
 
             <div class="prestador-info">
-              <img class="prestador-avatar" :src="prestador.fotoPerfil" :alt="prestador.nome" width="80" height="80" />
+              <img
+                class="prestador-avatar"
+                :src="prestador.fotoPerfil"
+                :alt="prestador.nome"
+                width="80"
+                height="80"
+              />
               <div class="prestador-dados">
                 <span class="prestador-nome">{{ prestador.nome }}</span>
 
@@ -211,23 +228,52 @@ function enviar() {
                 <div class="form-group form-group--wide" :class="{ 'is-open': servicoMenuOpen }">
                   <label class="form-label">Serviço desejado</label>
 
-                  <div class="sort-dropdown sort-dropdown--servico" :class="{ 'is-open': servicoMenuOpen }" @click.stop>
-                    <button class="sort-select form-select-trigger" type="button" :aria-expanded="servicoMenuOpen"
-                      aria-haspopup="menu" @click="toggleServicoMenu">
+                  <div
+                    class="sort-dropdown sort-dropdown--servico"
+                    :class="{ 'is-open': servicoMenuOpen }"
+                    @click.stop
+                  >
+                    <button
+                      class="sort-select form-select-trigger"
+                      type="button"
+                      :aria-expanded="servicoMenuOpen"
+                      aria-haspopup="menu"
+                      @click="toggleServicoMenu"
+                    >
                       <span class="sort-select__label">{{ servicoLabel }}</span>
-                      <svg class="sort-select__icon" :class="{ 'is-open': servicoMenuOpen }" width="12" height="12"
-                        viewBox="0 0 12 12" fill="none">
-                        <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                          stroke-linejoin="round" />
+                      <svg
+                        class="sort-select__icon"
+                        :class="{ 'is-open': servicoMenuOpen }"
+                        width="12"
+                        height="12"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                      >
+                        <path
+                          d="M2 4l4 4 4-4"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                       </svg>
                     </button>
 
                     <transition name="servico-menu">
-                      <div v-show="servicoMenuOpen" class="sort-menu form-sort-menu form-sort-menu--servico"
-                        role="menu">
-                        <button v-for="s in todosServicos" :key="s" class="sort-menu__item"
-                          :class="{ active: servicoSelecionado === s }" type="button" role="menuitem"
-                          @click="selecionarServico(s)">
+                      <div
+                        v-show="servicoMenuOpen"
+                        class="sort-menu form-sort-menu form-sort-menu--servico"
+                        role="menu"
+                      >
+                        <button
+                          v-for="s in todosServicos"
+                          :key="s"
+                          class="sort-menu__item"
+                          :class="{ active: servicoSelecionado === s }"
+                          type="button"
+                          role="menuitem"
+                          @click="selecionarServico(s)"
+                        >
                           <span>{{ s }}</span>
                           <span v-if="servicoSelecionado === s" class="sort-menu__check">•</span>
                         </button>
@@ -241,21 +287,43 @@ function enviar() {
 
                   <div class="local-row">
                     <div class="sort-dropdown" :class="{ 'is-open': bairroMenuOpen }" @click.stop>
-                      <button class="sort-select form-select-trigger" type="button" :aria-expanded="bairroMenuOpen"
-                        aria-haspopup="menu" @click="toggleBairroMenu">
+                      <button
+                        class="sort-select form-select-trigger"
+                        type="button"
+                        :aria-expanded="bairroMenuOpen"
+                        aria-haspopup="menu"
+                        @click="toggleBairroMenu"
+                      >
                         <span class="sort-select__label">{{ bairroLabel }}</span>
-                        <svg class="sort-select__icon" :class="{ 'is-open': bairroMenuOpen }" width="12" height="12"
-                          viewBox="0 0 12 12" fill="none">
-                          <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                            stroke-linejoin="round" />
+                        <svg
+                          class="sort-select__icon"
+                          :class="{ 'is-open': bairroMenuOpen }"
+                          width="12"
+                          height="12"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                        >
+                          <path
+                            d="M2 4l4 4 4-4"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
                         </svg>
                       </button>
 
                       <transition name="sort-menu">
                         <div v-if="bairroMenuOpen" class="sort-menu form-sort-menu" role="menu">
-                          <button v-for="b in bairrosDisponiveis" :key="b" class="sort-menu__item"
-                            :class="{ active: bairroSelecionado === b }" type="button" role="menuitem"
-                            @click="selecionarBairro(b)">
+                          <button
+                            v-for="b in bairrosDisponiveis"
+                            :key="b"
+                            class="sort-menu__item"
+                            :class="{ active: bairroSelecionado === b }"
+                            type="button"
+                            role="menuitem"
+                            @click="selecionarBairro(b)"
+                          >
                             <span>{{ b }}</span>
                             <span v-if="bairroSelecionado === b" class="sort-menu__check">•</span>
                           </button>
@@ -264,23 +332,47 @@ function enviar() {
                     </div>
 
                     <div class="sort-dropdown" :class="{ 'is-open': cidadeMenuOpen }" @click.stop>
-                      <button class="sort-select form-select-trigger" type="button" :aria-expanded="cidadeMenuOpen"
-                        aria-haspopup="menu" @click="toggleCidadeMenu">
+                      <button
+                        class="sort-select form-select-trigger"
+                        type="button"
+                        :aria-expanded="cidadeMenuOpen"
+                        aria-haspopup="menu"
+                        @click="toggleCidadeMenu"
+                      >
                         <span class="sort-select__label">{{ cidadeLabel }}</span>
-                        <svg class="sort-select__icon" :class="{ 'is-open': cidadeMenuOpen }" width="12" height="12"
-                          viewBox="0 0 12 12" fill="none">
-                          <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                            stroke-linejoin="round" />
+                        <svg
+                          class="sort-select__icon"
+                          :class="{ 'is-open': cidadeMenuOpen }"
+                          width="12"
+                          height="12"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                        >
+                          <path
+                            d="M2 4l4 4 4-4"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
                         </svg>
                       </button>
 
                       <transition name="sort-menu">
                         <div v-if="cidadeMenuOpen" class="sort-menu form-sort-menu" role="menu">
-                          <button v-for="cidade in cidadesDisponiveis" :key="cidade" class="sort-menu__item"
-                            :class="{ active: cidadeSelecionada === cidade }" type="button" role="menuitem"
-                            @click="selecionarCidade(cidade)">
+                          <button
+                            v-for="cidade in cidadesDisponiveis"
+                            :key="cidade"
+                            class="sort-menu__item"
+                            :class="{ active: cidadeSelecionada === cidade }"
+                            type="button"
+                            role="menuitem"
+                            @click="selecionarCidade(cidade)"
+                          >
                             <span>{{ cidade }}</span>
-                            <span v-if="cidadeSelecionada === cidade" class="sort-menu__check">•</span>
+                            <span v-if="cidadeSelecionada === cidade" class="sort-menu__check"
+                              >•</span
+                            >
                           </button>
                         </div>
                       </transition>
@@ -295,41 +387,61 @@ function enviar() {
                   <span class="rotulo-opcional">(opcional)</span>
                 </label>
 
-                <textarea v-model="descricao" class="form-textarea" maxlength="255"
+                <textarea
+                  v-model="descricao"
+                  class="form-textarea"
+                  maxlength="255"
                   placeholder="Descreva o que você precisa, o local do serviço e qualquer detalhe importante"
-                  rows="4"></textarea>
+                  rows="4"
+                ></textarea>
 
-                <div class="char-count" aria-live="polite">
-                  {{ descricao.length }}/255
-                </div>
+                <div class="char-count" aria-live="polite">{{ descricao.length }}/255</div>
               </div>
 
               <div class="form-group">
                 <label class="form-label">Faixa de horário desejada</label>
                 <div class="horario-chips">
-                  <button v-for="h in ['Manhã', 'Tarde', 'Noite']" :key="h" type="button" class="horario-chip"
-                    :class="{ active: horarios.includes(h) }" @click="toggleHorario(h)">
+                  <button
+                    v-for="h in ['Manhã', 'Tarde', 'Noite']"
+                    :key="h"
+                    type="button"
+                    class="horario-chip"
+                    :class="{ active: horarios.includes(h) }"
+                    @click="toggleHorario(h)"
+                  >
                     {{ h }}
                   </button>
                 </div>
               </div>
 
               <div class="upload-area" @click.stop>
-                <input ref="fileInputRef" id="file-input" type="file" multiple class="file-input-hidden"
-                  @change="onArquivos" @click.stop />
+                <input
+                  ref="fileInputRef"
+                  id="file-input"
+                  type="file"
+                  multiple
+                  class="file-input-hidden"
+                  @change="onArquivos"
+                  @click.stop
+                />
 
                 <div class="upload-label">
                   <img src="@/assets/icons/upload-nuvem.svg" alt="" aria-hidden="true" />
 
                   <span class="upload-hint">
-                    Adicione fotos para ajudar o prestador a entender o serviço <span
-                      class="rotulo-opcional">(opcional)</span>
+                    Adicione fotos para ajudar o prestador a entender o serviço
+                    <span class="rotulo-opcional">(opcional)</span>
                   </span>
 
                   <button type="button" class="upload-btn-label" @click.stop="abrirSeletorArquivos">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      <path
+                        d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
                     </svg>
                     Adicionar arquivo
                   </button>
@@ -338,7 +450,9 @@ function enviar() {
                 <div v-if="arquivos.length" class="file-list">
                   <div v-for="(f, i) in arquivos" :key="`${f.name}-${i}`" class="file-item">
                     <span class="file-name">{{ f.name }}</span>
-                    <button type="button" class="file-remove" @click.stop="removerArquivo(i)">×</button>
+                    <button type="button" class="file-remove" @click.stop="removerArquivo(i)">
+                      ×
+                    </button>
                   </div>
                 </div>
               </div>
@@ -350,9 +464,17 @@ function enviar() {
               <button class="btn btn-outline" type="button" @click="emit('fechar')">
                 Cancelar
               </button>
-              <button class="btn btn-primary" type="button"
-                :disabled="servicoSelecionado == '' || bairroSelecionado == '' || cidadeSelecionada == '' || horarios.length == 0"
-                @click="enviar">
+              <button
+                class="btn btn-primary"
+                type="button"
+                :disabled="
+                  servicoSelecionado == '' ||
+                  bairroSelecionado == '' ||
+                  cidadeSelecionada == '' ||
+                  horarios.length == 0
+                "
+                @click="enviar"
+              >
                 Enviar solicitação
               </button>
             </div>
@@ -362,9 +484,13 @@ function enviar() {
     </Transition>
   </Teleport>
 
-  <ModalSucesso :aberto="modalSucessoAberto" titulo="Solicitação enviada!"
+  <ModalSucesso
+    :aberto="modalSucessoAberto"
+    titulo="Solicitação enviada!"
     subtitulo="Seu pedido de orçamento foi enviado para o prestador. Aguarde o retorno com um orçamento."
-    botaoTexto="Fechar" @confirmar="fecharModalSucesso" />
+    botaoTexto="Fechar"
+    @confirmar="fecharModalSucesso"
+  />
 </template>
 
 <style scoped>
@@ -390,10 +516,11 @@ function enviar() {
   width: min(100%, 41.25rem);
   max-width: 41.25rem;
   overflow: hidden;
-  background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--color-neutral-light-white) 96%, white) 0%,
-      var(--color-neutral-light-white) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-neutral-light-white) 96%, white) 0%,
+    var(--color-neutral-light-white) 100%
+  );
   border-radius: 1.125rem;
   border: 0.0625rem solid var(--color-neutral-light-light);
   box-shadow:
@@ -423,11 +550,12 @@ function enviar() {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(135deg,
-      color-mix(in srgb, var(--color-primary-lightest) 20%, transparent) 0%,
-      transparent 42%,
-      color-mix(in srgb, var(--color-primary-lightest) 10%, transparent) 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary-lightest) 20%, transparent) 0%,
+    transparent 42%,
+    color-mix(in srgb, var(--color-primary-lightest) 10%, transparent) 100%
+  );
   pointer-events: none;
 }
 
@@ -728,10 +856,11 @@ function enviar() {
   border-radius: 1rem;
   padding: 1.25rem 1.5rem 1.5rem;
   text-align: center;
-  background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--color-neutral-light-lightest, #fafafa) 95%, white) 0%,
-      var(--color-neutral-light-lightest, #fafafa) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-neutral-light-lightest, #fafafa) 95%, white) 0%,
+    var(--color-neutral-light-lightest, #fafafa) 100%
+  );
   transition:
     border-color 0.18s ease,
     background 0.18s ease,
@@ -771,7 +900,9 @@ function enviar() {
   height: 2rem;
   object-fit: contain;
   opacity: 0.85;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .upload-area:hover .upload-label img {
@@ -907,11 +1038,12 @@ function enviar() {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(120deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.22) 35%,
-      transparent 70%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 35%,
+    transparent 70%
+  );
   transform: translateX(-120%);
   transition: transform 0.45s ease;
 }
@@ -940,28 +1072,32 @@ function enviar() {
 }
 
 .btn-primary {
-  background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-darkest) 90%, white) 0%,
-      var(--color-primary-darkest) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-darkest) 90%, white) 0%,
+    var(--color-primary-darkest) 100%
+  );
   color: #ffffff;
   border-color: var(--color-primary-darkest);
   box-shadow: 0 0.875rem 1.5rem rgba(22, 29, 39, 0.14);
 }
 
 .btn-primary:hover {
-  background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-dark) 90%, white) 0%,
-      var(--color-primary-dark) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-dark) 90%, white) 0%,
+    var(--color-primary-dark) 100%
+  );
   border-color: var(--color-primary-dark);
   box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-dark) 90%, white) 0%,
-      var(--color-primary-dark) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-dark) 90%, white) 0%,
+    var(--color-primary-dark) 100%
+  );
   border-color: var(--color-primary-dark);
   box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.18);
 }
@@ -1109,7 +1245,9 @@ function enviar() {
 
 .sort-menu-enter-active,
 .sort-menu-leave-active {
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
   transform-origin: top center;
 }
 
@@ -1343,7 +1481,6 @@ function enviar() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .modal-card,
   .modal-scroll,
   .prestador-info,

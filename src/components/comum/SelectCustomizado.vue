@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 
-interface Opcao { value: string | number; label: string }
+interface Opcao {
+  value: string | number
+  label: string
+}
 
 interface Props {
   modelValue: string | number | (string | number)[]
@@ -28,23 +31,21 @@ const pesquisa = ref('')
 
 const opcoesFiltradas = computed(() =>
   pesquisa.value.trim()
-    ? props.opcoes.filter(o =>
-      o.label.toLowerCase().includes(pesquisa.value.toLowerCase())
-    )
-    : props.opcoes
+    ? props.opcoes.filter((o) => o.label.toLowerCase().includes(pesquisa.value.toLowerCase()))
+    : props.opcoes,
 )
 
 const valoresSelecionados = computed<(string | number)[]>(() =>
   props.multiplo
     ? (props.modelValue as (string | number)[])
-    : (props.modelValue !== '' && props.modelValue !== null && props.modelValue !== undefined
+    : props.modelValue !== '' && props.modelValue !== null && props.modelValue !== undefined
       ? [props.modelValue as string | number]
-      : [])
+      : [],
 )
 
 const labelValor = computed(() => {
   if (props.multiplo) return ''
-  return props.opcoes.find(o => String(o.value) === String(props.modelValue))?.label ?? ''
+  return props.opcoes.find((o) => String(o.value) === String(props.modelValue))?.label ?? ''
 })
 
 function isSelecionado(value: string | number) {
@@ -79,7 +80,7 @@ function removerTag(value: string | number, e: MouseEvent) {
   e.stopPropagation()
   emit(
     'update:modelValue',
-    (props.modelValue as (string | number)[]).filter(v => String(v) !== String(value))
+    (props.modelValue as (string | number)[]).filter((v) => String(v) !== String(value)),
   )
 }
 
@@ -95,7 +96,11 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
 </script>
 
 <template>
-  <div class="select" :class="{ 'select-aberto': aberto, 'select-disabled': disabled }" ref="containerRef">
+  <div
+    class="select"
+    :class="{ 'select-aberto': aberto, 'select-disabled': disabled }"
+    ref="containerRef"
+  >
     <button type="button" class="select-gatilho" @click="abrirDropdown" :disabled="disabled">
       <div class="select-valor">
         <template v-if="carregando">
@@ -103,11 +108,16 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
         </template>
         <template v-else-if="multiplo && (modelValue as (string | number)[]).length">
           <div class="select-tags">
-            <span v-for="val in (modelValue as (string | number)[])" :key="val" class="select-tag">
-              {{opcoes.find(o => String(o.value) === String(val))?.label}}
+            <span v-for="val in modelValue as (string | number)[]" :key="val" class="select-tag">
+              {{ opcoes.find((o) => String(o.value) === String(val))?.label }}
               <button type="button" class="tag-remover" @click="removerTag(val, $event)">
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none">
-                  <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                  <path
+                    d="M18 6L6 18M6 6l12 12"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
                 </svg>
               </button>
             </span>
@@ -116,10 +126,21 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
         <span v-else-if="!multiplo && labelValor" class="select-texto-valor">{{ labelValor }}</span>
         <span v-else class="select-placeholder">{{ placeholder }}</span>
       </div>
-      <svg class="select-chevron" :class="{ 'chevron-cima': aberto }" width="15" height="15" viewBox="0 0 24 24"
-        fill="none">
-        <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-          stroke-linejoin="round" />
+      <svg
+        class="select-chevron"
+        :class="{ 'chevron-cima': aberto }"
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+      >
+        <path
+          d="M6 9l6 6 6-6"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
       </svg>
     </button>
 
@@ -128,31 +149,69 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
         <div class="pesquisa-wrapper">
           <svg class="pesquisa-icone" width="13" height="13" viewBox="0 0 24 24" fill="none">
             <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2.2" />
-            <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path
+              d="M21 21l-4.35-4.35"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
           </svg>
-          <input ref="inputPesquisa" v-model="pesquisa" type="text" class="pesquisa-input" placeholder="Pesquisar..."
-            @keydown.escape="aberto = false" />
+          <input
+            ref="inputPesquisa"
+            v-model="pesquisa"
+            type="text"
+            class="pesquisa-input"
+            placeholder="Pesquisar..."
+            @keydown.escape="aberto = false"
+          />
           <button v-if="pesquisa" type="button" class="pesquisa-limpar" @click="pesquisa = ''">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+              <path
+                d="M18 6L6 18M6 6l12 12"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
             </svg>
           </button>
         </div>
 
         <div class="dropdown-lista">
-          <button v-for="opcao in opcoesFiltradas" :key="opcao.value" type="button" class="select-opcao"
-            :class="{ 'opcao-marcada': isSelecionado(opcao.value) }" @click="selecionar(opcao)">
+          <button
+            v-for="opcao in opcoesFiltradas"
+            :key="opcao.value"
+            type="button"
+            class="select-opcao"
+            :class="{ 'opcao-marcada': isSelecionado(opcao.value) }"
+            @click="selecionar(opcao)"
+          >
             <span>{{ opcao.label }}</span>
-            <svg v-if="isSelecionado(opcao.value)" width="13" height="13" viewBox="0 0 24 24" fill="none">
-              <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                stroke-linejoin="round" />
+            <svg
+              v-if="isSelecionado(opcao.value)"
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path
+                d="M20 6L9 17l-5-5"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </button>
 
           <div v-if="!opcoesFiltradas.length" class="sem-resultados">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2" />
-              <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path
+                d="M21 21l-4.35-4.35"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
             </svg>
             <span>Nenhum resultado</span>
           </div>
@@ -186,7 +245,9 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
   cursor: pointer;
   min-height: 40px;
   text-align: left;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
   font-family: 'Poppins';
 }
 
@@ -261,7 +322,9 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
   border: none;
   cursor: pointer;
   color: var(--color-primary-medium);
-  transition: color 0.15s ease, transform 0.15s ease;
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .tag-remover:hover {
@@ -321,7 +384,9 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
   cursor: pointer;
   color: var(--color-neutral-light-dark);
   flex-shrink: 0;
-  transition: color 0.15s ease, transform 0.15s ease;
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .pesquisa-limpar:hover {
@@ -361,7 +426,9 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
   color: var(--color-neutral-dark);
   border-radius: 7px;
   font-family: inherit;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
   text-align: left;
 }
 
@@ -396,11 +463,15 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
 }
 
 .dropdown-enter-active {
-  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .dropdown-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
 }
 
 .dropdown-enter-from {

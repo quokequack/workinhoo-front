@@ -8,16 +8,13 @@ interface NavItem {
   href: string
 }
 
-const props = withDefaults(
-  defineProps<{ navItems?: NavItem[] }>(),
-  {
-    navItems: () => [
-      { label: 'Início', href: '#inicio' },
-      { label: 'Serviços', href: '#servicos' },
-      { label: 'Solicitações', href: '#solicitacoes' },
-    ],
-  },
-)
+const props = withDefaults(defineProps<{ navItems?: NavItem[] }>(), {
+  navItems: () => [
+    { label: 'Início', href: '#inicio' },
+    { label: 'Serviços', href: '#servicos' },
+    { label: 'Solicitações', href: '#solicitacoes' },
+  ],
+})
 import searchIcon from '@/assets/icons/busca.svg'
 import profileIcon from '@/assets/icons/perfil.svg'
 import menuIcon from '@/assets/icons/seta-menu.svg'
@@ -67,8 +64,13 @@ async function sair() {
     <div class="logged-header__container">
       <div class="logged-header__top">
         <div class="logged-header__brand-group">
-          <button class="logged-header__hamburger" :class="{ 'logged-header__hamburger--ativo': menuMobileAberto }"
-            type="button" aria-label="Abrir menu principal" @click="toggleMenuMobile">
+          <button
+            class="logged-header__hamburger"
+            :class="{ 'logged-header__hamburger--ativo': menuMobileAberto }"
+            type="button"
+            aria-label="Abrir menu principal"
+            @click="toggleMenuMobile"
+          >
             <span class="logged-header__hamburger-line"></span>
             <span class="logged-header__hamburger-line"></span>
             <span class="logged-header__hamburger-line"></span>
@@ -87,8 +89,12 @@ async function sair() {
 
         <div class="logged-header__actions">
           <form class="search-box search-box--desktop" @submit.prevent>
-            <input v-model="termoBusca" type="text" placeholder="Qual serviço você procura?"
-              aria-label="Buscar serviços" />
+            <input
+              v-model="termoBusca"
+              type="text"
+              placeholder="Qual serviço você procura?"
+              aria-label="Buscar serviços"
+            />
             <button type="submit" aria-label="Buscar">
               <img :src="searchIcon" alt="" />
             </button>
@@ -97,20 +103,32 @@ async function sair() {
 
         <div class="logged-header__user-group">
           <div class="profile-dropdown">
-            <button class="profile-trigger" :class="{ 'profile-trigger--ativo': menuPerfilAberto }" type="button"
-              aria-label="Abrir menu do usuário" @click="toggleMenuPerfil">
+            <button
+              class="profile-trigger"
+              :class="{ 'profile-trigger--ativo': menuPerfilAberto }"
+              type="button"
+              aria-label="Abrir menu do usuário"
+              @click="toggleMenuPerfil"
+            >
               <span class="profile-trigger__avatar">
                 <img :src="profileIcon" alt="" />
               </span>
 
-              <span class="profile-trigger__chevron" :class="{ 'profile-trigger__chevron--ativo': menuPerfilAberto }">
+              <span
+                class="profile-trigger__chevron"
+                :class="{ 'profile-trigger__chevron--ativo': menuPerfilAberto }"
+              >
                 <img :src="menuIcon" alt="" />
               </span>
             </button>
 
             <Transition name="profile-menu" appear>
               <div v-if="menuPerfilAberto" class="profile-dropdown__panel">
-                <RouterLink :to="{ name: 'perfil' }" class="profile-dropdown__item" @click="fecharTudo">
+                <RouterLink
+                  :to="{ name: 'perfil' }"
+                  class="profile-dropdown__item"
+                  @click="fecharTudo"
+                >
                   <img :src="menuUserIcon" alt="" class="profile-dropdown__item-icon" />
                   <span>Ver perfil</span>
                 </RouterLink>
@@ -125,7 +143,11 @@ async function sair() {
                   <span>Tornar-se prestador</span>
                 </a>
 
-                <a href="#" class="profile-dropdown__item profile-dropdown__item--danger" @click.prevent="sair">
+                <a
+                  href="#"
+                  class="profile-dropdown__item profile-dropdown__item--danger"
+                  @click.prevent="sair"
+                >
                   <img :src="menuLogoutIcon" alt="" class="profile-dropdown__item-icon" />
                   <span>Sair</span>
                 </a>
@@ -136,7 +158,12 @@ async function sair() {
       </div>
 
       <form class="search-box search-box--mobile" @submit.prevent>
-        <input v-model="termoBusca" type="text" placeholder="Qual serviço você procura?" aria-label="Buscar serviços" />
+        <input
+          v-model="termoBusca"
+          type="text"
+          placeholder="Qual serviço você procura?"
+          aria-label="Buscar serviços"
+        />
         <button type="submit" aria-label="Buscar">
           <img :src="searchIcon" alt="" />
         </button>
@@ -154,7 +181,12 @@ async function sair() {
             <h2>Workinhoo</h2>
           </RouterLink>
 
-          <button class="logged-header__drawer-close" type="button" aria-label="Fechar menu" @click="fecharMenuMobile">
+          <button
+            class="logged-header__drawer-close"
+            type="button"
+            aria-label="Fechar menu"
+            @click="fecharMenuMobile"
+          >
             <span></span>
             <span></span>
           </button>
@@ -918,7 +950,6 @@ async function sair() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .logged-header__brand,
   .logged-header__hamburger,
   .logged-header__hamburger-line,

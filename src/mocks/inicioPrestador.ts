@@ -68,13 +68,23 @@ export const servicos = [
     especialidade: 'Nutricionista',
     corIcone: '#F8954A',
     corFundo: '#FEF3EA',
-    subservicos: ['Avaliação nutricional', 'Plano alimentar personalizado', 'Acompanhamento mensal'],
+    subservicos: [
+      'Avaliação nutricional',
+      'Plano alimentar personalizado',
+      'Acompanhamento mensal',
+    ],
   },
   {
     especialidade: 'Personal Trainer',
     corIcone: '#F8BA4F',
     corFundo: '#FEF9EA',
-    subservicos: ['Avaliação física', 'Treino personalizado', 'Personal presencial', 'Personal online', 'Consultoria fitness'],
+    subservicos: [
+      'Avaliação física',
+      'Treino personalizado',
+      'Personal presencial',
+      'Personal online',
+      'Consultoria fitness',
+    ],
   },
 ]
 
@@ -92,35 +102,40 @@ export const portfolioFotos = [
 export const avaliacoes = [
   {
     nota: 2,
-    texto: 'A melhor nutricionista que já consultei! Conseguiu me ajudar a perder 8kg de forma saudável e meu condicionamento físico melhorou muito.',
+    texto:
+      'A melhor nutricionista que já consultei! Conseguiu me ajudar a perder 8kg de forma saudável e meu condicionamento físico melhorou muito.',
     autor: 'Igor Rocha',
     avatarUrl: joaoImg,
     data: '26/05/2026',
   },
   {
     nota: 5,
-    texto: 'Profissional incrível que me ajudou a regular minha alimentação em poucos meses. Consegui melhorar meu condicionamento físico de forma consistente.',
+    texto:
+      'Profissional incrível que me ajudou a regular minha alimentação em poucos meses. Consegui melhorar meu condicionamento físico de forma consistente.',
     autor: 'Eduardo Calado',
     avatarUrl: albertoImg,
     data: '20/05/2026',
   },
   {
     nota: 5,
-    texto: 'Excelente profissional de nutrição e treinamento. As orientações nutricionais me ajudaram muito a alcançar meus objetivos pessoais.',
+    texto:
+      'Excelente profissional de nutrição e treinamento. As orientações nutricionais me ajudaram muito a alcançar meus objetivos pessoais.',
     autor: 'Maria Luiza',
     avatarUrl: sandroImg,
     data: '15/04/2026',
   },
   {
     nota: 4,
-    texto: 'Atendimento muito atencioso e personalizado. Já indiquei para várias amigas que também precisavam de ajuda com alimentação.',
+    texto:
+      'Atendimento muito atencioso e personalizado. Já indiquei para várias amigas que também precisavam de ajuda com alimentação.',
     autor: 'Andressa Abreu',
     avatarUrl: wellingtonImg,
     data: '10/03/2026',
   },
   {
     nota: 5,
-    texto: 'Resultado incrível em pouco tempo! A profissional é muito dedicada e o plano alimentar foi completamente adaptado à minha rotina.',
+    texto:
+      'Resultado incrível em pouco tempo! A profissional é muito dedicada e o plano alimentar foi completamente adaptado à minha rotina.',
     autor: 'Isaque Braga',
     avatarUrl: contratador01Img,
     data: '05/02/2026',

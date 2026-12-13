@@ -217,13 +217,18 @@ watch(
   () => props.prestador.avaliacoes.length,
   () => {
     currentSlide.value = 0
-  }
+  },
 )
 </script>
 
 <template>
-  <div id="panel-avaliacoes" class="panel-avaliacoes" role="tabpanel" aria-labelledby="tab-avaliacoes"
-    @click="closeSortMenu">
+  <div
+    id="panel-avaliacoes"
+    class="panel-avaliacoes"
+    role="tabpanel"
+    aria-labelledby="tab-avaliacoes"
+    @click="closeSortMenu"
+  >
     <div class="avaliacoes-header">
       <div class="rating-summary">
         <div class="rating-summary__score" :aria-label="`Nota ${prestador.nota.toFixed(1)}`">
@@ -232,12 +237,20 @@ watch(
 
         <div class="rating-summary__meta">
           <div class="stars" aria-hidden="true">
-            <img v-for="i in 5" :key="i" class="star-icon" :src="iconeEstrela(prestador.nota, i - 1)" alt="" width="30"
-              height="30" />
+            <img
+              v-for="i in 5"
+              :key="i"
+              class="star-icon"
+              :src="iconeEstrela(prestador.nota, i - 1)"
+              alt=""
+              width="30"
+              height="30"
+            />
           </div>
 
           <div class="rating-summary__total">
-            Baseado em <strong>{{ String(prestador.totalAvaliacoes).padStart(2, '0') }}</strong> avaliações
+            Baseado em
+            <strong>{{ String(prestador.totalAvaliacoes).padStart(2, '0') }}</strong> avaliações
           </div>
         </div>
       </div>
@@ -246,7 +259,14 @@ watch(
         <div v-for="barra in barras" :key="barra.nota" class="rating-row">
           <span class="rating-row__label">{{ barra.nota.toFixed(1) }}</span>
 
-          <img class="rating-row__star" :src="estrelaCheia" alt="" width="14" height="14" aria-hidden="true" />
+          <img
+            class="rating-row__star"
+            :src="estrelaCheia"
+            alt=""
+            width="14"
+            height="14"
+            aria-hidden="true"
+          />
 
           <div class="rating-bar-track">
             <div class="rating-bar-fill" :style="{ width: barra.percentual + '%' }"></div>
@@ -263,29 +283,56 @@ watch(
       <span>Ordenar por:</span>
 
       <div class="sort-dropdown" @click.stop>
-        <button class="sort-select" type="button" :aria-expanded="sortMenuOpen" aria-haspopup="menu"
-          @click="toggleSortMenu">
+        <button
+          class="sort-select"
+          type="button"
+          :aria-expanded="sortMenuOpen"
+          aria-haspopup="menu"
+          @click="toggleSortMenu"
+        >
           <span class="sort-select__label">{{ sortLabel }}</span>
-          <img class="sort-select__icon" :class="{ 'is-open': sortMenuOpen }" :src="ARROW_DOWN" alt="" width="12"
-            height="12" aria-hidden="true" />
+          <img
+            class="sort-select__icon"
+            :class="{ 'is-open': sortMenuOpen }"
+            :src="ARROW_DOWN"
+            alt=""
+            width="12"
+            height="12"
+            aria-hidden="true"
+          />
         </button>
 
         <transition name="sort-menu">
           <div v-if="sortMenuOpen" class="sort-menu" role="menu">
-            <button class="sort-menu__item" :class="{ active: sortBy === 'recentes' }" type="button" role="menuitem"
-              @click="setSort('recentes')">
+            <button
+              class="sort-menu__item"
+              :class="{ active: sortBy === 'recentes' }"
+              type="button"
+              role="menuitem"
+              @click="setSort('recentes')"
+            >
               <span>Mais recentes</span>
               <span v-if="sortBy === 'recentes'" class="sort-menu__check">•</span>
             </button>
 
-            <button class="sort-menu__item" :class="{ active: sortBy === 'maiores' }" type="button" role="menuitem"
-              @click="setSort('maiores')">
+            <button
+              class="sort-menu__item"
+              :class="{ active: sortBy === 'maiores' }"
+              type="button"
+              role="menuitem"
+              @click="setSort('maiores')"
+            >
               <span>Avaliações mais altas</span>
               <span v-if="sortBy === 'maiores'" class="sort-menu__check">•</span>
             </button>
 
-            <button class="sort-menu__item" :class="{ active: sortBy === 'menores' }" type="button" role="menuitem"
-              @click="setSort('menores')">
+            <button
+              class="sort-menu__item"
+              :class="{ active: sortBy === 'menores' }"
+              type="button"
+              role="menuitem"
+              @click="setSort('menores')"
+            >
               <span>Avaliações mais baixas</span>
               <span v-if="sortBy === 'menores'" class="sort-menu__check">•</span>
             </button>
@@ -296,15 +343,26 @@ watch(
 
     <div class="depoimentos-layout">
       <aside class="depoimentos-side">
-        <img class="depoimentos-side__quote" :src="QUOTE_SOFT" alt="" width="80" height="60" aria-hidden="true" />
+        <img
+          class="depoimentos-side__quote"
+          :src="QUOTE_SOFT"
+          alt=""
+          width="80"
+          height="60"
+          aria-hidden="true"
+        />
 
-        <h2 class="depoimentos-side__title">
-          O que os clientes dizem
-        </h2>
+        <h2 class="depoimentos-side__title">O que os clientes dizem</h2>
 
         <div class="depoimentos-side__controls">
-          <button class="carousel-arrow" :class="{ disabled: !canGoPrev }" :disabled="!canGoPrev" type="button"
-            aria-label="Ver avaliações anteriores" @click="prevSlide">
+          <button
+            class="carousel-arrow"
+            :class="{ disabled: !canGoPrev }"
+            :disabled="!canGoPrev"
+            type="button"
+            aria-label="Ver avaliações anteriores"
+            @click="prevSlide"
+          >
             <img :src="ARROW_LEFT" alt="" width="12" height="12" aria-hidden="true" />
           </button>
 
@@ -312,29 +370,63 @@ watch(
             <div class="carousel-progress__fill" :style="{ width: progressPercent + '%' }"></div>
           </div>
 
-          <button class="carousel-arrow" :class="{ disabled: !canGoNext }" :disabled="!canGoNext" type="button"
-            aria-label="Ver próximas avaliações" @click="nextSlide">
+          <button
+            class="carousel-arrow"
+            :class="{ disabled: !canGoNext }"
+            :disabled="!canGoNext"
+            type="button"
+            aria-label="Ver próximas avaliações"
+            @click="nextSlide"
+          >
             <img :src="ARROW_RIGHT" alt="" width="12" height="12" aria-hidden="true" />
           </button>
         </div>
       </aside>
 
-      <div ref="carouselRef" class="avaliacoes-carousel" @pointerdown="onPointerDown" @pointermove="onPointerMove"
-        @pointerup="onPointerUp" @pointercancel="onPointerCancel" @pointerleave="onPointerCancel">
+      <div
+        ref="carouselRef"
+        class="avaliacoes-carousel"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerUp"
+        @pointercancel="onPointerCancel"
+        @pointerleave="onPointerCancel"
+      >
         <div class="avaliacoes-track" :style="trackStyle">
           <article v-for="av in sortedAvaliacoes" :key="av.id" class="avaliacao-card">
-            <img class="avaliacao-card__quote" :src="QUOTE_MEDIUM" alt="" width="20" height="20" aria-hidden="true" />
+            <img
+              class="avaliacao-card__quote"
+              :src="QUOTE_MEDIUM"
+              alt=""
+              width="20"
+              height="20"
+              aria-hidden="true"
+            />
 
             <div class="avaliacao-card__stars" :aria-label="`${av.nota} estrelas`">
-              <img v-for="i in 5" :key="i" class="star-icon star-icon--small" :src="iconeEstrela(av.nota, i - 1)" alt=""
-                width="16" height="16" aria-hidden="true" />
+              <img
+                v-for="i in 5"
+                :key="i"
+                class="star-icon star-icon--small"
+                :src="iconeEstrela(av.nota, i - 1)"
+                alt=""
+                width="16"
+                height="16"
+                aria-hidden="true"
+              />
             </div>
 
             <p class="avaliacao-card__text">{{ av.texto }}</p>
 
             <div class="avaliacao-card__author">
-              <img class="author-avatar" :src="av.avatarUrl" :alt="`Foto de ${av.autor}`" width="44" height="44"
-                loading="lazy" />
+              <img
+                class="author-avatar"
+                :src="av.avatarUrl"
+                :alt="`Foto de ${av.autor}`"
+                width="44"
+                height="44"
+                loading="lazy"
+              />
               <div>
                 <div class="author-name">{{ av.autor }}</div>
                 <div class="author-date">{{ av.data }}</div>
@@ -350,15 +442,20 @@ watch(
     <div class="avalie-banner">
       <p class="avalie-banner__title">Sua experiência pode ajudar outras pessoas</p>
       <p class="avalie-banner__desc">
-        Conte como foi o atendimento e ajude a comunidade a encontrar profissionais de confiança na Workinhoo
+        Conte como foi o atendimento e ajude a comunidade a encontrar profissionais de confiança na
+        Workinhoo
       </p>
       <button class="btn btn-primary" type="button" @click="abrirModalAvaliar">
         Avaliar prestador
       </button>
     </div>
 
-    <ModalAvaliarPrestador :aberto="modalAvaliarAberto" :prestador="prestador" @fechar="fecharModalAvaliar"
-      @publicado="handlePublicado" />
+    <ModalAvaliarPrestador
+      :aberto="modalAvaliarAberto"
+      :prestador="prestador"
+      @fechar="fecharModalAvaliar"
+      @publicado="handlePublicado"
+    />
   </div>
 </template>
 
@@ -419,7 +516,9 @@ watch(
 .star-icon {
   display: block;
   flex-shrink: 0;
-  transition: transform 180ms ease, filter 220ms ease;
+  transition:
+    transform 180ms ease,
+    filter 220ms ease;
 }
 
 .rating-summary:hover .star-icon {
@@ -465,9 +564,11 @@ watch(
 
 .rating-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg,
-      var(--color-primary-medium) 0%,
-      color-mix(in srgb, var(--color-primary-light) 75%, white) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary-medium) 0%,
+    color-mix(in srgb, var(--color-primary-light) 75%, white) 100%
+  );
   border-radius: 9999rem;
   transition: width 260ms ease;
   box-shadow: 0 0 0.5rem color-mix(in srgb, var(--color-primary-lightest) 38%, transparent);
@@ -594,7 +695,9 @@ watch(
 
 .sort-menu-enter-active,
 .sort-menu-leave-active {
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
   transform-origin: top right;
 }
 
@@ -723,9 +826,11 @@ watch(
 
 .carousel-progress__fill {
   height: 100%;
-  background: linear-gradient(90deg,
-      var(--color-primary-medium) 0%,
-      color-mix(in srgb, var(--color-primary-light) 72%, white) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary-medium) 0%,
+    color-mix(in srgb, var(--color-primary-light) 72%, white) 100%
+  );
   border-radius: 9999rem;
   transition: width 220ms ease;
 }
@@ -825,11 +930,12 @@ watch(
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(120deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.22) 38%,
-      transparent 72%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 38%,
+    transparent 72%
+  );
   transform: translateX(-130%);
   transition: transform 480ms ease;
   z-index: 0;
@@ -839,23 +945,27 @@ watch(
   transform: translateX(130%);
 }
 
-.btn>* {
+.btn > * {
   position: relative;
   z-index: 1;
 }
 
 .btn-primary {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-dark) 92%, white) 0%,
-      var(--color-primary-dark) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-dark) 92%, white) 0%,
+    var(--color-primary-dark) 100%
+  );
   color: #ffffff;
   box-shadow: 0 0.875rem 1.5rem rgba(22, 29, 39, 0.12);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg,
-      var(--color-primary-dark) 0%,
-      var(--color-primary-medium) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--color-primary-dark) 0%,
+    var(--color-primary-medium) 100%
+  );
   transform: translateY(-0.125rem);
   box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.16);
   filter: saturate(1.03);
@@ -890,7 +1000,6 @@ watch(
 }
 
 @keyframes float-soft {
-
   0%,
   100% {
     transform: translate3d(0, 0, 0);
@@ -1057,7 +1166,6 @@ watch(
 }
 
 @media (hover: none) {
-
   .avaliacao-card,
   .avaliacoes-carousel,
   .avaliacao-card__text {
@@ -1084,7 +1192,6 @@ watch(
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .panel-avaliacoes,
   .avaliacoes-header,
   .avaliacoes-toolbar,

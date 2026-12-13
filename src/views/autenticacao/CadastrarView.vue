@@ -50,7 +50,7 @@ function carregarForm() {
   try {
     const salvo = sessionStorage.getItem(CHAVE_FORM)
     if (salvo) return JSON.parse(salvo)
-  } catch { }
+  } catch {}
   return null
 }
 
@@ -70,7 +70,7 @@ async function salvarFoto(file: File | null) {
       const b64 = reader.result as string
       sessionStorage.setItem(CHAVE_FOTO, b64)
       fotoB64Restaurada.value = b64
-    } catch { }
+    } catch {}
   }
   reader.readAsDataURL(file)
 }
@@ -92,13 +92,13 @@ const formData = ref(
       senha: '',
       confirmarSenha: '',
       contato: '',
-      foto: null
+      foto: null,
     } as DadosPessoais,
     servicos: {
       is_prestador: false,
-      prestador: null
-    } as Servicos
-  }
+      prestador: null,
+    } as Servicos,
+  },
 )
 
 const stepAtual = ref(Number(sessionStorage.getItem(CHAVE_STEP) ?? 1))
@@ -109,12 +109,12 @@ watch(
     try {
       const paraSerializar = {
         ...dados,
-        dadosPessoais: { ...dados.dadosPessoais, foto: null }
+        dadosPessoais: { ...dados.dadosPessoais, foto: null },
       }
       sessionStorage.setItem(CHAVE_FORM, JSON.stringify(paraSerializar))
-    } catch { }
+    } catch {}
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 )
 
 watch(
@@ -122,12 +122,16 @@ watch(
   (foto) => {
     if (foto === null && fotoB64Restaurada.value) return
     salvarFoto(foto)
-  }
+  },
 )
 
-watch(stepAtual, (v) => {
-  sessionStorage.setItem(CHAVE_STEP, String(v))
-}, { immediate: true })
+watch(
+  stepAtual,
+  (v) => {
+    sessionStorage.setItem(CHAVE_STEP, String(v))
+  },
+  { immediate: true },
+)
 
 function handleProximoDados(dados: DadosPessoais) {
   formData.value.dadosPessoais = dados
@@ -193,8 +197,7 @@ async function handleCadastrar(servicos: Servicos) {
     mostrarModalSucesso.value = true
   } catch (err: unknown) {
     const axiosErr = err as { response?: { data?: { message?: string } } }
-    erroGlobal.value =
-      axiosErr.response?.data?.message ?? 'Erro ao cadastrar. Tente novamente.'
+    erroGlobal.value = axiosErr.response?.data?.message ?? 'Erro ao cadastrar. Tente novamente.'
   } finally {
     carregando.value = false
   }
@@ -227,16 +230,22 @@ onBeforeRouteLeave(() => limparSession())
 
 <template>
   <div class="cadastrar-pagina">
-    <PainelLateral titulo="Crie sua conta e comece agora no Workinhoo" :imagem="ilustracaoCadastrar"
-      imagem-alt="Ilustração de cadastro" btn-label="Início" btn-to="/" header-texto="Já possui conta?"
-      link-label="Entrar" link-to="/entrar" :lista="[
+    <PainelLateral
+      titulo="Crie sua conta e comece agora no Workinhoo"
+      :imagem="ilustracaoCadastrar"
+      imagem-alt="Ilustração de cadastro"
+      btn-label="Início"
+      btn-to="/"
+      header-texto="Já possui conta?"
+      link-label="Entrar"
+      link-to="/entrar"
+      :lista="[
         'Encontre profissionais próximos',
         'Divulgue seus serviços',
-        'Tudo de forma simples'
-      ]">
-      <template #titulo>
-        Crie sua conta e comece agora no <strong>Workinhoo</strong>
-      </template>
+        'Tudo de forma simples',
+      ]"
+    >
+      <template #titulo> Crie sua conta e comece agora no <strong>Workinhoo</strong> </template>
     </PainelLateral>
 
     <main class="cadastrar-main">
@@ -257,23 +266,43 @@ onBeforeRouteLeave(() => limparSession())
         <div class="mobile-banner-onda" />
       </div>
 
-      <IndicadorEtapas :step-atual="stepAtual" :rotulos="['Dados pessoais', 'Prestação de serviços']" />
+      <IndicadorEtapas
+        :step-atual="stepAtual"
+        :rotulos="['Dados pessoais', 'Prestação de serviços']"
+      />
 
       <div class="form-area">
         <Transition name="step" mode="out-in">
-          <EtapaDadosPessoais v-if="stepAtual === 1" :dados="formData.dadosPessoais" :foto-b64="fotoB64Restaurada"
-            :form-restaurado="formRestaurado" @proximo="handleProximoDados"
-            @atualizar="(d) => formData.dadosPessoais = d" />
-          <EtapaServicos v-else-if="stepAtual === 2" :dados="formData.servicos" :carregando="carregando"
-            :erro="erroGlobal" :cidades-disponiveis="cidades" :especialidades-disponiveis="especialidades"
-            @cadastrar="handleCadastrar" @voltar="voltar" @atualizar="(d) => formData.servicos = d" />
+          <EtapaDadosPessoais
+            v-if="stepAtual === 1"
+            :dados="formData.dadosPessoais"
+            :foto-b64="fotoB64Restaurada"
+            :form-restaurado="formRestaurado"
+            @proximo="handleProximoDados"
+            @atualizar="(d) => (formData.dadosPessoais = d)"
+          />
+          <EtapaServicos
+            v-else-if="stepAtual === 2"
+            :dados="formData.servicos"
+            :carregando="carregando"
+            :erro="erroGlobal"
+            :cidades-disponiveis="cidades"
+            :especialidades-disponiveis="especialidades"
+            @cadastrar="handleCadastrar"
+            @voltar="voltar"
+            @atualizar="(d) => (formData.servicos = d)"
+          />
         </Transition>
       </div>
     </main>
 
-    <ModalSucesso :aberto="mostrarModalSucesso" titulo="Conta criada com sucesso!"
+    <ModalSucesso
+      :aberto="mostrarModalSucesso"
+      titulo="Conta criada com sucesso!"
       subtitulo="Bem-vindo! Sua conta foi criada e você já pode fazer login e começar a usar a plataforma."
-      botao-texto="Fazer login" @confirmar="irParaLogin" />
+      botao-texto="Fazer login"
+      @confirmar="irParaLogin"
+    />
   </div>
 </template>
 
@@ -407,7 +436,9 @@ onBeforeRouteLeave(() => limparSession())
 
 .step-enter-active,
 .step-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .step-enter-from {

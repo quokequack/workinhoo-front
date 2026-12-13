@@ -45,14 +45,15 @@ const entrou = ref(false)
 
 const isPrestador = ref(props.dados.is_prestador)
 
-const especialidadesIds = ref<string[]>(
-  Object.keys(props.dados.prestador?.especialidades ?? {})
-)
+const especialidadesIds = ref<string[]>(Object.keys(props.dados.prestador?.especialidades ?? {}))
 
 const subcategorias = ref<Record<string, string[]>>(
   Object.fromEntries(
-    Object.entries(props.dados.prestador?.especialidades ?? {}).map(([id, subs]) => [id, [...subs]])
-  )
+    Object.entries(props.dados.prestador?.especialidades ?? {}).map(([id, subs]) => [
+      id,
+      [...subs],
+    ]),
+  ),
 )
 
 const inputSubcategorias = reactive<Record<string, string>>({})
@@ -61,10 +62,10 @@ const inputsAbandonados = reactive<Record<string, boolean>>({})
 const prestadorForm = reactive({
   descricao: props.dados.prestador?.descricao ?? '',
   instagram: props.dados.prestador?.instagram ?? '',
-  cidade_id: props.dados.prestador?.cidade_id ?? null as number | null,
+  cidade_id: props.dados.prestador?.cidade_id ?? (null as number | null),
   atende_cidade_toda: props.dados.prestador?.atende_cidade_toda ?? true,
-  latitude: props.dados.prestador?.latitude ?? null as number | null,
-  longitude: props.dados.prestador?.longitude ?? null as number | null,
+  latitude: props.dados.prestador?.latitude ?? (null as number | null),
+  longitude: props.dados.prestador?.longitude ?? (null as number | null),
   bairros: [...(props.dados.prestador?.bairros ?? [])] as number[],
 })
 
@@ -78,9 +79,7 @@ let montado = false
 
 const mapaRef = ref<HTMLDivElement | null>(null)
 const mapaAberto = ref(false)
-const localizacaoSalva = ref(
-  prestadorForm.latitude !== null && prestadorForm.longitude !== null
-)
+const localizacaoSalva = ref(prestadorForm.latitude !== null && prestadorForm.longitude !== null)
 let mapaInstance: Map | null = null
 let marcador: Marker | null = null
 
@@ -129,9 +128,7 @@ function onInputSubcategoriaKeydown(especialidadeId: string, event: KeyboardEven
 }
 
 const especialidadesPayload = computed<Record<string, string[]>>(() =>
-  Object.fromEntries(
-    especialidadesIds.value.map((id) => [id, subcategorias.value[id] ?? []])
-  )
+  Object.fromEntries(especialidadesIds.value.map((id) => [id, subcategorias.value[id] ?? []])),
 )
 
 async function carregarBairros(cidadeId: number, preservarBairros = false) {
@@ -153,25 +150,30 @@ async function carregarBairros(cidadeId: number, preservarBairros = false) {
   }
 }
 
-watch(() => prestadorForm.cidade_id, (id) => {
-  if (!montado) return
-  if (id !== null) carregarBairros(id)
-  else opcoesBairros.value = []
-})
+watch(
+  () => prestadorForm.cidade_id,
+  (id) => {
+    if (!montado) return
+    if (id !== null) carregarBairros(id)
+    else opcoesBairros.value = []
+  },
+)
 
 watch(
   [isPrestador, prestadorForm, especialidadesIds, subcategorias],
   () => {
     emit('atualizar', {
       is_prestador: isPrestador.value,
-      prestador: isPrestador.value ? {
-        ...prestadorForm,
-        especialidades: especialidadesPayload.value,
-        bairros: prestadorForm.atende_cidade_toda ? [] : prestadorForm.bairros,
-      } : null,
+      prestador: isPrestador.value
+        ? {
+            ...prestadorForm,
+            especialidades: especialidadesPayload.value,
+            bairros: prestadorForm.atende_cidade_toda ? [] : prestadorForm.bairros,
+          }
+        : null,
     })
   },
-  { deep: true }
+  { deep: true },
 )
 
 onMounted(() => {
@@ -208,7 +210,10 @@ async function abrirMapa() {
   })
 
   if (prestadorForm.latitude !== null && prestadorForm.longitude !== null) {
-    marcador = L.marker([prestadorForm.latitude, prestadorForm.longitude], { icon: icone, draggable: true }).addTo(mapaInstance)
+    marcador = L.marker([prestadorForm.latitude, prestadorForm.longitude], {
+      icon: icone,
+      draggable: true,
+    }).addTo(mapaInstance)
     marcador.on('dragend', (e: DragEndEvent) => {
       const pos = (e.target as Marker).getLatLng()
       prestadorForm.latitude = pos.lat
@@ -271,12 +276,16 @@ function removerLocalizacao() {
 
 const bairrosSelecionados = computed({
   get: () => prestadorForm.bairros.map(String),
-  set: (v: string[]) => { prestadorForm.bairros = v.map(Number) },
+  set: (v: string[]) => {
+    prestadorForm.bairros = v.map(Number)
+  },
 })
 
 const cidadeIdStr = computed({
-  get: () => prestadorForm.cidade_id !== null ? String(prestadorForm.cidade_id) : '',
-  set: (v: string) => { prestadorForm.cidade_id = v ? Number(v) : null },
+  get: () => (prestadorForm.cidade_id !== null ? String(prestadorForm.cidade_id) : ''),
+  set: (v: string) => {
+    prestadorForm.cidade_id = v ? Number(v) : null
+  },
 })
 
 function validar() {
@@ -303,27 +312,34 @@ function handleCadastrar() {
 
   const payload: Servicos = {
     is_prestador: isPrestador.value,
-    prestador: isPrestador.value ? {
-      descricao: prestadorForm.descricao.trim(),
-      instagram: prestadorForm.instagram?.trim() || null,
-      cidade_id: prestadorForm.cidade_id!,
-      atende_cidade_toda: prestadorForm.atende_cidade_toda,
-      latitude: prestadorForm.latitude,
-      longitude: prestadorForm.longitude,
-      especialidades: especialidadesPayload.value,
-      bairros: prestadorForm.atende_cidade_toda ? [] : prestadorForm.bairros,
-    } : null,
+    prestador: isPrestador.value
+      ? {
+          descricao: prestadorForm.descricao.trim(),
+          instagram: prestadorForm.instagram?.trim() || null,
+          cidade_id: prestadorForm.cidade_id!,
+          atende_cidade_toda: prestadorForm.atende_cidade_toda,
+          latitude: prestadorForm.latitude,
+          longitude: prestadorForm.longitude,
+          especialidades: especialidadesPayload.value,
+          bairros: prestadorForm.atende_cidade_toda ? [] : prestadorForm.bairros,
+        }
+      : null,
   }
   emit('cadastrar', payload)
 }
 </script>
 
 <template>
-  <form @submit.prevent="handleCadastrar" class="step-form" :class="{
-    'step-form-entrar': !entrou,
-    'form-agitando': agitando
-  }" @animationend="onAnimacaoEntrar" novalidate>
-
+  <form
+    @submit.prevent="handleCadastrar"
+    class="step-form"
+    :class="{
+      'step-form-entrar': !entrou,
+      'form-agitando': agitando,
+    }"
+    @animationend="onAnimacaoEntrar"
+    novalidate
+  >
     <div class="pergunta-wrapper">
       <h3 class="pergunta-titulo">Você deseja oferecer serviços na plataforma?</h3>
       <div class="radio-grupo">
@@ -342,13 +358,17 @@ function handleCadastrar() {
 
     <Transition name="servicos-expandir">
       <div v-if="isPrestador" class="servicos-bloco">
-
         <div class="separador">
           <div class="separador-linha"></div>
           <div class="separador-icone">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                stroke-linejoin="round" />
+              <path
+                d="M6 9l6 6 6-6"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </div>
           <div class="separador-linha"></div>
@@ -358,10 +378,17 @@ function handleCadastrar() {
 
         <div class="form-grupo">
           <label class="form-rotulo">Especialidades</label>
-          <SelectCustomizado v-model="especialidadesIds" :opcoes="opcoesEspecialidades"
-            placeholder="Selecione suas especialidades" :multiplo="true" :carregando="carregandoEspecialidades"
-            :class="{ 'select-erro': enviado && !especialidadesIds.length }" />
-          <p v-if="enviado && !especialidadesIds.length" class="erro-texto">Selecione ao menos uma especialidade</p>
+          <SelectCustomizado
+            v-model="especialidadesIds"
+            :opcoes="opcoesEspecialidades"
+            placeholder="Selecione suas especialidades"
+            :multiplo="true"
+            :carregando="carregandoEspecialidades"
+            :class="{ 'select-erro': enviado && !especialidadesIds.length }"
+          />
+          <p v-if="enviado && !especialidadesIds.length" class="erro-texto">
+            Selecione ao menos uma especialidade
+          </p>
         </div>
 
         <Transition name="servicos-expandir">
@@ -376,31 +403,57 @@ function handleCadastrar() {
             <div class="subcategorias-lista">
               <div v-for="id in especialidadesIds" :key="id" class="subcategoria-bloco">
                 <p class="subcategoria-nome">
-                  {{opcoesEspecialidades.find(e => String(e.value) === id)?.label}}
+                  {{ opcoesEspecialidades.find((e) => String(e.value) === id)?.label }}
                 </p>
 
                 <div v-if="(subcategorias[id] ?? []).length" class="chips-lista">
                   <span v-for="(sub, i) in subcategorias[id]" :key="i" class="chip">
                     {{ sub }}
-                    <button type="button" class="chip-remover" @click="removerSubcategoria(id, i)"
-                      :aria-label="`Remover ${sub}`">
+                    <button
+                      type="button"
+                      class="chip-remover"
+                      @click="removerSubcategoria(id, i)"
+                      :aria-label="`Remover ${sub}`"
+                    >
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
-                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                          stroke-linejoin="round" />
+                        <path
+                          d="M18 6L6 18M6 6l12 12"
+                          stroke="currentColor"
+                          stroke-width="2.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                       </svg>
                     </button>
                   </span>
                 </div>
 
                 <div class="subcategoria-input-row">
-                  <input type="text" class="form-input subcategoria-input" placeholder="Ex.: Residencial, Industrial..."
-                    v-model="inputSubcategorias[id]" @keydown="onInputSubcategoriaKeydown(id, $event)"
-                    @blur="onBlurSubcategoria(id)" @focus="onFocusSubcategoria(id)" autocomplete="off" />
-                  <button type="button" class="btn-add-sub" @click="adicionarSubcategoria(id)"
-                    :disabled="!(inputSubcategorias[id] ?? '').trim()" aria-label="Adicionar subcategoria">
+                  <input
+                    type="text"
+                    class="form-input subcategoria-input"
+                    placeholder="Ex.: Residencial, Industrial..."
+                    v-model="inputSubcategorias[id]"
+                    @keydown="onInputSubcategoriaKeydown(id, $event)"
+                    @blur="onBlurSubcategoria(id)"
+                    @focus="onFocusSubcategoria(id)"
+                    autocomplete="off"
+                  />
+                  <button
+                    type="button"
+                    class="btn-add-sub"
+                    @click="adicionarSubcategoria(id)"
+                    :disabled="!(inputSubcategorias[id] ?? '').trim()"
+                    aria-label="Adicionar subcategoria"
+                  >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                      <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                        stroke-linejoin="round" />
+                      <path
+                        d="M12 5v14M5 12h14"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
                     </svg>
                   </button>
                 </div>
@@ -414,10 +467,16 @@ function handleCadastrar() {
 
         <div class="form-grupo">
           <label class="form-rotulo">Descrição profissional</label>
-          <textarea v-model="prestadorForm.descricao" class="form-textarea"
+          <textarea
+            v-model="prestadorForm.descricao"
+            class="form-textarea"
             :class="{ 'input-erro': enviado && !prestadorForm.descricao.trim() }"
-            placeholder="Descreva seus serviços, experiência e diferenciais" rows="4" />
-          <p v-if="enviado && !prestadorForm.descricao.trim()" class="erro-texto">Campo obrigatório</p>
+            placeholder="Descreva seus serviços, experiência e diferenciais"
+            rows="4"
+          />
+          <p v-if="enviado && !prestadorForm.descricao.trim()" class="erro-texto">
+            Campo obrigatório
+          </p>
         </div>
 
         <div class="form-grupo">
@@ -425,27 +484,45 @@ function handleCadastrar() {
             Instagram
             <span class="rotulo-opcional">(opcional)</span>
           </label>
-          <input v-model="prestadorForm.instagram" type="text" class="form-input" placeholder="@seuusuario"
-            autocomplete="off" />
+          <input
+            v-model="prestadorForm.instagram"
+            type="text"
+            class="form-input"
+            placeholder="@seuusuario"
+            autocomplete="off"
+          />
         </div>
 
         <div class="form-grupo">
           <label class="form-rotulo">Cidade</label>
-          <SelectCustomizado v-model="cidadeIdStr" :opcoes="opcoesCidades" placeholder="Selecione sua cidade"
-            :multiplo="false" :carregando="carregandoCidades"
-            :class="{ 'select-erro': enviado && !prestadorForm.cidade_id }" />
+          <SelectCustomizado
+            v-model="cidadeIdStr"
+            :opcoes="opcoesCidades"
+            placeholder="Selecione sua cidade"
+            :multiplo="false"
+            :carregando="carregandoCidades"
+            :class="{ 'select-erro': enviado && !prestadorForm.cidade_id }"
+          />
           <p v-if="enviado && !prestadorForm.cidade_id" class="erro-texto">Selecione uma cidade</p>
         </div>
 
         <div class="form-grupo">
           <label class="form-rotulo">Área de atendimento</label>
           <div class="toggle-wrapper">
-            <button type="button" class="toggle-btn" :class="{ 'toggle-ativo': prestadorForm.atende_cidade_toda }"
-              @click="prestadorForm.atende_cidade_toda = true">
+            <button
+              type="button"
+              class="toggle-btn"
+              :class="{ 'toggle-ativo': prestadorForm.atende_cidade_toda }"
+              @click="prestadorForm.atende_cidade_toda = true"
+            >
               Cidade toda
             </button>
-            <button type="button" class="toggle-btn" :class="{ 'toggle-ativo': !prestadorForm.atende_cidade_toda }"
-              @click="prestadorForm.atende_cidade_toda = false">
+            <button
+              type="button"
+              class="toggle-btn"
+              :class="{ 'toggle-ativo': !prestadorForm.atende_cidade_toda }"
+              @click="prestadorForm.atende_cidade_toda = false"
+            >
               Bairros específicos
             </button>
           </div>
@@ -454,11 +531,19 @@ function handleCadastrar() {
         <Transition name="servicos-expandir">
           <div v-if="!prestadorForm.atende_cidade_toda" class="form-grupo">
             <label class="form-rotulo">Bairros atendidos</label>
-            <SelectCustomizado v-model="bairrosSelecionados" :opcoes="opcoesBairros" placeholder="Selecione os bairros"
-              :multiplo="true" :carregando="carregandoBairros" :disabled="!prestadorForm.cidade_id"
-              :class="{ 'select-erro': enviado && !prestadorForm.bairros.length }" />
+            <SelectCustomizado
+              v-model="bairrosSelecionados"
+              :opcoes="opcoesBairros"
+              placeholder="Selecione os bairros"
+              :multiplo="true"
+              :carregando="carregandoBairros"
+              :disabled="!prestadorForm.cidade_id"
+              :class="{ 'select-erro': enviado && !prestadorForm.bairros.length }"
+            />
             <p v-if="!prestadorForm.cidade_id" class="dica-texto">Selecione uma cidade primeiro</p>
-            <p v-else-if="enviado && !prestadorForm.bairros.length" class="erro-texto">Selecione ao menos um bairro</p>
+            <p v-else-if="enviado && !prestadorForm.bairros.length" class="erro-texto">
+              Selecione ao menos um bairro
+            </p>
           </div>
         </Transition>
 
@@ -471,24 +556,42 @@ function handleCadastrar() {
           <div v-if="localizacaoSalva" class="localizacao-salva">
             <div class="localizacao-salva-info">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round" />
+                <path
+                  d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
                 <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2" />
               </svg>
               <span>Localização salva</span>
-              <span class="localizacao-coords">{{ prestadorForm.latitude?.toFixed(4) }}, {{
-                prestadorForm.longitude?.toFixed(4) }}</span>
+              <span class="localizacao-coords"
+                >{{ prestadorForm.latitude?.toFixed(4) }},
+                {{ prestadorForm.longitude?.toFixed(4) }}</span
+              >
             </div>
             <div class="localizacao-acoes">
               <button type="button" class="btn-loc-acao" @click="abrirMapa">Editar</button>
-              <button type="button" class="btn-loc-acao btn-loc-remover" @click="removerLocalizacao">Remover</button>
+              <button
+                type="button"
+                class="btn-loc-acao btn-loc-remover"
+                @click="removerLocalizacao"
+              >
+                Remover
+              </button>
             </div>
           </div>
 
           <button v-else type="button" class="btn-mapa" @click="abrirMapa">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
               <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2" />
             </svg>
             Adicionar localização no mapa
@@ -501,12 +604,24 @@ function handleCadastrar() {
                   <div class="mapa-cabecalho">
                     <div>
                       <h3 class="mapa-titulo">Sua localização</h3>
-                      <p class="mapa-subtitulo">Clique no mapa ou arraste o marcador para ajustar</p>
+                      <p class="mapa-subtitulo">
+                        Clique no mapa ou arraste o marcador para ajustar
+                      </p>
                     </div>
-                    <button type="button" class="btn-fechar-mapa" @click="fecharMapa()" aria-label="Fechar">
+                    <button
+                      type="button"
+                      class="btn-fechar-mapa"
+                      @click="fecharMapa()"
+                      aria-label="Fechar"
+                    >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                          stroke-linejoin="round" />
+                        <path
+                          d="M18 6L6 18M6 6l12 12"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                       </svg>
                     </button>
                   </div>
@@ -515,15 +630,25 @@ function handleCadastrar() {
                     <button type="button" class="btn-gps" @click="usarLocalizacaoAtual">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                         <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
-                        <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2"
-                          stroke-linecap="round" />
+                        <path
+                          d="M12 2v3M12 19v3M2 12h3M19 12h3"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                        />
                       </svg>
                       Usar localização atual
                     </button>
                     <div class="mapa-rodape-acoes">
-                      <button type="button" class="btn-secundario-sm" @click="fecharMapa()">Cancelar</button>
-                      <button type="button" class="btn-primario-sm" @click="confirmarLocalizacao"
-                        :disabled="prestadorForm.latitude === null">
+                      <button type="button" class="btn-secundario-sm" @click="fecharMapa()">
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-primario-sm"
+                        @click="confirmarLocalizacao"
+                        :disabled="prestadorForm.latitude === null"
+                      >
                         Confirmar
                       </button>
                     </div>
@@ -533,7 +658,6 @@ function handleCadastrar() {
             </Transition>
           </Teleport>
         </div>
-
       </div>
     </Transition>
 
@@ -542,20 +666,39 @@ function handleCadastrar() {
     <div class="form-acoes">
       <button type="button" class="btn-secundario" @click="$emit('voltar')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-          <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" />
+          <path
+            d="M19 12H5M12 19l-7-7 7-7"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
         </svg>
         Voltar
       </button>
       <button type="submit" class="btn-primario" :disabled="carregando">
-        <svg v-if="carregando" class="spinner" width="16" height="16" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.5" stroke-dasharray="31.4"
-            stroke-dashoffset="10" stroke-linecap="round" />
+        <svg
+          v-if="carregando"
+          class="spinner"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-dasharray="31.4"
+            stroke-dashoffset="10"
+            stroke-linecap="round"
+          />
         </svg>
         {{ carregando ? 'Cadastrando...' : 'Cadastrar' }}
       </button>
     </div>
-
   </form>
 </template>
 
@@ -583,7 +726,6 @@ function handleCadastrar() {
 }
 
 @keyframes agitar {
-
   0%,
   100% {
     transform: translateX(0);
@@ -662,14 +804,16 @@ function handleCadastrar() {
   background: var(--color-primary-medium);
   opacity: 0;
   transform: scale(0);
-  transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    opacity 0.22s ease,
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.radio-input:checked+.radio-circulo {
+.radio-input:checked + .radio-circulo {
   border-color: var(--color-primary-medium);
 }
 
-.radio-input:checked+.radio-circulo::after {
+.radio-input:checked + .radio-circulo::after {
   opacity: 1;
   transform: scale(1);
 }
@@ -685,7 +829,7 @@ function handleCadastrar() {
   transition: color 0.2s ease;
 }
 
-.radio-input:checked~.radio-texto {
+.radio-input:checked ~ .radio-texto {
   color: var(--color-neutral-darkest);
   font-weight: 600;
 }
@@ -753,7 +897,10 @@ function handleCadastrar() {
   font-family: inherit;
   color: var(--color-neutral-dark);
   background: var(--color-neutral-light-white);
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
   outline: none;
   height: 40px;
 }
@@ -779,7 +926,9 @@ function handleCadastrar() {
   background: var(--color-neutral-light-white);
   resize: vertical;
   min-height: 90px;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
   outline: none;
   line-height: 1.55;
 }
@@ -923,7 +1072,10 @@ function handleCadastrar() {
   background: transparent;
   color: var(--color-primary-medium);
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .btn-add-sub:hover:not(:disabled) {
@@ -954,10 +1106,12 @@ function handleCadastrar() {
   border: none;
   background: var(--color-neutral-light-white);
   color: var(--color-neutral-light-dark);
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
-.toggle-btn+.toggle-btn {
+.toggle-btn + .toggle-btn {
   border-left: 1.5px solid var(--color-neutral-light-medium);
 }
 
@@ -980,7 +1134,9 @@ function handleCadastrar() {
   color: var(--color-neutral-medium);
   background: transparent;
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
   width: fit-content;
 }
 
@@ -1100,7 +1256,9 @@ function handleCadastrar() {
   padding: 0.3rem;
   border-radius: 6px;
   flex-shrink: 0;
-  transition: color 0.2s ease, background 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
 }
 
 .btn-fechar-mapa:hover {
@@ -1157,7 +1315,9 @@ function handleCadastrar() {
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .btn-primario-sm {
@@ -1215,7 +1375,9 @@ function handleCadastrar() {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
   position: relative;
   overflow: hidden;
 }
@@ -1281,11 +1443,15 @@ function handleCadastrar() {
 }
 
 .servicos-expandir-enter-active {
-  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .servicos-expandir-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .servicos-expandir-enter-from {

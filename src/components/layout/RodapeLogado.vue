@@ -73,8 +73,13 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0%, transparent 18%, transparent 82%, rgba(255, 255, 255, 0.025) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.025) 0%,
+    transparent 18%,
+    transparent 82%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
   pointer-events: none;
 }
 
@@ -143,7 +148,9 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.5rem;
-  transition: color 0.25s ease, transform 0.25s ease;
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .logged-footer__brand:hover p,

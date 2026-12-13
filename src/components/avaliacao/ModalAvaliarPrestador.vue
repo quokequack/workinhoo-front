@@ -25,7 +25,7 @@ const tags = [
   'Serviço rápido',
   'Preço justo',
   'Resolveu o problema',
-  'Recomendo'
+  'Recomendo',
 ]
 
 const modalSucessoAberto = ref(false)
@@ -66,7 +66,7 @@ watch(
     if (aberto === false) {
       resetarEstado()
     }
-  }
+  },
 )
 </script>
 
@@ -77,8 +77,13 @@ watch(
         <div class="modal-card" role="dialog" aria-modal="true" aria-label="Avaliar prestador">
           <button class="btn-fechar" type="button" aria-label="Fechar" @click="emit('fechar')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                stroke-linejoin="round" />
+              <path
+                d="M18 6L6 18M6 6l12 12"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </button>
 
@@ -103,13 +108,23 @@ watch(
               <label class="form-label">Sua nota</label>
 
               <div class="stars-row" role="group" aria-label="Selecione uma nota de 1 a 5 estrelas">
-                <button v-for="i in 5" :key="i" type="button" class="star-btn"
-                  :class="{ filled: i <= (notaHover || nota) }" :aria-label="`${i} estrela${i > 1 ? 's' : ''}`"
-                  @mouseenter="notaHover = i" @mouseleave="notaHover = 0" @click="nota = i">
+                <button
+                  v-for="i in 5"
+                  :key="i"
+                  type="button"
+                  class="star-btn"
+                  :class="{ filled: i <= (notaHover || nota) }"
+                  :aria-label="`${i} estrela${i > 1 ? 's' : ''}`"
+                  @mouseenter="notaHover = i"
+                  @mouseleave="notaHover = 0"
+                  @click="nota = i"
+                >
                   <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                       d="M12 2l2.9 6 6.6.96-4.75 4.63 1.12 6.53L12 17.27l-5.87 3.09 1.12-6.53L2.5 9.41 9.1 8.4 12 2z"
-                      stroke-width="1.2" stroke-linejoin="round" />
+                      stroke-width="1.2"
+                      stroke-linejoin="round"
+                    />
                   </svg>
                 </button>
               </div>
@@ -122,8 +137,14 @@ watch(
               </label>
 
               <div class="tag-chips">
-                <button v-for="tag in tags" :key="tag" type="button" class="tag-chip"
-                  :class="{ active: tagsSelecionadas.includes(tag) }" @click="toggleTag(tag)">
+                <button
+                  v-for="tag in tags"
+                  :key="tag"
+                  type="button"
+                  class="tag-chip"
+                  :class="{ active: tagsSelecionadas.includes(tag) }"
+                  @click="toggleTag(tag)"
+                >
                   {{ tag }}
                 </button>
               </div>
@@ -135,21 +156,22 @@ watch(
                 <span class="rotulo-opcional">(opcional)</span>
               </label>
 
-              <textarea v-model="descricao" class="form-textarea" maxlength="255"
-                placeholder="Conte um pouco sobre sua experiência com esse profissional" rows="4"></textarea>
+              <textarea
+                v-model="descricao"
+                class="form-textarea"
+                maxlength="255"
+                placeholder="Conte um pouco sobre sua experiência com esse profissional"
+                rows="4"
+              ></textarea>
 
-              <div class="char-count" aria-live="polite">
-                {{ descricao.length }}/255
-              </div>
+              <div class="char-count" aria-live="polite">{{ descricao.length }}/255</div>
             </div>
           </div>
 
           <div class="divider"></div>
 
           <div class="modal-footer">
-            <button class="btn btn-outline" type="button" @click="emit('fechar')">
-              Cancelar
-            </button>
+            <button class="btn btn-outline" type="button" @click="emit('fechar')">Cancelar</button>
             <button class="btn btn-primary" type="button" :disabled="nota === 0" @click="publicar">
               Publicar avaliação
             </button>
@@ -159,8 +181,13 @@ watch(
     </Transition>
   </Teleport>
 
-  <ModalSucesso :aberto="modalSucessoAberto" titulo="Avaliação publicada!"
-    subtitulo="Obrigado por avaliar esse prestador de serviço." botaoTexto="Fechar" @confirmar="fecharModalSucesso" />
+  <ModalSucesso
+    :aberto="modalSucessoAberto"
+    titulo="Avaliação publicada!"
+    subtitulo="Obrigado por avaliar esse prestador de serviço."
+    botaoTexto="Fechar"
+    @confirmar="fecharModalSucesso"
+  />
 </template>
 
 <style scoped>
@@ -184,9 +211,11 @@ watch(
 .modal-card {
   width: min(100%, 33.75rem);
   max-width: 33.75rem;
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-neutral-light-white) 96%, white) 0%,
-      var(--color-neutral-light-white) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-neutral-light-white) 96%, white) 0%,
+    var(--color-neutral-light-white) 100%
+  );
   border-radius: 1.125rem;
   border: 0.0625rem solid var(--color-neutral-light-light);
   box-shadow:
@@ -205,10 +234,12 @@ watch(
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg,
-      color-mix(in srgb, var(--color-primary-lightest) 22%, transparent) 0%,
-      transparent 42%,
-      color-mix(in srgb, var(--color-primary-lightest) 10%, transparent) 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary-lightest) 22%, transparent) 0%,
+    transparent 42%,
+    color-mix(in srgb, var(--color-primary-lightest) 10%, transparent) 100%
+  );
   pointer-events: none;
 }
 
@@ -368,8 +399,7 @@ watch(
   padding: 0.375rem;
   border-radius: 0.9rem;
   border: 0.09375rem solid var(--color-neutral-light-light);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(249, 249, 249, 0.95));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(249, 249, 249, 0.95));
   cursor: pointer;
   transition:
     transform 0.22s ease,
@@ -537,10 +567,12 @@ watch(
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.22) 35%,
-      transparent 70%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 35%,
+    transparent 70%
+  );
   transform: translateX(-120%);
   transition: transform 0.45s ease;
 }
@@ -569,18 +601,22 @@ watch(
 }
 
 .btn-primary {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-darkest) 90%, white) 0%,
-      var(--color-primary-darkest) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-darkest) 90%, white) 0%,
+    var(--color-primary-darkest) 100%
+  );
   color: #ffffff;
   border-color: var(--color-primary-darkest);
   box-shadow: 0 0.875rem 1.5rem rgba(22, 29, 39, 0.14);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-dark) 90%, white) 0%,
-      var(--color-primary-dark) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-dark) 90%, white) 0%,
+    var(--color-primary-dark) 100%
+  );
   border-color: var(--color-primary-dark);
   box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.18);
 }
@@ -757,7 +793,6 @@ watch(
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .modal-card,
   .form-group,
   .btn,

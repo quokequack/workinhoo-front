@@ -47,8 +47,14 @@ function handleEnviadoOrcamento() {
       <div class="profile-hero__banner-glow profile-hero__banner-glow--two"></div>
 
       <div class="profile-hero__avatar-wrap">
-        <img class="profile-hero__avatar" :src="props.prestador.fotoPerfil"
-          :alt="`Foto de perfil de ${props.prestador.nome}`" width="96" height="96" loading="eager" />
+        <img
+          class="profile-hero__avatar"
+          :src="props.prestador.fotoPerfil"
+          :alt="`Foto de perfil de ${props.prestador.nome}`"
+          width="96"
+          height="96"
+          loading="eager"
+        />
       </div>
     </div>
 
@@ -67,9 +73,7 @@ function handleEnviadoOrcamento() {
           Solicitar orçamento
         </button>
 
-        <button class="btn btn-outline" type="button" @click="abrirModalAvaliar">
-          Avaliar
-        </button>
+        <button class="btn btn-outline" type="button" @click="abrirModalAvaliar">Avaliar</button>
       </div>
 
       <div class="profile-hero__meta">
@@ -92,11 +96,19 @@ function handleEnviadoOrcamento() {
 
     <div class="divider"></div>
 
-    <ModalAvaliarPrestador :aberto="modalAvaliarAberto" :prestador="props.prestador" @fechar="fecharModalAvaliar"
-      @publicado="handlePublicado" />
+    <ModalAvaliarPrestador
+      :aberto="modalAvaliarAberto"
+      :prestador="props.prestador"
+      @fechar="fecharModalAvaliar"
+      @publicado="handlePublicado"
+    />
 
-    <ModalSolicitarOrcamento :aberto="modalSolicitarOrcamentoAberto" :prestador="props.prestador"
-      @fechar="fecharModalSolicitarOrcamento" @enviado="handleEnviadoOrcamento" />
+    <ModalSolicitarOrcamento
+      :aberto="modalSolicitarOrcamentoAberto"
+      :prestador="props.prestador"
+      @fechar="fecharModalSolicitarOrcamento"
+      @enviado="handleEnviadoOrcamento"
+    />
   </div>
 </template>
 
@@ -112,11 +124,12 @@ function handleEnviadoOrcamento() {
 .profile-hero__banner {
   position: relative;
   min-height: 11.25rem;
-  background:
-    linear-gradient(135deg,
-      var(--color-primary-dark) 0%,
-      var(--color-primary-medium) 58%,
-      var(--color-primary-light) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-dark) 0%,
+    var(--color-primary-medium) 58%,
+    var(--color-primary-light) 100%
+  );
   border-radius: 1rem;
   z-index: 1;
 }
@@ -126,11 +139,12 @@ function handleEnviadoOrcamento() {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.1) 0%,
-      rgba(255, 255, 255, 0) 38%,
-      rgba(0, 0, 0, 0.08) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0) 38%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
   pointer-events: none;
   z-index: 1;
 }
@@ -282,11 +296,12 @@ function handleEnviadoOrcamento() {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(120deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.22) 35%,
-      transparent 70%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 35%,
+    transparent 70%
+  );
   transform: translateX(-130%);
   transition: transform 480ms ease;
   z-index: 0;
@@ -296,7 +311,7 @@ function handleEnviadoOrcamento() {
   transform: translateX(130%);
 }
 
-.btn>* {
+.btn > * {
   position: relative;
   z-index: 1;
 }
@@ -315,18 +330,22 @@ function handleEnviadoOrcamento() {
 }
 
 .btn-primary {
-  background: linear-gradient(180deg,
-      var(--color-primary-darkest) 0%,
-      var(--color-primary-dark) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--color-primary-darkest) 0%,
+    var(--color-primary-dark) 100%
+  );
   color: #ffffff;
   border: none;
   box-shadow: 0 0.75rem 1.5rem rgba(22, 29, 39, 0.12);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg,
-      var(--color-primary-dark) 0%,
-      var(--color-primary-medium) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--color-primary-dark) 0%,
+    var(--color-primary-medium) 100%
+  );
   box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.16);
   filter: saturate(1.05);
 }
@@ -358,10 +377,7 @@ function handleEnviadoOrcamento() {
   font-weight: 500;
   color: var(--color-neutral-darkest);
   box-shadow: 0 0.25rem 0.3125rem 0 rgba(0, 0, 0, 0.05);
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.92) 0%,
-      rgba(255, 255, 255, 0.82) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.82) 100%);
   backdrop-filter: blur(0.375rem);
   transition:
     transform 180ms ease,
@@ -401,7 +417,6 @@ function handleEnviadoOrcamento() {
 }
 
 @keyframes hero-float {
-
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -566,7 +581,6 @@ function handleEnviadoOrcamento() {
 }
 
 @media (hover: none) {
-
   .btn:hover,
   .meta-chip:hover,
   .profile-hero__avatar:hover {
@@ -579,7 +593,6 @@ function handleEnviadoOrcamento() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .profile-hero,
   .profile-hero__name,
   .profile-hero__roles,

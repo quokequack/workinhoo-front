@@ -48,15 +48,10 @@ const requisitos = computed(() => ({
   tamanho: form.senha.length >= 8,
 }))
 
-const senhaForte = computed(() =>
-  Object.values(requisitos.value).every(Boolean),
-)
+const senhaForte = computed(() => Object.values(requisitos.value).every(Boolean))
 
 const mostrarRequisitos = computed(
-  () =>
-    (tocado.senha || enviado.value) &&
-    !!form.senha &&
-    !senhaForte.value,
+  () => (tocado.senha || enviado.value) && !!form.senha && !senhaForte.value,
 )
 
 const senhasErro = computed(
@@ -100,9 +95,7 @@ function aplicarMascara(
   setter: (v: string) => void,
 ) {
   const cursorAntes = input.selectionStart ?? 0
-  const digitosAntes = input.value
-    .slice(0, cursorAntes)
-    .replace(/\D/g, '').length
+  const digitosAntes = input.value.slice(0, cursorAntes).replace(/\D/g, '').length
 
   const digits = input.value.replace(/\D/g, '')
   const formatado = formatar(digits)
@@ -126,24 +119,15 @@ function aplicarMascara(
 
 function formatarTelefone(digits: string): string {
   const d = digits.slice(0, 11)
-  if (d.length > 7)
-    return d.replace(
-      /^(\d{2})(\d{5})(\d{1,4})$/,
-      '($1) $2-$3',
-    )
-  if (d.length > 2)
-    return d.replace(/^(\d{2})(\d+)$/, '($1) $2')
+  if (d.length > 7) return d.replace(/^(\d{2})(\d{5})(\d{1,4})$/, '($1) $2-$3')
+  if (d.length > 2) return d.replace(/^(\d{2})(\d+)$/, '($1) $2')
   return d
 }
 
 function mascaraContato(e: Event) {
-  aplicarMascara(
-    e.target as HTMLInputElement,
-    formatarTelefone,
-    v => {
-      form.contato = v
-    },
-  )
+  aplicarMascara(e.target as HTMLInputElement, formatarTelefone, (v) => {
+    form.contato = v
+  })
 }
 
 function emailValido(email: string): boolean {
@@ -200,7 +184,7 @@ function removerFoto() {
 
 watch(
   () => props.fotoB64,
-  b64 => {
+  (b64) => {
     if (b64 && !fotoPreview.value) {
       fotoPreview.value = b64
     }
@@ -210,7 +194,7 @@ watch(
 
 watch(
   () => props.dados.foto,
-  foto => {
+  (foto) => {
     if (foto instanceof File && !fotoPreview.value) {
       liberarObjectURL(fotoPreview.value)
       fotoPreview.value = URL.createObjectURL(foto)
@@ -219,11 +203,7 @@ watch(
   { immediate: true },
 )
 
-watch(
-  form,
-  v => emit('atualizar', { ...v }),
-  { deep: true },
-)
+watch(form, (v) => emit('atualizar', { ...v }), { deep: true })
 
 onUnmounted(() => {
   liberarObjectURL(fotoPreview.value)
@@ -232,14 +212,18 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <form @submit.prevent="handleProximo" class="step-form" :class="{
-    'step-form-entrar': !entrou,
-    'form-agitando': agitando
-  }" @animationend="onAnimacaoEntrar" novalidate>
-
+  <form
+    @submit.prevent="handleProximo"
+    class="step-form"
+    :class="{
+      'step-form-entrar': !entrou,
+      'form-agitando': agitando,
+    }"
+    @animationend="onAnimacaoEntrar"
+    novalidate
+  >
     <div class="form-grupo">
       <label class="form-rotulo">Foto de perfil</label>
-
 
       <div class="foto-area">
         <div class="foto-upload" :class="{ 'foto-erro': enviado && !form.foto && !props.fotoB64 }">
@@ -247,16 +231,26 @@ onUnmounted(() => {
             <img :src="fotoPreview" alt="Foto de perfil" class="foto-preview" />
             <div class="foto-overlay" @click="removerFoto" title="Remover foto">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round" />
+                <path
+                  d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
               </svg>
             </div>
           </template>
           <template v-else>
             <div class="foto-label" @click="abrirSeletorFoto">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                <path d="M21 15V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path
+                  d="M21 15V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
               </svg>
               <span>Enviar foto</span>
             </div>
@@ -268,12 +262,19 @@ onUnmounted(() => {
             {{ fotoPreview ? 'Foto adicionada' : 'Nenhuma foto escolhida' }}
           </p>
           <p class="foto-info-descricao">
-            {{ fotoPreview
-              ? 'Passe o mouse sobre o avatar para remover.'
-              : 'JPG, PNG ou WEBP. Você poderá recortar após o upload.' }}
+            {{
+              fotoPreview
+                ? 'Passe o mouse sobre o avatar para remover.'
+                : 'JPG, PNG ou WEBP. Você poderá recortar após o upload.'
+            }}
           </p>
 
-          <button v-if="!fotoPreview" type="button" class="btn-trocar-foto" @click="abrirSeletorFoto">
+          <button
+            v-if="!fotoPreview"
+            type="button"
+            class="btn-trocar-foto"
+            @click="abrirSeletorFoto"
+          >
             Escolher arquivo
           </button>
           <button v-else type="button" class="btn-trocar-foto" @click="abrirSeletorFoto">
@@ -285,56 +286,127 @@ onUnmounted(() => {
       <p v-if="enviado && !form.foto && !props.fotoB64" class="erro-texto">Campo obrigatório</p>
     </div>
 
-    <input ref="inputFotoRef" type="file" accept="image/*" class="foto-input-hidden" @change="handleFoto" />
+    <input
+      ref="inputFotoRef"
+      type="file"
+      accept="image/*"
+      class="foto-input-hidden"
+      @change="handleFoto"
+    />
 
-    <ModalRecortarFoto :aberto="modalCropAberto" :imagemSrc="imagemBruta" @fechar="onCropFechado"
-      @confirmar="onCropConfirmado" />
+    <ModalRecortarFoto
+      :aberto="modalCropAberto"
+      :imagemSrc="imagemBruta"
+      @fechar="onCropFechado"
+      @confirmar="onCropConfirmado"
+    />
 
     <div class="form-grupo">
       <label class="form-rotulo">Nome completo</label>
-      <input v-model="form.nome" type="text" class="form-input" :class="{ 'input-erro': enviado && !form.nome }"
-        placeholder="João da Silva" autocomplete="name" />
+      <input
+        v-model="form.nome"
+        type="text"
+        class="form-input"
+        :class="{ 'input-erro': enviado && !form.nome }"
+        placeholder="João da Silva"
+        autocomplete="name"
+      />
       <p v-if="enviado && !form.nome" class="erro-texto">Campo obrigatório</p>
     </div>
 
     <div class="form-grupo">
       <label class="form-rotulo">Email</label>
-      <input v-model="form.email" @blur="tocado.email = true" type="email" class="form-input"
-        :class="{ 'input-erro': (enviado && !form.email) || (tocado.email && form.email && !emailValido(form.email)) }"
-        placeholder="seu@email.com" autocomplete="email" />
+      <input
+        v-model="form.email"
+        @blur="tocado.email = true"
+        type="email"
+        class="form-input"
+        :class="{
+          'input-erro':
+            (enviado && !form.email) || (tocado.email && form.email && !emailValido(form.email)),
+        }"
+        placeholder="seu@email.com"
+        autocomplete="email"
+      />
       <p v-if="enviado && !form.email" class="erro-texto">Campo obrigatório</p>
-      <p v-else-if="tocado.email && form.email && !emailValido(form.email)" class="erro-texto">Email inválido</p>
+      <p v-else-if="tocado.email && form.email && !emailValido(form.email)" class="erro-texto">
+        Email inválido
+      </p>
     </div>
 
     <div class="form-grupo">
       <label class="form-rotulo">Telefone</label>
-      <input :value="form.contato" @input="mascaraContato" @blur="tocado.contato = true"
-        @keypress="(e) => !/\d/.test(e.key) && e.preventDefault()" type="tel" class="form-input"
-        :class="{ 'input-erro': (enviado && !form.contato) || (tocado.contato && form.contato && !contatoValido(form.contato)) }"
-        placeholder="(00) 00000-0000" autocomplete="tel" maxlength="15" />
+      <input
+        :value="form.contato"
+        @input="mascaraContato"
+        @blur="tocado.contato = true"
+        @keypress="(e) => !/\d/.test(e.key) && e.preventDefault()"
+        type="tel"
+        class="form-input"
+        :class="{
+          'input-erro':
+            (enviado && !form.contato) ||
+            (tocado.contato && form.contato && !contatoValido(form.contato)),
+        }"
+        placeholder="(00) 00000-0000"
+        autocomplete="tel"
+        maxlength="15"
+      />
       <p v-if="enviado && !form.contato" class="erro-texto">Campo obrigatório</p>
-      <p v-else-if="tocado.contato && form.contato && !contatoValido(form.contato)" class="erro-texto">Telefone inválido
+      <p
+        v-else-if="tocado.contato && form.contato && !contatoValido(form.contato)"
+        class="erro-texto"
+      >
+        Telefone inválido
       </p>
     </div>
 
     <div class="form-grupo">
       <label class="form-rotulo">Senha</label>
       <div class="input-senha">
-        <input v-model="form.senha" @blur="tocado.senha = true" :type="senhaVisivel ? 'text' : 'password'"
+        <input
+          v-model="form.senha"
+          @blur="tocado.senha = true"
+          :type="senhaVisivel ? 'text' : 'password'"
           class="form-input"
-          :class="{ 'input-erro': (enviado && !form.senha) || (enviado && form.senha && !senhaForte) }"
-          placeholder="••••••••" autocomplete="new-password" />
-        <button type="button" class="btn-olho" @click="senhaVisivel = !senhaVisivel"
-          :aria-label="senhaVisivel ? 'Ocultar senha' : 'Ver senha'">
+          :class="{
+            'input-erro': (enviado && !form.senha) || (enviado && form.senha && !senhaForte),
+          }"
+          placeholder="••••••••"
+          autocomplete="new-password"
+        />
+        <button
+          type="button"
+          class="btn-olho"
+          @click="senhaVisivel = !senhaVisivel"
+          :aria-label="senhaVisivel ? 'Ocultar senha' : 'Ver senha'"
+        >
           <svg v-if="senhaVisivel" width="17" height="17" viewBox="0 0 24 24" fill="none">
             <path
               d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <line
+              x1="1"
+              y1="1"
+              x2="23"
+              y2="23"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
           </svg>
           <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" />
+            <path
+              d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
             <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
           </svg>
         </button>
@@ -345,40 +417,70 @@ onUnmounted(() => {
         <div v-if="mostrarRequisitos" class="requisitos-wrapper">
           <div class="requisito" :class="{ 'requisito-ok': requisitos.tamanho }">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-              <path v-if="requisitos.tamanho" d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                v-if="requisitos.tamanho"
+                d="M20 6L9 17l-5-5"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
               <circle v-else cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
             </svg>
             Mínimo 8 caracteres
           </div>
           <div class="requisito" :class="{ 'requisito-ok': requisitos.maiuscula }">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-              <path v-if="requisitos.maiuscula" d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                v-if="requisitos.maiuscula"
+                d="M20 6L9 17l-5-5"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
               <circle v-else cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
             </svg>
             Uma letra maiúscula
           </div>
           <div class="requisito" :class="{ 'requisito-ok': requisitos.minuscula }">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-              <path v-if="requisitos.minuscula" d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                v-if="requisitos.minuscula"
+                d="M20 6L9 17l-5-5"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
               <circle v-else cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
             </svg>
             Uma letra minúscula
           </div>
           <div class="requisito" :class="{ 'requisito-ok': requisitos.numero }">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-              <path v-if="requisitos.numero" d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                v-if="requisitos.numero"
+                d="M20 6L9 17l-5-5"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
               <circle v-else cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
             </svg>
             Um número
           </div>
           <div class="requisito" :class="{ 'requisito-ok': requisitos.especial }">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-              <path v-if="requisitos.especial" d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                v-if="requisitos.especial"
+                d="M20 6L9 17l-5-5"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
               <circle v-else cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
             </svg>
             Um caractere especial (!@#$...)
@@ -390,21 +492,47 @@ onUnmounted(() => {
     <div class="form-grupo">
       <label class="form-rotulo">Confirmar senha</label>
       <div class="input-senha">
-        <input v-model="form.confirmarSenha" @blur="tocado.confirmarSenha = true"
-          :type="confirmarVisivel ? 'text' : 'password'" class="form-input"
-          :class="{ 'input-erro': senhasErro || (enviado && !form.confirmarSenha) }" placeholder="••••••••"
-          autocomplete="new-password" />
-        <button type="button" class="btn-olho" @click="confirmarVisivel = !confirmarVisivel"
-          :aria-label="confirmarVisivel ? 'Ocultar senha' : 'Ver senha'">
+        <input
+          v-model="form.confirmarSenha"
+          @blur="tocado.confirmarSenha = true"
+          :type="confirmarVisivel ? 'text' : 'password'"
+          class="form-input"
+          :class="{ 'input-erro': senhasErro || (enviado && !form.confirmarSenha) }"
+          placeholder="••••••••"
+          autocomplete="new-password"
+        />
+        <button
+          type="button"
+          class="btn-olho"
+          @click="confirmarVisivel = !confirmarVisivel"
+          :aria-label="confirmarVisivel ? 'Ocultar senha' : 'Ver senha'"
+        >
           <svg v-if="confirmarVisivel" width="17" height="17" viewBox="0 0 24 24" fill="none">
             <path
               d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <line
+              x1="1"
+              y1="1"
+              x2="23"
+              y2="23"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
           </svg>
           <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" />
+            <path
+              d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
             <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
           </svg>
         </button>
@@ -443,7 +571,6 @@ onUnmounted(() => {
 }
 
 @keyframes agitar {
-
   0%,
   100% {
     transform: translateX(0);
@@ -491,7 +618,10 @@ onUnmounted(() => {
   font-family: inherit;
   color: var(--color-neutral-dark);
   background: var(--color-neutral-light-white);
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
   outline: none;
   height: 40px;
 }
@@ -615,7 +745,9 @@ onUnmounted(() => {
   color: var(--color-neutral-dark);
   padding: 0.3rem 0.65rem;
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
   width: fit-content;
 }
 
@@ -655,11 +787,15 @@ onUnmounted(() => {
 }
 
 .requisitos-enter-active {
-  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    opacity 0.22s ease,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .requisitos-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
 }
 
 .requisitos-enter-from {
@@ -692,7 +828,9 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   padding: 0.25rem;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .btn-olho:hover {
@@ -716,7 +854,9 @@ onUnmounted(() => {
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
 }
 
 .btn-primario::after {

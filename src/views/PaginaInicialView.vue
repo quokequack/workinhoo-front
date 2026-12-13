@@ -21,24 +21,28 @@ useRevelarAoRolar(conteudo, { threshold: 0.15 })
   <main ref="conteudo">
     <section class="criar-conta">
       <div class="left-content reveal">
-        <h1>Encontre <span class="texto-highlight">profissionais perto de você</span>, sem complicação</h1>
+        <h1>
+          Encontre <span class="texto-highlight">profissionais perto de você</span>, sem complicação
+        </h1>
         <p>Conectamos você a profissionais locais de forma simples e rápida.</p>
-        <router-link to="/cadastrar" class="btn-criar-conta">Criar conta <img src="@/assets/icons/seta-criar-conta.svg"
-            alt="ícone de seta"></router-link>
+        <router-link to="/cadastrar" class="btn-criar-conta"
+          >Criar conta <img src="@/assets/icons/seta-criar-conta.svg" alt="ícone de seta"
+        /></router-link>
       </div>
       <div class="right-content reveal reveal--delay-2">
-        <img src="@/assets/images/ilustracoes/saudacao.svg" alt="imagem de pessoas se cumprimentando" />
+        <img
+          src="@/assets/images/ilustracoes/saudacao.svg"
+          alt="imagem de pessoas se cumprimentando"
+        />
       </div>
     </section>
 
     <section class="sobre" id="sobre">
       <div class="content">
-        <h1 class="reveal">
-          O que é o Workinhoo?
-        </h1>
+        <h1 class="reveal">O que é o Workinhoo?</h1>
         <p class="reveal reveal--delay-1">
-          O <b>Workinhoo</b> é uma plataforma que conecta você a profissionais autônomos da sua região, facilitando a
-          busca por serviços do dia a dia.
+          O <b>Workinhoo</b> é uma plataforma que conecta você a profissionais autônomos da sua
+          região, facilitando a busca por serviços do dia a dia.
         </p>
         <div class="cards">
           <div class="card card-verde reveal reveal--delay-1">
@@ -106,60 +110,87 @@ useRevelarAoRolar(conteudo, { threshold: 0.15 })
             </div>
             <h2 class="como-funciona-subtitulo">Busque o serviço</h2>
           </div>
-          <p class="como-funciona-descricao">Encontre profissionais próximos informando o que você precisa.</p>
+          <p class="como-funciona-descricao">
+            Encontre profissionais próximos informando o que você precisa.
+          </p>
         </div>
         <div class="como-funciona-imagem-wrapper">
-          <img src="@/assets/images/ilustracoes/busca.svg" alt="imagem de uma pessoa procurando" class="como-funciona-imagem" />
+          <img
+            src="@/assets/images/ilustracoes/busca.svg"
+            alt="imagem de uma pessoa procurando"
+            class="como-funciona-imagem"
+          />
         </div>
       </div>
 
-      <div><img src="@/assets/icons/seta-baixo-circulo.svg" alt="ícone de seta pra baixo"></div>
+      <div><img src="@/assets/icons/seta-baixo-circulo.svg" alt="ícone de seta pra baixo" /></div>
 
       <div class="como-funciona-passo como-funciona-passo-invertido reveal">
         <div class="como-funciona-imagem-wrapper">
-          <img src="@/assets/images/ilustracoes/perfis.svg" alt="imagem de perfis" class="como-funciona-imagem" />
+          <img
+            src="@/assets/images/ilustracoes/perfis.svg"
+            alt="imagem de perfis"
+            class="como-funciona-imagem"
+          />
         </div>
         <div class="como-funciona-conteudo">
           <h1 class="como-funciona-numero">02</h1>
           <div class="como-funciona-cabecalho">
             <div class="como-funciona-icone-wrapper">
-              <img src="@/assets/icons/usuario.svg" alt="ícone de usuário" class="como-funciona-icone" />
+              <img
+                src="@/assets/icons/usuario.svg"
+                alt="ícone de usuário"
+                class="como-funciona-icone"
+              />
             </div>
             <h2 class="como-funciona-subtitulo">Escolha o profissional</h2>
           </div>
-          <p class="como-funciona-descricao">Veja as opções disponíveis, analise os perfis e escolha o profissional
-            ideal.</p>
+          <p class="como-funciona-descricao">
+            Veja as opções disponíveis, analise os perfis e escolha o profissional ideal.
+          </p>
         </div>
       </div>
 
-      <div><img src="@/assets/icons/seta-baixo-circulo.svg" alt="ícone de seta pra baixo"></div>
+      <div><img src="@/assets/icons/seta-baixo-circulo.svg" alt="ícone de seta pra baixo" /></div>
 
       <div class="como-funciona-passo como-funciona-passo-normal reveal">
         <div class="como-funciona-conteudo">
           <h1 class="como-funciona-numero">03</h1>
           <div class="como-funciona-cabecalho">
             <div class="como-funciona-icone-wrapper">
-              <img src="@/assets/icons/mensagem.svg" alt="ícone de mensagem" class="como-funciona-icone" />
+              <img
+                src="@/assets/icons/mensagem.svg"
+                alt="ícone de mensagem"
+                class="como-funciona-icone"
+              />
             </div>
             <h2 class="como-funciona-subtitulo">Entre em contato</h2>
           </div>
-          <p class="como-funciona-descricao">Fale diretamente pelo WhatsApp para combinar os detalhes do serviço.</p>
+          <p class="como-funciona-descricao">
+            Fale diretamente pelo WhatsApp para combinar os detalhes do serviço.
+          </p>
         </div>
         <div class="como-funciona-imagem-wrapper">
-          <img src="@/assets/images/ilustracoes/conversa.svg" alt="imagem de chat de internet" class="como-funciona-imagem" />
+          <img
+            src="@/assets/images/ilustracoes/conversa.svg"
+            alt="imagem de chat de internet"
+            class="como-funciona-imagem"
+          />
         </div>
       </div>
 
       <div class="banner reveal">
         <h1>É prestador de serviço?</h1>
-        <p><b>Cadastre-se</b> na plataforma e <b>divulgue seus serviços</b> para encontrar novos clientes e aumentar
-          suas oportunidades de trabalho.</p>
+        <p>
+          <b>Cadastre-se</b> na plataforma e <b>divulgue seus serviços</b> para encontrar novos
+          clientes e aumentar suas oportunidades de trabalho.
+        </p>
         <div>
           <img src="@/assets/icons/aperto-de-mao.svg" alt="ícone de aperto de mão" />
         </div>
       </div>
 
-      <img src="@/assets/icons/estrela-decorativa.svg" alt="ícone de estrela" class="star-icon">
+      <img src="@/assets/icons/estrela-decorativa.svg" alt="ícone de estrela" class="star-icon" />
     </section>
 
     <section class="servicos" id="servicos">
@@ -232,12 +263,11 @@ useRevelarAoRolar(conteudo, { threshold: 0.15 })
     </section>
 
     <section class="comece-agora reveal">
-      <h1>
-        Comece agora no <b>Workinhoo</b>
-      </h1>
+      <h1>Comece agora no <b>Workinhoo</b></h1>
       <p><b>Encontre profissionais</b> ou <b>divulgue seus serviços</b> de forma simples.</p>
-      <router-link to="/cadastrar" class="btn-criar-conta">Criar conta <img src="@/assets/icons/seta-criar-conta.svg"
-          alt="ícone de seta"></router-link>
+      <router-link to="/cadastrar" class="btn-criar-conta"
+        >Criar conta <img src="@/assets/icons/seta-criar-conta.svg" alt="ícone de seta"
+      /></router-link>
     </section>
   </main>
 
@@ -259,7 +289,7 @@ main {
   padding: 2.5rem 1.5rem;
   width: 100%;
   gap: 2rem;
-  box-shadow: 0px 0px 10px 2px #0000001A;
+  box-shadow: 0px 0px 10px 2px #0000001a;
 }
 
 .criar-conta .left-content {
@@ -362,7 +392,8 @@ main {
   transform: translateZ(0);
   mask-image: radial-gradient(white, black);
   -webkit-mask-image: -webkit-radial-gradient(white, black);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.3s ease;
   cursor: default;
 }
@@ -454,7 +485,7 @@ main {
 .card-verde .card-icone img,
 .card-cinza .card-icone img,
 .card-amarelo .card-icone img {
-  filter: drop-shadow(0px 5px 10px #5D5D5D1A);
+  filter: drop-shadow(0px 5px 10px #5d5d5d1a);
 }
 
 .para-quem {
@@ -476,7 +507,7 @@ main {
   color: var(--color-neutral-dark);
 }
 
-.para-quem>div {
+.para-quem > div {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -485,25 +516,26 @@ main {
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.para-quem>div:hover {
+.para-quem > div:hover {
   transform: translateY(-4px);
 }
 
 .para-quem div div.icon,
-.para-quem>div>div:first-child {
+.para-quem > div > div:first-child {
   background-color: var(--color-primary-medium);
   border-radius: 24px;
-  box-shadow: 0px 0px 20px 2px #5656561A;
+  box-shadow: 0px 0px 20px 2px #5656561a;
   width: 90px;
   height: 90px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.3s ease;
 }
 
-.para-quem>div:hover div.icon {
+.para-quem > div:hover div.icon {
   transform: scale(1.08) rotate(-6deg);
   box-shadow: 0 12px 30px rgba(88, 60, 196, 0.3);
 }
@@ -533,11 +565,11 @@ main {
   flex-direction: column;
   align-items: center;
   gap: 2rem;
-  background-color: #AEBDD526;
+  background-color: #aebdd526;
 }
 
 .como-funciona-title {
-  background-color: #A6B4CA;
+  background-color: #a6b4ca;
   width: 100%;
   padding: 1.5rem 0;
 }
@@ -591,7 +623,8 @@ main {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.3s ease;
 }
 
@@ -628,10 +661,11 @@ main {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0px 0px 20px 2px #2DB4871A;
+  box-shadow: 0px 0px 20px 2px #2db4871a;
   height: 14rem;
   padding: 1rem;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.35s ease;
 }
 
@@ -650,7 +684,7 @@ main {
   background-color: var(--color-primary-medium);
   width: 90%;
   border-radius: 24px;
-  box-shadow: 0px 5px 20px 2px #8B8B8B1A;
+  box-shadow: 0px 5px 20px 2px #8b8b8b1a;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -692,7 +726,6 @@ main {
 }
 
 @keyframes pulse-suave {
-
   0%,
   100% {
     transform: scale(1);
@@ -719,12 +752,11 @@ main {
   }
 }
 
-.como-funciona>div>img[alt="ícone de seta pra baixo"] {
+.como-funciona > div > img[alt='ícone de seta pra baixo'] {
   animation: bounce-down 1.8s ease-in-out infinite;
 }
 
 @keyframes bounce-down {
-
   0%,
   100% {
     transform: translateY(0);
@@ -787,12 +819,13 @@ main {
   position: relative;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0px 0px 19.05px 1.9px #5656561A;
+  box-shadow: 0px 0px 19.05px 1.9px #5656561a;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   min-width: 0;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.35s ease;
 }
 
@@ -806,7 +839,7 @@ main {
   content: '';
   position: absolute;
   inset: 0;
-  background: #1F29374D;
+  background: #1f29374d;
 }
 
 .servico-card img {
@@ -878,7 +911,8 @@ main {
 }
 
 .btn-criar-conta {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.25s ease;
   text-decoration: none;
 }
@@ -899,7 +933,8 @@ main {
 .reveal {
   opacity: 0;
   transform: translateY(32px);
-  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -936,7 +971,7 @@ main {
   .btn-criar-conta,
   .star-icon,
   .como-funciona .banner div,
-  .como-funciona>div>img {
+  .como-funciona > div > img {
     animation: none !important;
     transition: none !important;
   }
@@ -1043,12 +1078,12 @@ main {
     max-width: 220px;
   }
 
-  .para-quem>div {
+  .para-quem > div {
     width: auto;
   }
 
   .para-quem div div.icon,
-  .para-quem>div>div:first-child {
+  .para-quem > div > div:first-child {
     width: 100px;
     height: 100px;
   }
@@ -1313,7 +1348,7 @@ main {
   }
 
   .para-quem div div.icon,
-  .para-quem>div>div:first-child {
+  .para-quem > div > div:first-child {
     width: 110px;
     height: 110px;
   }

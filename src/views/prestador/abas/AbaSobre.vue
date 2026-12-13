@@ -54,7 +54,12 @@ const displayedBio = computed(() => {
         <p class="card__body">
           {{ displayedBio }}
         </p>
-        <button v-if="hasLongBio" class="show-more" :aria-expanded="bioExpanded" @click="bioExpanded = !bioExpanded">
+        <button
+          v-if="hasLongBio"
+          class="show-more"
+          :aria-expanded="bioExpanded"
+          @click="bioExpanded = !bioExpanded"
+        >
           {{ bioExpanded ? 'Mostrar menos' : 'Mostrar mais' }}
         </button>
       </div>
@@ -66,7 +71,9 @@ const displayedBio = computed(() => {
             Áreas atendidas
           </span>
         </h2>
-        <p class="areas-card__location">{{ prestador.area.cidade }} – {{ prestador.area.estado }}</p>
+        <p class="areas-card__location">
+          {{ prestador.area.cidade }} – {{ prestador.area.estado }}
+        </p>
         <p class="areas-card__label">Atende:</p>
         <div class="bairro-tags">
           <span v-for="bairro in prestador.area.bairros" :key="bairro" class="bairro-tag">
@@ -101,20 +108,26 @@ const displayedBio = computed(() => {
         <div class="especialidade-card__footer">
           <div>
             <div class="preco-label">A partir de:</div>
-            <div class="preco-valor">
-              R$ {{ esp.precoBase.toFixed(2).replace('.', ',') }}
-            </div>
+            <div class="preco-valor">R$ {{ esp.precoBase.toFixed(2).replace('.', ',') }}</div>
           </div>
-          <button class="btn btn-primary" type="button" @click="abrirModalSolicitarOrcamento(esp.nome)">
+          <button
+            class="btn btn-primary"
+            type="button"
+            @click="abrirModalSolicitarOrcamento(esp.nome)"
+          >
             Solicitar orçamento
           </button>
         </div>
       </div>
     </div>
 
-    <ModalSolicitarOrcamento :aberto="modalSolicitarOrcamentoAberto" :prestador="props.prestador"
-      :servico-inicial="servicoInicialOrcamento" @fechar="fecharModalSolicitarOrcamento"
-      @enviado="handleEnviadoOrcamento" />
+    <ModalSolicitarOrcamento
+      :aberto="modalSolicitarOrcamentoAberto"
+      :prestador="props.prestador"
+      :servico-inicial="servicoInicialOrcamento"
+      @fechar="fecharModalSolicitarOrcamento"
+      @enviado="handleEnviadoOrcamento"
+    />
   </div>
 </template>
 
@@ -133,9 +146,11 @@ const displayedBio = computed(() => {
 
 .card {
   position: relative;
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-neutral-light-white) 97%, white) 0%,
-      var(--color-neutral-light-white) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-neutral-light-white) 97%, white) 0%,
+    var(--color-neutral-light-white) 100%
+  );
   border: 0.0625rem solid var(--color-neutral-light-light);
   border-radius: 1rem;
   padding: 1.5rem;
@@ -155,11 +170,12 @@ const displayedBio = computed(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(135deg,
-      color-mix(in srgb, var(--color-primary-lightest) 14%, transparent) 0%,
-      transparent 38%,
-      color-mix(in srgb, var(--color-primary-lightest) 8%, transparent) 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary-lightest) 14%, transparent) 0%,
+    transparent 38%,
+    color-mix(in srgb, var(--color-primary-lightest) 8%, transparent) 100%
+  );
   opacity: 0;
   transition: opacity 260ms ease;
   pointer-events: none;
@@ -313,11 +329,12 @@ const displayedBio = computed(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(145deg,
-      color-mix(in srgb, var(--color-primary-lightest) 12%, transparent) 0%,
-      transparent 45%,
-      color-mix(in srgb, var(--color-primary-lightest) 8%, transparent) 100%);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-primary-lightest) 12%, transparent) 0%,
+    transparent 45%,
+    color-mix(in srgb, var(--color-primary-lightest) 8%, transparent) 100%
+  );
   opacity: 0;
   transition: opacity 260ms ease;
   pointer-events: none;
@@ -402,9 +419,11 @@ const displayedBio = computed(() => {
   border-bottom-left-radius: 1rem;
   border-bottom-right-radius: 1rem;
   border-top: 0.0625rem solid var(--color-neutral-light-light);
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-neutral-light-light) 94%, white) 0%,
-      var(--color-neutral-light-light) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-neutral-light-light) 94%, white) 0%,
+    var(--color-neutral-light-light) 100%
+  );
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: auto;
@@ -451,11 +470,12 @@ const displayedBio = computed(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(120deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.22) 35%,
-      transparent 70%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 35%,
+    transparent 70%
+  );
   transform: translateX(-130%);
   transition: transform 480ms ease;
   z-index: 0;
@@ -465,7 +485,7 @@ const displayedBio = computed(() => {
   transform: translateX(130%);
 }
 
-.btn>* {
+.btn > * {
   position: relative;
   z-index: 1;
 }
@@ -475,17 +495,21 @@ const displayedBio = computed(() => {
 }
 
 .btn-primary {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-dark) 92%, white) 0%,
-      var(--color-primary-dark) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-dark) 92%, white) 0%,
+    var(--color-primary-dark) 100%
+  );
   color: var(--color-neutral-light-white);
   box-shadow: 0 0.625rem 1.5rem rgba(22, 29, 39, 0.1);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-dark) 86%, white) 0%,
-      var(--color-primary-medium) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-dark) 86%, white) 0%,
+    var(--color-primary-medium) 100%
+  );
   border-color: var(--color-primary-dark);
   box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.14);
   transform: translateY(-0.125rem);
@@ -517,7 +541,6 @@ const displayedBio = computed(() => {
 }
 
 @media (max-width: 75rem) {
-
   .sobre-grid,
   .especialidades-grid,
   .section-title {
@@ -624,7 +647,6 @@ const displayedBio = computed(() => {
 }
 
 @media (hover: none) {
-
   .card:hover,
   .especialidade-card:hover,
   .bairro-tag:hover,
@@ -645,7 +667,6 @@ const displayedBio = computed(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   #panel-sobre,
   .sobre-grid,
   .card,

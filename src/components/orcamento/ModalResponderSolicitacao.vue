@@ -79,8 +79,13 @@ onBeforeUnmount(() => {
         <div class="modal-card" role="dialog" aria-modal="true" aria-label="Responder solicitação">
           <button class="btn-fechar" type="button" aria-label="Fechar" @click="emit('fechar')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                stroke-linejoin="round" />
+              <path
+                d="M18 6L6 18M6 6l12 12"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </button>
 
@@ -132,8 +137,16 @@ onBeforeUnmount(() => {
                 <label class="form-label" for="modal-valor">Valor</label>
                 <div class="input-prefix-wrap">
                   <span class="input-prefix">R$</span>
-                  <input id="modal-valor" type="text" inputmode="numeric" :value="valorFormatado" class="form-input"
-                    placeholder="0,00" @keydown="onValorKeydown" @input="onValorInput" />
+                  <input
+                    id="modal-valor"
+                    type="text"
+                    inputmode="numeric"
+                    :value="valorFormatado"
+                    class="form-input"
+                    placeholder="0,00"
+                    @keydown="onValorKeydown"
+                    @input="onValorInput"
+                  />
                 </div>
               </div>
 
@@ -142,8 +155,14 @@ onBeforeUnmount(() => {
                   Observações
                   <span class="rotulo-opcional">(opcional)</span>
                 </label>
-                <textarea id="modal-obs" v-model="observacoes" class="form-textarea" maxlength="500" rows="4"
-                  placeholder="Explique o que está incluso no valor, condições ou informações importantes para o cliente." />
+                <textarea
+                  id="modal-obs"
+                  v-model="observacoes"
+                  class="form-textarea"
+                  maxlength="500"
+                  rows="4"
+                  placeholder="Explique o que está incluso no valor, condições ou informações importantes para o cliente."
+                />
                 <div class="char-count" aria-live="polite">{{ observacoes.length }}/500</div>
               </div>
             </div>
@@ -162,8 +181,13 @@ onBeforeUnmount(() => {
     </Transition>
   </Teleport>
 
-  <ModalSucesso :aberto="modalSucessoAberto" titulo="Orçamento enviado!"
-    subtitulo="Sua proposta foi enviada ao cliente com sucesso." botaoTexto="Fechar" @confirmar="fecharSucesso" />
+  <ModalSucesso
+    :aberto="modalSucessoAberto"
+    titulo="Orçamento enviado!"
+    subtitulo="Sua proposta foi enviada ao cliente com sucesso."
+    botaoTexto="Fechar"
+    @confirmar="fecharSucesso"
+  />
 </template>
 
 <style scoped>
@@ -186,9 +210,11 @@ onBeforeUnmount(() => {
 
 .modal-card {
   width: min(100%, 34rem);
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-neutral-light-white) 96%, white) 0%,
-      var(--color-neutral-light-white) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-neutral-light-white) 96%, white) 0%,
+    var(--color-neutral-light-white) 100%
+  );
   border-radius: 1.125rem;
   border: 0.0625rem solid var(--color-neutral-light-light);
   box-shadow:
@@ -207,10 +233,12 @@ onBeforeUnmount(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg,
-      color-mix(in srgb, var(--color-primary-lightest) 18%, transparent) 0%,
-      transparent 40%,
-      color-mix(in srgb, var(--color-primary-lightest) 8%, transparent) 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary-lightest) 18%, transparent) 0%,
+    transparent 40%,
+    color-mix(in srgb, var(--color-primary-lightest) 8%, transparent) 100%
+  );
   pointer-events: none;
 }
 
@@ -302,8 +330,12 @@ onBeforeUnmount(() => {
   animation: fade-up 0.4s ease both;
 }
 
-.info-pair:nth-child(1) { animation-delay: 0.04s; }
-.info-pair:nth-child(2) { animation-delay: 0.12s; }
+.info-pair:nth-child(1) {
+  animation-delay: 0.04s;
+}
+.info-pair:nth-child(2) {
+  animation-delay: 0.12s;
+}
 
 .info-row {
   padding: 0.875rem 1.125rem;
@@ -318,8 +350,12 @@ onBeforeUnmount(() => {
   border-bottom: none;
 }
 
-.info-row:nth-child(3) { animation-delay: 0.20s; }
-.info-row:nth-child(4) { animation-delay: 0.28s; }
+.info-row:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.info-row:nth-child(4) {
+  animation-delay: 0.28s;
+}
 
 .info-label {
   font-size: 0.8125rem;
@@ -496,7 +532,12 @@ onBeforeUnmount(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.22) 35%, transparent 70%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 35%,
+    transparent 70%
+  );
   transform: translateX(-120%);
   transition: transform 0.45s ease;
 }
@@ -525,18 +566,22 @@ onBeforeUnmount(() => {
 }
 
 .btn-primary {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-darkest) 90%, white) 0%,
-      var(--color-primary-darkest) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-darkest) 90%, white) 0%,
+    var(--color-primary-darkest) 100%
+  );
   color: #ffffff;
   border-color: var(--color-primary-darkest);
   box-shadow: 0 0.875rem 1.5rem rgba(22, 29, 39, 0.14);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-dark) 90%, white) 0%,
-      var(--color-primary-dark) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-dark) 90%, white) 0%,
+    var(--color-primary-dark) 100%
+  );
   border-color: var(--color-primary-dark);
   box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.18);
 }
@@ -651,7 +696,6 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .modal-card,
   .info-pair,
   .info-row,

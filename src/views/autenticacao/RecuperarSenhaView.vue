@@ -8,32 +8,61 @@ import ModalSucesso from '@/components/comum/ModalSucesso.vue'
 import { useRecuperacaoSenha } from '@/composables/useRecuperacaoSenha'
 
 const {
-  stepAtual, form, enviado, tocado, agitando,
-  senhaVisivel, confirmarVisivel,
-  modalCodigoAberto, modalSucessoAberto,
+  stepAtual,
+  form,
+  enviado,
+  tocado,
+  agitando,
+  senhaVisivel,
+  confirmarVisivel,
+  modalCodigoAberto,
+  modalSucessoAberto,
   carregando,
-  erroEmailServidor, erroSenhaServidor,
-  requisitos, senhaForte, mostrarRequisitos, senhasErro,
-  emailValido, modalRef,
-  enviarCodigo, confirmarCodigo, reenviarCodigo, redefinirSenha,
-  voltarStep1, irParaLogin
+  erroEmailServidor,
+  erroSenhaServidor,
+  requisitos,
+  senhaForte,
+  mostrarRequisitos,
+  senhasErro,
+  emailValido,
+  modalRef,
+  enviarCodigo,
+  confirmarCodigo,
+  reenviarCodigo,
+  redefinirSenha,
+  voltarStep1,
+  irParaLogin,
 } = useRecuperacaoSenha()
 </script>
 
 <template>
   <div class="recover-pagina">
-    <PainelLateral titulo="Recupere sua conta" subtitulo="Siga os passos para redefinir sua senha."
-      :imagem="ilustracaoRecuperarSenha" imagem-alt="Ilustração de recuperação de senha" btn-label="Voltar"
-      btn-to="/entrar" :btn-icone="voltarIcon" :btn-animate="true" header-texto="Não tem conta?" link-label="Cadastrar"
-      link-to="/cadastrar" />
+    <PainelLateral
+      titulo="Recupere sua conta"
+      subtitulo="Siga os passos para redefinir sua senha."
+      :imagem="ilustracaoRecuperarSenha"
+      imagem-alt="Ilustração de recuperação de senha"
+      btn-label="Voltar"
+      btn-to="/entrar"
+      :btn-icone="voltarIcon"
+      :btn-animate="true"
+      header-texto="Não tem conta?"
+      link-label="Cadastrar"
+      link-to="/cadastrar"
+    />
 
     <main class="recover-main">
       <div class="mobile-banner">
         <div class="mobile-banner-topo">
           <router-link to="/entrar" class="btn-voltar-banner">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <path d="M19 12H5M5 12l7 7M5 12l7-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                stroke-linejoin="round" />
+              <path
+                d="M19 12H5M5 12l7 7M5 12l7-7"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
             Voltar
           </router-link>
@@ -57,22 +86,38 @@ const {
             <section v-if="stepAtual === 1" key="step1">
               <div class="form-cabecalho">
                 <h1 class="form-titulo">Verifique seu email</h1>
-                <p class="form-subtitulo">Informe seu email para receber o código de verificação.</p>
+                <p class="form-subtitulo">
+                  Informe seu email para receber o código de verificação.
+                </p>
               </div>
 
-              <form class="recover-form" :class="{ 'form-agitando': agitando }" @submit.prevent="enviarCodigo"
-                novalidate>
+              <form
+                class="recover-form"
+                :class="{ 'form-agitando': agitando }"
+                @submit.prevent="enviarCodigo"
+                novalidate
+              >
                 <div class="form-grupo">
                   <label class="form-rotulo">Email</label>
-                  <input v-model="form.email" type="email" class="form-input" placeholder="seu@gmail.com"
-                    autocomplete="email" @blur="tocado.email = true" :class="{
+                  <input
+                    v-model="form.email"
+                    type="email"
+                    class="form-input"
+                    placeholder="seu@gmail.com"
+                    autocomplete="email"
+                    @blur="tocado.email = true"
+                    :class="{
                       'input-erro':
                         !!erroEmailServidor ||
                         (enviado && !form.email) ||
-                        ((enviado || tocado.email) && form.email && !emailValido(form.email))
-                    }" />
+                        ((enviado || tocado.email) && form.email && !emailValido(form.email)),
+                    }"
+                  />
                   <p v-if="enviado && !form.email" class="erro-texto">Campo obrigatório</p>
-                  <p v-else-if="(enviado || tocado.email) && form.email && !emailValido(form.email)" class="erro-texto">
+                  <p
+                    v-else-if="(enviado || tocado.email) && form.email && !emailValido(form.email)"
+                    class="erro-texto"
+                  >
                     Email inválido
                   </p>
                   <p v-else-if="erroEmailServidor" class="erro-texto">
@@ -85,8 +130,15 @@ const {
                     <span v-if="!carregando">Enviar código</span>
                     <span v-else class="btn-loading">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="spinner">
-                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"
-                          stroke-dasharray="31.4 31.4" stroke-linecap="round" />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-dasharray="31.4 31.4"
+                          stroke-linecap="round"
+                        />
                       </svg>
                     </span>
                   </button>
@@ -100,26 +152,65 @@ const {
                 <p class="form-subtitulo">Crie uma nova senha para acessar sua conta.</p>
               </div>
 
-              <form class="recover-form" :class="{ 'form-agitando': agitando }" @submit.prevent="redefinirSenha"
-                novalidate>
+              <form
+                class="recover-form"
+                :class="{ 'form-agitando': agitando }"
+                @submit.prevent="redefinirSenha"
+                novalidate
+              >
                 <div class="form-grupo">
                   <label class="form-rotulo">Senha</label>
                   <div class="input-senha">
-                    <input v-model="form.senha" @blur="tocado.senha = true" :type="senhaVisivel ? 'text' : 'password'"
-                      class="form-input" placeholder="••••••••" autocomplete="new-password"
-                      :class="{ 'input-erro': (enviado && !form.senha) || (enviado && form.senha && !senhaForte) }" />
-                    <button type="button" class="btn-olho" @click="senhaVisivel = !senhaVisivel"
-                      :aria-label="senhaVisivel ? 'Ocultar senha' : 'Ver senha'">
-                      <svg v-if="senhaVisivel" width="17" height="17" viewBox="0 0 24 24" fill="none">
+                    <input
+                      v-model="form.senha"
+                      @blur="tocado.senha = true"
+                      :type="senhaVisivel ? 'text' : 'password'"
+                      class="form-input"
+                      placeholder="••••••••"
+                      autocomplete="new-password"
+                      :class="{
+                        'input-erro':
+                          (enviado && !form.senha) || (enviado && form.senha && !senhaForte),
+                      }"
+                    />
+                    <button
+                      type="button"
+                      class="btn-olho"
+                      @click="senhaVisivel = !senhaVisivel"
+                      :aria-label="senhaVisivel ? 'Ocultar senha' : 'Ver senha'"
+                    >
+                      <svg
+                        v-if="senhaVisivel"
+                        width="17"
+                        height="17"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
                         <path
                           d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                        <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2"
-                          stroke-linecap="round" />
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <line
+                          x1="1"
+                          y1="1"
+                          x2="23"
+                          y2="23"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                        />
                       </svg>
                       <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"
-                          stroke-linecap="round" stroke-linejoin="round" />
+                        <path
+                          d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                         <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
                       </svg>
                     </button>
@@ -130,41 +221,106 @@ const {
                     <div v-if="mostrarRequisitos" class="requisitos-wrapper">
                       <div class="requisito" :class="{ 'requisito-ok': requisitos.tamanho }">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                          <path v-if="requisitos.tamanho" d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5"
-                            stroke-linecap="round" stroke-linejoin="round" />
-                          <circle v-else cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                          <path
+                            v-if="requisitos.tamanho"
+                            d="M20 6L9 17l-5-5"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <circle
+                            v-else
+                            cx="12"
+                            cy="12"
+                            r="9"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
                         </svg>
                         Mínimo 8 caracteres
                       </div>
                       <div class="requisito" :class="{ 'requisito-ok': requisitos.maiuscula }">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                          <path v-if="requisitos.maiuscula" d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5"
-                            stroke-linecap="round" stroke-linejoin="round" />
-                          <circle v-else cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                          <path
+                            v-if="requisitos.maiuscula"
+                            d="M20 6L9 17l-5-5"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <circle
+                            v-else
+                            cx="12"
+                            cy="12"
+                            r="9"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
                         </svg>
                         Uma letra maiúscula
                       </div>
                       <div class="requisito" :class="{ 'requisito-ok': requisitos.minuscula }">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                          <path v-if="requisitos.minuscula" d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5"
-                            stroke-linecap="round" stroke-linejoin="round" />
-                          <circle v-else cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                          <path
+                            v-if="requisitos.minuscula"
+                            d="M20 6L9 17l-5-5"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <circle
+                            v-else
+                            cx="12"
+                            cy="12"
+                            r="9"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
                         </svg>
                         Uma letra minúscula
                       </div>
                       <div class="requisito" :class="{ 'requisito-ok': requisitos.numero }">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                          <path v-if="requisitos.numero" d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5"
-                            stroke-linecap="round" stroke-linejoin="round" />
-                          <circle v-else cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                          <path
+                            v-if="requisitos.numero"
+                            d="M20 6L9 17l-5-5"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <circle
+                            v-else
+                            cx="12"
+                            cy="12"
+                            r="9"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
                         </svg>
                         Um número
                       </div>
                       <div class="requisito" :class="{ 'requisito-ok': requisitos.especial }">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                          <path v-if="requisitos.especial" d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5"
-                            stroke-linecap="round" stroke-linejoin="round" />
-                          <circle v-else cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                          <path
+                            v-if="requisitos.especial"
+                            d="M20 6L9 17l-5-5"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <circle
+                            v-else
+                            cx="12"
+                            cy="12"
+                            r="9"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
                         </svg>
                         Um caractere especial (!@#$...)
                       </div>
@@ -175,28 +331,61 @@ const {
                 <div class="form-grupo">
                   <label class="form-rotulo">Confirmar senha</label>
                   <div class="input-senha">
-                    <input v-model="form.confirmarSenha" @blur="tocado.confirmarSenha = true"
-                      :type="confirmarVisivel ? 'text' : 'password'" class="form-input" placeholder="••••••••"
+                    <input
+                      v-model="form.confirmarSenha"
+                      @blur="tocado.confirmarSenha = true"
+                      :type="confirmarVisivel ? 'text' : 'password'"
+                      class="form-input"
+                      placeholder="••••••••"
                       autocomplete="new-password"
-                      :class="{ 'input-erro': senhasErro || (enviado && !form.confirmarSenha) }" />
-                    <button type="button" class="btn-olho" @click="confirmarVisivel = !confirmarVisivel"
-                      :aria-label="confirmarVisivel ? 'Ocultar senha' : 'Ver senha'">
-                      <svg v-if="confirmarVisivel" width="17" height="17" viewBox="0 0 24 24" fill="none">
+                      :class="{ 'input-erro': senhasErro || (enviado && !form.confirmarSenha) }"
+                    />
+                    <button
+                      type="button"
+                      class="btn-olho"
+                      @click="confirmarVisivel = !confirmarVisivel"
+                      :aria-label="confirmarVisivel ? 'Ocultar senha' : 'Ver senha'"
+                    >
+                      <svg
+                        v-if="confirmarVisivel"
+                        width="17"
+                        height="17"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
                         <path
                           d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                        <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2"
-                          stroke-linecap="round" />
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <line
+                          x1="1"
+                          y1="1"
+                          x2="23"
+                          y2="23"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                        />
                       </svg>
                       <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"
-                          stroke-linecap="round" stroke-linejoin="round" />
+                        <path
+                          d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                         <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
                       </svg>
                     </button>
                   </div>
                   <p v-if="senhasErro" class="erro-texto">As senhas não coincidem</p>
-                  <p v-else-if="enviado && !form.confirmarSenha" class="erro-texto">Campo obrigatório</p>
+                  <p v-else-if="enviado && !form.confirmarSenha" class="erro-texto">
+                    Campo obrigatório
+                  </p>
                 </div>
 
                 <p v-if="erroSenhaServidor" class="erro-texto">{{ erroSenhaServidor }}</p>
@@ -206,8 +395,15 @@ const {
                     <span v-if="!carregando">Redefinir senha</span>
                     <span v-else class="btn-loading">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="spinner">
-                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"
-                          stroke-dasharray="31.4 31.4" stroke-linecap="round" />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-dasharray="31.4 31.4"
+                          stroke-linecap="round"
+                        />
                       </svg>
                     </span>
                   </button>
@@ -229,12 +425,25 @@ const {
       </div>
     </main>
 
-    <ModalVerificarCodigo ref="modalRef" :aberto="modalCodigoAberto" :email="form.email" :carregando="carregando"
-      @fechar="modalCodigoAberto = false" @confirmar="confirmarCodigo" @reenviar="reenviarCodigo" />
+    <ModalVerificarCodigo
+      ref="modalRef"
+      :aberto="modalCodigoAberto"
+      :email="form.email"
+      :carregando="carregando"
+      @fechar="modalCodigoAberto = false"
+      @confirmar="confirmarCodigo"
+      @reenviar="reenviarCodigo"
+    />
 
-    <ModalSucesso :aberto="modalSucessoAberto" titulo="Senha redefinida com sucesso!"
-      subtitulo="Agora você já pode acessar sua conta normalmente." botao-texto="Ir para o login" fechavel
-      @confirmar="irParaLogin" @fechar="modalSucessoAberto = false" />
+    <ModalSucesso
+      :aberto="modalSucessoAberto"
+      titulo="Senha redefinida com sucesso!"
+      subtitulo="Agora você já pode acessar sua conta normalmente."
+      botao-texto="Ir para o login"
+      fechavel
+      @confirmar="irParaLogin"
+      @fechar="modalSucessoAberto = false"
+    />
   </div>
 </template>
 
@@ -424,7 +633,6 @@ const {
 }
 
 @keyframes agitar {
-
   0%,
   100% {
     transform: translateX(0);
@@ -472,7 +680,10 @@ const {
   font-family: inherit;
   color: var(--color-neutral-dark);
   background: var(--color-neutral-light-white);
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
   outline: none;
   height: 40px;
 }
@@ -518,7 +729,9 @@ const {
   display: flex;
   align-items: center;
   padding: 0.25rem;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .btn-olho:hover {
@@ -557,11 +770,15 @@ const {
 }
 
 .requisitos-enter-active {
-  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    opacity 0.22s ease,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .requisitos-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
 }
 
 .requisitos-enter-from {
@@ -625,7 +842,9 @@ const {
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -692,7 +911,10 @@ const {
   text-decoration: none;
   background: transparent;
   cursor: pointer;
-  transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease;
+  transition:
+    background 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s ease;
 }
 
 .btn-secundario:hover {
@@ -703,7 +925,9 @@ const {
 
 .step-enter-active,
 .step-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .step-enter-from {
