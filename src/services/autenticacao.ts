@@ -1,5 +1,5 @@
 import api from '@/services/api'
-import type { AuthUser } from '@/stores/auth'
+import type { AuthUser } from '@/types/usuario'
 
 async function prepararCsrf() {
   await api.get('/sanctum/csrf-cookie')

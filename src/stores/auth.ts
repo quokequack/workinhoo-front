@@ -1,12 +1,6 @@
 import { defineStore } from 'pinia'
 import { buscarUsuarioLogado, sair } from '@/services/autenticacao'
-
-export interface AuthUser {
-    uuid: string
-    nome: string
-    email: string
-    is_prestador: boolean
-}
+import type { AuthUser } from '@/types/usuario'
 
 interface AuthState {
     user: AuthUser | null
