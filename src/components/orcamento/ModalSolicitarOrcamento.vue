@@ -599,7 +599,6 @@ function enviar() {
   color: var(--color-neutral-dark);
   text-align: center;
   padding-bottom: 1.25rem;
-  font-family: 'Poppins', sans-serif;
   animation: fade-up 0.45s ease both;
 }
 
@@ -641,7 +640,6 @@ function enviar() {
   font-size: 1.1rem;
   font-weight: 700;
   color: var(--color-primary-medium);
-  font-family: 'Poppins', sans-serif;
 }
 
 .prestador-roles {
@@ -650,7 +648,6 @@ function enviar() {
   gap: 0.5rem;
   font-size: 0.85rem;
   color: var(--color-neutral-medium);
-  font-family: 'Poppins', sans-serif;
   flex-wrap: wrap;
 }
 
@@ -664,7 +661,6 @@ function enviar() {
   font-weight: 600;
   color: var(--color-neutral-dark);
   margin-top: 0.125rem;
-  font-family: 'Poppins', sans-serif;
 }
 
 .bairro-tags {
@@ -681,7 +677,6 @@ function enviar() {
   border-radius: 0.375rem;
   font-size: 0.75rem;
   font-weight: 600;
-  font-family: 'Poppins', sans-serif;
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease;
@@ -745,7 +740,6 @@ function enviar() {
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--color-neutral-dark);
-  font-family: 'Poppins', sans-serif;
   letter-spacing: 0.01em;
 }
 
@@ -770,7 +764,6 @@ function enviar() {
   background: var(--color-neutral-light-white);
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
-  font-family: 'Poppins', sans-serif;
   resize: vertical;
   line-height: 1.55;
   min-height: 7rem;
@@ -823,7 +816,6 @@ function enviar() {
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
   font-weight: 500;
-  font-family: 'Poppins', sans-serif;
   cursor: pointer;
   transition:
     all 0.18s ease,
@@ -858,8 +850,8 @@ function enviar() {
   text-align: center;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-neutral-light-lightest, #fafafa) 95%, white) 0%,
-    var(--color-neutral-light-lightest, #fafafa) 100%
+    color-mix(in srgb, var(--color-neutral-light-lightest) 95%, white) 0%,
+    var(--color-neutral-light-lightest) 100%
   );
   transition:
     border-color 0.18s ease,
@@ -913,7 +905,6 @@ function enviar() {
 .upload-hint {
   font-size: 0.8rem;
   color: var(--color-neutral-lightest);
-  font-family: 'Poppins', sans-serif;
   max-width: 28rem;
   margin-inline: auto;
 }
@@ -929,7 +920,6 @@ function enviar() {
   color: var(--color-neutral-dark);
   font-size: 0.8rem;
   font-weight: 600;
-  font-family: 'Poppins', sans-serif;
   transition:
     all 0.18s ease,
     transform 0.18s ease,
@@ -965,7 +955,6 @@ function enviar() {
   background: var(--color-neutral-light-light);
   font-size: 0.78rem;
   color: var(--color-neutral-dark);
-  font-family: 'Poppins', sans-serif;
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
@@ -1021,7 +1010,6 @@ function enviar() {
   border-radius: 0.875rem;
   font-size: 0.88rem;
   font-weight: 600;
-  font-family: 'Poppins', sans-serif;
   cursor: pointer;
   transition:
     all 0.18s ease,
@@ -1077,7 +1065,7 @@ function enviar() {
     color-mix(in srgb, var(--color-primary-darkest) 90%, white) 0%,
     var(--color-primary-darkest) 100%
   );
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   border-color: var(--color-primary-darkest);
   box-shadow: 0 0.875rem 1.5rem rgba(22, 29, 39, 0.14);
 }
@@ -1140,7 +1128,6 @@ function enviar() {
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
   font-weight: 500;
-  font-family: 'Poppins', sans-serif;
   box-shadow: 0 0.0625rem 0.1875rem rgba(22, 29, 39, 0.06);
   cursor: pointer;
   transition:
@@ -1217,7 +1204,6 @@ function enviar() {
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
   font-weight: 500;
-  font-family: 'Poppins', sans-serif;
   text-align: left;
   cursor: pointer;
   transition:

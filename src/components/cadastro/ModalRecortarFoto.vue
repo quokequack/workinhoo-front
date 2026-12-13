@@ -399,7 +399,6 @@ onUnmounted(() => {
   border-radius: 12px;
   font-size: 0.88rem;
   font-weight: 700;
-  font-family: inherit;
   height: 44px;
   cursor: pointer;
   position: relative;

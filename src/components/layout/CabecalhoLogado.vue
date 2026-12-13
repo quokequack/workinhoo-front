@@ -264,8 +264,7 @@ async function sair() {
 
 .logged-header__brand h1 {
   margin: 0;
-  color: #3e3aa6;
-  font-family: 'Poppins', sans-serif;
+  color: var(--color-primary-medium);
   font-size: 1.2rem;
   font-weight: 700;
   line-height: 1;
@@ -286,13 +285,13 @@ async function sair() {
   gap: 0.3125rem;
   width: 2.75rem;
   height: 2.75rem;
-  background: linear-gradient(135deg, #4d47c3 0%, #3e3aa6 100%);
+  background: linear-gradient(135deg, #4d47c3 0%, var(--color-primary-medium) 100%);
   border: none;
   border-radius: 0.9rem;
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
-  box-shadow: 0 10px 24px rgba(62, 58, 166, 0.24);
+  box-shadow: 0 10px 24px rgba(62, 58, 168, 0.24);
   transition:
     transform 0.25s ease,
     box-shadow 0.3s ease,
@@ -301,7 +300,7 @@ async function sair() {
 
 .logged-header__hamburger:hover {
   transform: translateY(-1px) scale(1.03);
-  box-shadow: 0 14px 28px rgba(62, 58, 166, 0.34);
+  box-shadow: 0 14px 28px rgba(62, 58, 168, 0.34);
   filter: brightness(1.03);
 }
 
@@ -313,7 +312,7 @@ async function sair() {
   display: block;
   width: 1.1rem;
   height: 0.14rem;
-  background: #ffffff;
+  background: var(--color-neutral-light-white);
   border-radius: 999px;
   transition:
     transform 0.42s cubic-bezier(0.23, 1, 0.32, 1),
@@ -367,7 +366,7 @@ async function sair() {
 
 .profile-trigger:hover {
   transform: translateY(-1px);
-  border-color: rgba(62, 58, 166, 0.28);
+  border-color: rgba(62, 58, 168, 0.28);
   box-shadow: 0 12px 28px rgba(36, 45, 90, 0.12);
   background: rgba(255, 255, 255, 0.96);
 }
@@ -377,10 +376,10 @@ async function sair() {
 }
 
 .profile-trigger--ativo {
-  border-color: rgba(62, 58, 166, 0.34);
+  border-color: rgba(62, 58, 168, 0.34);
   box-shadow:
     0 10px 26px rgba(36, 45, 90, 0.12),
-    0 0 0 4px rgba(62, 58, 166, 0.06);
+    0 0 0 4px rgba(62, 58, 168, 0.06);
   background: rgba(255, 255, 255, 0.98);
 }
 
@@ -434,7 +433,7 @@ async function sair() {
   backdrop-filter: blur(16px);
   box-shadow:
     0 18px 38px rgba(24, 30, 61, 0.14),
-    0 6px 14px rgba(62, 58, 166, 0.06);
+    0 6px 14px rgba(62, 58, 168, 0.06);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -452,7 +451,6 @@ async function sair() {
   border-radius: 0.85rem;
   text-decoration: none;
   color: #3f516e;
-  font-family: 'Poppins', sans-serif;
   font-size: 0.94rem;
   font-weight: 500;
   transition:
@@ -520,8 +518,8 @@ async function sair() {
 }
 
 .search-box--mobile:focus-within {
-  border-color: rgba(62, 58, 166, 0.42);
-  box-shadow: 0 0 0 4px rgba(62, 58, 166, 0.08);
+  border-color: rgba(62, 58, 168, 0.42);
+  box-shadow: 0 0 0 4px rgba(62, 58, 168, 0.08);
 }
 
 .search-box--mobile input {
@@ -530,8 +528,7 @@ async function sair() {
   border: none;
   outline: none;
   background: transparent;
-  color: #516b90;
-  font-family: 'Poppins', sans-serif;
+  color: var(--color-neutral-lightest);
   font-size: 0.95rem;
 }
 
@@ -550,8 +547,8 @@ async function sair() {
   border: none;
   border-left: 1px solid rgba(168, 184, 214, 0.4);
   border-radius: 0 1.5rem 1.5rem 0;
-  background: linear-gradient(135deg, #4d47c3 0%, #3e3aa6 100%);
-  box-shadow: 0 8px 18px rgba(62, 58, 166, 0.24);
+  background: linear-gradient(135deg, #4d47c3 0%, var(--color-primary-medium) 100%);
+  box-shadow: 0 8px 18px rgba(62, 58, 168, 0.24);
   cursor: pointer;
   transition:
     filter 0.25s ease,
@@ -561,7 +558,7 @@ async function sair() {
 
 .search-box--mobile button:hover {
   filter: brightness(1.04);
-  box-shadow: 0 12px 22px rgba(62, 58, 166, 0.3);
+  box-shadow: 0 12px 22px rgba(62, 58, 168, 0.3);
 }
 
 .search-box--mobile button:active {
@@ -587,7 +584,7 @@ async function sair() {
   left: 0;
   width: min(84vw, 21rem);
   height: 100dvh;
-  background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+  background: linear-gradient(180deg, var(--color-neutral-light-white) 0%, #f9fbff 100%);
   z-index: 310;
   display: flex;
   flex-direction: column;
@@ -609,8 +606,7 @@ async function sair() {
 }
 
 .logged-header__drawer-brand h2 {
-  color: #3e3aa6;
-  font-family: 'Poppins', sans-serif;
+  color: var(--color-primary-medium);
   font-weight: 700;
   font-size: 1.35rem;
 }
@@ -696,7 +692,7 @@ async function sair() {
 .logged-header__drawer-link:hover .logged-header__drawer-link-text,
 .logged-header__drawer-link.router-link-active .logged-header__drawer-link-num,
 .logged-header__drawer-link.router-link-active .logged-header__drawer-link-text {
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
 }
 
 .logged-header__drawer-link-num,
@@ -709,14 +705,12 @@ async function sair() {
 .logged-header__drawer-link-num {
   min-width: 1.6rem;
   color: #4d47c3;
-  font-family: 'Poppins', sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
 
 .logged-header__drawer-link-text {
-  font-family: 'Poppins', sans-serif;
   font-size: 1rem;
   font-weight: 600;
 }
@@ -819,8 +813,7 @@ async function sair() {
 
   .logged-header__nav a {
     position: relative;
-    color: #516b90;
-    font-family: 'Poppins', sans-serif;
+    color: var(--color-neutral-lightest);
     font-size: 0.98rem;
     font-weight: 500;
     text-decoration: none;
@@ -837,7 +830,7 @@ async function sair() {
     width: 0;
     height: 0.14rem;
     border-radius: 999px;
-    background: linear-gradient(90deg, #4d47c3 0%, #3e3aa6 100%);
+    background: linear-gradient(90deg, #4d47c3 0%, var(--color-primary-medium) 100%);
     transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -875,8 +868,8 @@ async function sair() {
   }
 
   .search-box--desktop:focus-within {
-    border-color: rgba(62, 58, 166, 0.42);
-    box-shadow: 0 0 0 4px rgba(62, 58, 166, 0.08);
+    border-color: rgba(62, 58, 168, 0.42);
+    box-shadow: 0 0 0 4px rgba(62, 58, 168, 0.08);
   }
 
   .search-box--desktop input {
@@ -885,13 +878,12 @@ async function sair() {
     border: none;
     outline: none;
     background: transparent;
-    color: #516b90;
-    font-family: 'Poppins', sans-serif;
+    color: var(--color-neutral-lightest);
     font-size: 0.95rem;
   }
 
   .search-box--desktop input::placeholder {
-    color: #516b90;
+    color: var(--color-neutral-lightest);
     opacity: 0.55;
   }
 
@@ -904,10 +896,10 @@ async function sair() {
     border: none;
     border-left: 1px solid rgba(168, 184, 214, 0.4);
     border-radius: 0 1.5rem 1.5rem 0;
-    background: linear-gradient(135deg, #4d47c3 0%, #3e3aa6 100%);
+    background: linear-gradient(135deg, #4d47c3 0%, var(--color-primary-medium) 100%);
     flex-shrink: 0;
     cursor: pointer;
-    box-shadow: 0 8px 18px rgba(62, 58, 166, 0.22);
+    box-shadow: 0 8px 18px rgba(62, 58, 168, 0.22);
     transition:
       filter 0.25s ease,
       transform 0.2s ease,
@@ -916,7 +908,7 @@ async function sair() {
 
   .search-box--desktop button:hover {
     filter: brightness(1.04);
-    box-shadow: 0 12px 24px rgba(62, 58, 166, 0.3);
+    box-shadow: 0 12px 24px rgba(62, 58, 168, 0.3);
   }
 
   .search-box--desktop button:active {

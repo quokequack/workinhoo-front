@@ -316,7 +316,6 @@ watch(
   font-weight: 700;
   color: var(--color-neutral-dark);
   line-height: 1.3;
-  font-family: 'Poppins', sans-serif;
   padding-right: 2rem;
 }
 
@@ -329,7 +328,6 @@ watch(
   font-size: 0.82rem;
   color: var(--color-neutral-medium);
   margin-top: 0.25rem;
-  font-family: 'Poppins', sans-serif;
   line-height: 1.45;
 }
 
@@ -383,7 +381,6 @@ watch(
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--color-neutral-dark);
-  font-family: 'Poppins', sans-serif;
   letter-spacing: 0.01em;
 }
 
@@ -426,7 +423,7 @@ watch(
 
 .star-btn:hover {
   transform: translateY(-0.125rem) scale(1.06);
-  border-color: #f59e0b;
+  border-color: var(--color-warning-dark);
   box-shadow: 0 0.75rem 1.5rem rgba(245, 158, 11, 0.18);
 }
 
@@ -439,7 +436,7 @@ watch(
 }
 
 .star-btn.filled {
-  border-color: #f59e0b;
+  border-color: var(--color-warning-dark);
   background: linear-gradient(180deg, #fffdf3 0%, #fffbeb 100%);
   box-shadow:
     0 0.75rem 1.5rem rgba(245, 158, 11, 0.14),
@@ -447,7 +444,7 @@ watch(
 }
 
 .star-btn.filled svg {
-  stroke: #f59e0b;
+  stroke: var(--color-warning-dark);
   fill: #fbbf24;
 }
 
@@ -465,7 +462,6 @@ watch(
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
   font-weight: 500;
-  font-family: 'Poppins', sans-serif;
   cursor: pointer;
   transition:
     all 0.18s ease,
@@ -505,7 +501,6 @@ watch(
   background: var(--color-neutral-light-white);
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
-  font-family: 'Poppins', sans-serif;
   resize: vertical;
   line-height: 1.55;
   transition:
@@ -550,7 +545,6 @@ watch(
   border-radius: 0.875rem;
   font-size: 0.88rem;
   font-weight: 600;
-  font-family: 'Poppins', sans-serif;
   cursor: pointer;
   transition:
     all 0.18s ease,
@@ -606,7 +600,7 @@ watch(
     color-mix(in srgb, var(--color-primary-darkest) 90%, white) 0%,
     var(--color-primary-darkest) 100%
   );
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   border-color: var(--color-primary-darkest);
   box-shadow: 0 0.875rem 1.5rem rgba(22, 29, 39, 0.14);
 }

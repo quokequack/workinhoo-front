@@ -894,7 +894,6 @@ function handleCadastrar() {
   border: 1.5px solid var(--color-neutral-light-medium);
   border-radius: 10px;
   font-size: 0.82rem;
-  font-family: inherit;
   color: var(--color-neutral-dark);
   background: var(--color-neutral-light-white);
   transition:
@@ -921,7 +920,6 @@ function handleCadastrar() {
   border: 1.5px solid var(--color-neutral-light-medium);
   border-radius: 10px;
   font-size: 0.82rem;
-  font-family: inherit;
   color: var(--color-neutral-dark);
   background: var(--color-neutral-light-white);
   resize: vertical;
@@ -969,7 +967,7 @@ function handleCadastrar() {
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.75rem;
-  background: var(--color-neutral-light-lightest, #f8f8fc);
+  background: var(--color-neutral-light-lightest);
   border: 1.5px solid var(--color-neutral-light-light);
   border-radius: 12px;
 }
@@ -1101,7 +1099,6 @@ function handleCadastrar() {
   height: 38px;
   font-size: 0.8rem;
   font-weight: 600;
-  font-family: inherit;
   cursor: pointer;
   border: none;
   background: var(--color-neutral-light-white);
@@ -1130,7 +1127,6 @@ function handleCadastrar() {
   border-radius: 10px;
   font-size: 0.82rem;
   font-weight: 600;
-  font-family: inherit;
   color: var(--color-neutral-medium);
   background: transparent;
   cursor: pointer;
@@ -1179,7 +1175,6 @@ function handleCadastrar() {
 .btn-loc-acao {
   font-size: 0.72rem;
   font-weight: 600;
-  font-family: inherit;
   color: var(--color-primary-medium);
   background: none;
   border: none;
@@ -1287,7 +1282,6 @@ function handleCadastrar() {
   gap: 0.4rem;
   font-size: 0.76rem;
   font-weight: 600;
-  font-family: inherit;
   color: var(--color-primary-medium);
   background: none;
   border: none;
@@ -1313,7 +1307,6 @@ function handleCadastrar() {
   border-radius: 9px;
   font-size: 0.8rem;
   font-weight: 700;
-  font-family: inherit;
   cursor: pointer;
   transition:
     transform 0.2s ease,
@@ -1369,7 +1362,6 @@ function handleCadastrar() {
   border-radius: 12px;
   font-size: 0.88rem;
   font-weight: 700;
-  font-family: inherit;
   cursor: pointer;
   display: flex;
   align-items: center;

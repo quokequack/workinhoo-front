@@ -187,7 +187,6 @@ function fecharModalOrcamento() {
   border-radius: 9999rem;
   font-size: 0.75rem;
   font-weight: 500;
-  font-family: inherit;
   background: var(--color-neutral-light-white);
   border: 0.0625rem solid var(--color-neutral-light-light);
   color: var(--color-neutral-light);
@@ -246,7 +245,6 @@ function fecharModalOrcamento() {
   cursor: pointer;
   padding: 0;
   isolation: isolate;
-  font-family: inherit;
   transform: translateY(0);
   transition:
     transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -282,7 +280,7 @@ function fecharModalOrcamento() {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   font-size: 1rem;
   font-weight: 600;
   transform: translateY(0.25rem) scale(0.98);
@@ -351,7 +349,6 @@ function fecharModalOrcamento() {
     filter 180ms ease;
   border: 0.125rem solid transparent;
   cursor: pointer;
-  font-family: inherit;
 }
 
 .btn:hover {
@@ -360,7 +357,7 @@ function fecharModalOrcamento() {
 
 .btn-primary {
   background: var(--color-primary-dark);
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   box-shadow: 0 0.75rem 1.5rem rgba(22, 29, 39, 0.12);
 }
 
@@ -430,7 +427,6 @@ function fecharModalOrcamento() {
   color: var(--color-neutral-dark);
   text-align: center;
   padding-bottom: 1.25rem;
-  font-family: 'Poppins', sans-serif;
 }
 
 .divider {
@@ -466,7 +462,6 @@ function fecharModalOrcamento() {
   font-size: 1.1rem;
   font-weight: 700;
   color: var(--color-primary-medium);
-  font-family: 'Poppins', sans-serif;
 }
 
 .prestador-roles {
@@ -475,7 +470,6 @@ function fecharModalOrcamento() {
   gap: 0.5rem;
   font-size: 0.85rem;
   color: var(--color-neutral-medium);
-  font-family: 'Poppins', sans-serif;
   flex-wrap: wrap;
 }
 
@@ -489,7 +483,6 @@ function fecharModalOrcamento() {
   font-weight: 600;
   color: var(--color-neutral-dark);
   margin-top: 0.125rem;
-  font-family: 'Poppins', sans-serif;
 }
 
 .bairro-tags {
@@ -506,7 +499,6 @@ function fecharModalOrcamento() {
   border-radius: 0.375rem;
   font-size: 0.75rem;
   font-weight: 600;
-  font-family: 'Poppins', sans-serif;
 }
 
 .modal-body {
@@ -534,7 +526,6 @@ function fecharModalOrcamento() {
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--color-neutral-dark);
-  font-family: 'Poppins', sans-serif;
 }
 
 .local-row {
@@ -552,7 +543,6 @@ function fecharModalOrcamento() {
   background: var(--color-neutral-light-white);
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
-  font-family: 'Poppins', sans-serif;
   resize: vertical;
   line-height: 1.55;
   transition:
@@ -586,7 +576,6 @@ function fecharModalOrcamento() {
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
   font-weight: 500;
-  font-family: 'Poppins', sans-serif;
   cursor: pointer;
   transition:
     all 180ms ease,
@@ -611,7 +600,7 @@ function fecharModalOrcamento() {
   border-radius: 0.75rem;
   padding: 1.5rem;
   text-align: center;
-  background: var(--color-neutral-light-lightest, #fafafa);
+  background: var(--color-neutral-light-lightest);
   transition:
     border-color 180ms ease,
     transform 180ms ease,
@@ -651,7 +640,6 @@ function fecharModalOrcamento() {
 .upload-hint {
   font-size: 0.8rem;
   color: var(--color-neutral-lightest);
-  font-family: 'Poppins', sans-serif;
 }
 
 .upload-btn-label {
@@ -665,7 +653,6 @@ function fecharModalOrcamento() {
   color: var(--color-neutral-dark);
   font-size: 0.8rem;
   font-weight: 600;
-  font-family: 'Poppins', sans-serif;
   transition:
     all 180ms ease,
     transform 180ms ease,
@@ -696,7 +683,6 @@ function fecharModalOrcamento() {
   background: var(--color-neutral-light-light);
   font-size: 0.78rem;
   color: var(--color-neutral-dark);
-  font-family: 'Poppins', sans-serif;
   transition:
     transform 180ms ease,
     box-shadow 180ms ease;
@@ -750,7 +736,6 @@ function fecharModalOrcamento() {
   border-radius: 0.625rem;
   font-size: 0.88rem;
   font-weight: 600;
-  font-family: 'Poppins', sans-serif;
   cursor: pointer;
   transition:
     transform 180ms ease,
@@ -777,7 +762,7 @@ function fecharModalOrcamento() {
 
 .btn-primary-modal {
   background: var(--color-primary-darkest);
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   border-color: var(--color-primary-darkest);
   box-shadow: 0 0.75rem 1.5rem rgba(22, 29, 39, 0.12);
 }
@@ -808,7 +793,6 @@ function fecharModalOrcamento() {
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
   font-weight: 500;
-  font-family: 'Poppins', sans-serif;
   box-shadow: 0 0.0625rem 0.1875rem rgba(22, 29, 39, 0.06);
   cursor: pointer;
   transition:
@@ -872,7 +856,6 @@ function fecharModalOrcamento() {
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
   font-weight: 500;
-  font-family: 'Poppins', sans-serif;
   text-align: left;
   cursor: pointer;
   transition:

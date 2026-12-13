@@ -357,7 +357,6 @@ defineExpose({
   border: 1.5px solid var(--color-neutral-light-medium);
   border-radius: 10px;
   font-size: 0.82rem;
-  font-family: inherit;
   color: var(--color-neutral-dark);
   background: var(--color-neutral-light-white);
   transition:
@@ -402,7 +401,6 @@ defineExpose({
   border-radius: 12px;
   font-size: 0.88rem;
   font-weight: 700;
-  font-family: inherit;
   height: 44px;
   cursor: pointer;
   position: relative;
@@ -489,7 +487,6 @@ defineExpose({
   color: var(--color-primary-medium);
   font-size: 0.88rem;
   font-weight: 700;
-  font-family: inherit;
   background: transparent;
   cursor: pointer;
   transition:

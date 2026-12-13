@@ -287,14 +287,12 @@ onBeforeUnmount(() => {
   font-weight: 700;
   color: var(--color-neutral-dark);
   line-height: 1.3;
-  font-family: 'Poppins', sans-serif;
 }
 
 .modal-subtitulo {
   font-size: 0.82rem;
   color: var(--color-neutral-medium);
   margin-top: 0.25rem;
-  font-family: 'Poppins', sans-serif;
   line-height: 1.45;
 }
 
@@ -361,7 +359,6 @@ onBeforeUnmount(() => {
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--color-neutral-dark);
-  font-family: 'Poppins', sans-serif;
   display: block;
   margin-bottom: 0.25rem;
 }
@@ -370,7 +367,6 @@ onBeforeUnmount(() => {
   font-size: 0.8125rem;
   font-weight: 400;
   color: var(--color-neutral-medium);
-  font-family: 'Poppins', sans-serif;
   margin: 0;
   line-height: 1.5;
 }
@@ -386,7 +382,6 @@ onBeforeUnmount(() => {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--color-neutral-dark);
-  font-family: 'Poppins', sans-serif;
   text-align: center;
   margin: 0;
 }
@@ -401,7 +396,6 @@ onBeforeUnmount(() => {
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--color-neutral-dark);
-  font-family: 'Poppins', sans-serif;
   letter-spacing: 0.01em;
 }
 
@@ -431,7 +425,6 @@ onBeforeUnmount(() => {
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-neutral-medium);
-  font-family: 'Poppins', sans-serif;
   border-right: 0.0625rem solid var(--color-neutral-light-light);
   background: var(--color-neutral-light-lightest);
   white-space: nowrap;
@@ -448,7 +441,6 @@ onBeforeUnmount(() => {
 .form-input {
   padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
-  font-family: 'Poppins', sans-serif;
   color: var(--color-neutral-dark);
   background: transparent;
   border: none;
@@ -466,7 +458,6 @@ onBeforeUnmount(() => {
   background: var(--color-neutral-light-white);
   color: var(--color-neutral-dark);
   font-size: 0.82rem;
-  font-family: 'Poppins', sans-serif;
   resize: vertical;
   line-height: 1.55;
   transition:
@@ -516,7 +507,6 @@ onBeforeUnmount(() => {
   border-radius: 0.875rem;
   font-size: 0.88rem;
   font-weight: 600;
-  font-family: 'Poppins', sans-serif;
   cursor: pointer;
   transition:
     all 0.18s ease,
@@ -571,7 +561,7 @@ onBeforeUnmount(() => {
     color-mix(in srgb, var(--color-primary-darkest) 90%, white) 0%,
     var(--color-primary-darkest) 100%
   );
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   border-color: var(--color-primary-darkest);
   box-shadow: 0 0.875rem 1.5rem rgba(22, 29, 39, 0.14);
 }

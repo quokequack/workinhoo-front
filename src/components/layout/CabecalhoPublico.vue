@@ -144,7 +144,6 @@ header .logo {
 
 .btn-entrar {
   color: var(--color-neutral-dark);
-  font-family: Poppins;
   font-weight: 600;
   font-size: 0.9rem;
   position: relative;
@@ -170,7 +169,6 @@ header .logo {
 .btn-cadastrar {
   background-color: var(--color-primary-medium);
   color: var(--color-neutral-light-lightest);
-  font-family: Poppins;
   padding: 0.5rem 1rem;
   border-radius: 24px;
   font-weight: 600;
@@ -221,7 +219,7 @@ header .logo {
   display: block;
   width: 20px;
   height: 2px;
-  background: #ffffff;
+  background: var(--color-neutral-light-white);
   border-radius: 2px;
   transition:
     transform 0.4s cubic-bezier(0.23, 1, 0.32, 1),
@@ -370,7 +368,7 @@ header .logo {
 .drawer-link:hover .drawer-link-texto,
 .drawer-link:active .drawer-link-num,
 .drawer-link:active .drawer-link-texto {
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
 }
 
 .drawer-link:active {
@@ -428,7 +426,7 @@ header .logo {
   font-weight: 600;
   font-size: 0.95rem;
   background: var(--color-primary-medium);
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   text-decoration: none;
   box-shadow: 0 4px 14px rgba(88, 60, 196, 0.35);
   transition:

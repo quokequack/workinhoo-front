@@ -286,7 +286,6 @@ function handleEnviadoOrcamento() {
   width: min(100%, 11.25rem);
   min-height: 2.8125rem;
   cursor: pointer;
-  font-family: inherit;
   overflow: hidden;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
@@ -335,7 +334,7 @@ function handleEnviadoOrcamento() {
     var(--color-primary-darkest) 0%,
     var(--color-primary-dark) 100%
   );
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   border: none;
   box-shadow: 0 0.75rem 1.5rem rgba(22, 29, 39, 0.12);
 }
@@ -360,7 +359,7 @@ function handleEnviadoOrcamento() {
 
 .btn-outline:hover {
   background: var(--color-primary-medium);
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   border-color: var(--color-primary-medium);
   box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.14);
 }

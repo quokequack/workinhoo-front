@@ -69,7 +69,6 @@ function changeTab(routeName: string) {
   padding: 0.5rem 1.25rem;
   border: none;
   border-radius: 0.875rem;
-  font-family: inherit;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.2;
@@ -138,7 +137,7 @@ function changeTab(routeName: string) {
     color-mix(in srgb, var(--color-primary-darkest) 92%, white) 0%,
     var(--color-primary-darkest) 100%
   );
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   box-shadow:
     0 0.125rem 0.375rem rgba(22, 29, 39, 0.08),
     0 0.875rem 1.875rem rgba(22, 29, 39, 0.14);
@@ -183,7 +182,7 @@ function changeTab(routeName: string) {
   }
 
   .tab-btn.active:hover {
-    color: #ffffff;
+    color: var(--color-neutral-light-white);
     box-shadow:
       0 0.125rem 0.375rem rgba(22, 29, 39, 0.08),
       0 0.875rem 1.875rem rgba(22, 29, 39, 0.14);

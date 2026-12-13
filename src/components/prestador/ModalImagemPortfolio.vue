@@ -121,7 +121,7 @@ const categoriasTexto = computed(() => {
   height: 2.25rem;
   border: 0;
   background: rgba(255, 255, 255, 0.72);
-  color: #1f2937;
+  color: var(--color-neutral-dark);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -181,7 +181,7 @@ const categoriasTexto = computed(() => {
   font-size: 1.5rem;
   line-height: 1.08;
   font-weight: 700;
-  color: #243247;
+  color: var(--color-neutral-dark);
   margin: 0 0 0.625rem;
   letter-spacing: -0.02em;
   animation: fade-up 0.45s ease both;

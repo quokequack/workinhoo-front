@@ -462,7 +462,6 @@ watch(
 <style scoped>
 .panel-avaliacoes {
   padding: 1.5rem;
-  font-family: 'Poppins', sans-serif;
   animation: fade-panel 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -614,7 +613,6 @@ watch(
   color: var(--color-neutral-dark);
   font-size: 0.875rem;
   font-weight: 600;
-  font-family: inherit;
   box-shadow: 0 0.25rem 0.75rem rgba(22, 29, 39, 0.06);
   transition:
     transform 180ms ease,
@@ -668,7 +666,6 @@ watch(
   color: var(--color-neutral-dark);
   font-size: 0.875rem;
   font-weight: 500;
-  font-family: inherit;
   text-align: left;
   transition:
     background 180ms ease,
@@ -920,7 +917,6 @@ watch(
     filter 180ms ease;
   border: 0.125rem solid transparent;
   cursor: pointer;
-  font-family: inherit;
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -956,7 +952,7 @@ watch(
     color-mix(in srgb, var(--color-primary-dark) 92%, white) 0%,
     var(--color-primary-dark) 100%
   );
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   box-shadow: 0 0.875rem 1.5rem rgba(22, 29, 39, 0.12);
 }
 

@@ -248,7 +248,6 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
   transition:
     border-color 0.22s ease,
     box-shadow 0.22s ease;
-  font-family: 'Poppins';
 }
 
 .select-aberto .select-gatilho {
@@ -264,7 +263,6 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
 .select-placeholder {
   color: var(--color-neutral-light-dark);
   font-size: 0.82rem;
-  font-family: inherit;
 }
 
 .select-texto-valor {
@@ -365,7 +363,6 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
   outline: none;
   background: transparent;
   font-size: 0.8rem;
-  font-family: inherit;
   color: var(--color-neutral-dark);
   min-width: 0;
 }
@@ -425,7 +422,6 @@ onUnmounted(() => document.removeEventListener('mousedown', clickFora))
   font-size: 0.82rem;
   color: var(--color-neutral-dark);
   border-radius: 7px;
-  font-family: inherit;
   transition:
     background 0.15s ease,
     transform 0.15s ease;

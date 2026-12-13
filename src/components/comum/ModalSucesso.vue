@@ -152,7 +152,6 @@ const emit = defineEmits<{
   border-radius: 0.875rem;
   font-size: 0.88rem;
   font-weight: 600;
-  font-family: 'Poppins', sans-serif;
   cursor: pointer;
   transition:
     all 0.18s ease,
@@ -208,7 +207,7 @@ const emit = defineEmits<{
     color-mix(in srgb, var(--color-primary-darkest) 90%, white) 0%,
     var(--color-primary-darkest) 100%
   );
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   border-color: var(--color-primary-darkest);
   box-shadow: 0 0.875rem 1.5rem rgba(22, 29, 39, 0.14);
 }

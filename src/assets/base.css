@@ -76,3 +76,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}

@@ -665,8 +665,7 @@ watch(
 
 .pv-section-title {
   margin: 0;
-  color: #1f2937;
-  font-family: 'Poppins', sans-serif;
+  color: var(--color-neutral-dark);
   font-size: 1.5rem;
   font-weight: 600;
   line-height: normal;
@@ -679,8 +678,7 @@ watch(
 
 .pv-section-subtitle {
   margin: 0;
-  color: #33445b;
-  font-family: 'Poppins', sans-serif;
+  color: var(--color-neutral-medium);
   font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.5;
@@ -688,7 +686,7 @@ watch(
 
 .service-card__divider {
   height: 0.65px;
-  background: rgba(62, 58, 166, 0.1);
+  background: rgba(62, 58, 168, 0.1);
   width: 100%;
 }
 
@@ -727,7 +725,7 @@ watch(
   margin-top: 2rem;
   border-radius: 1rem;
   background: linear-gradient(110deg, #1a1848 0%, #2c2980 20%, #4a47bb 70%, #6b68d8 100%);
-  color: #fff;
+  color: var(--color-neutral-light-white);
   overflow: hidden;
   isolation: isolate;
   box-shadow:
@@ -809,7 +807,7 @@ watch(
   font-size: 1.75rem;
   font-weight: 600;
   line-height: 2.375rem;
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   text-wrap: balance;
 }
 
@@ -828,7 +826,7 @@ watch(
   gap: 0.5rem;
   font-size: 0.875rem;
   font-weight: 400;
-  color: #fff;
+  color: var(--color-neutral-light-white);
 }
 
 .hero__stat-icon {
@@ -844,7 +842,7 @@ watch(
 
 .profile-stats {
   padding: 2.5rem 0;
-  background: #fff;
+  background: var(--color-neutral-light-white);
 }
 
 .profile-stats__inner {
@@ -879,7 +877,7 @@ watch(
   padding: 1.25rem 0.75rem;
   border: 1px solid rgba(201, 211, 227, 0.6);
   border-radius: 0.9rem;
-  background: #fff;
+  background: var(--color-neutral-light-white);
   text-align: center;
   box-shadow: 0 0.125rem 0.5rem rgba(22, 29, 39, 0.04);
   transition:
@@ -906,7 +904,7 @@ watch(
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  background-color: #aebdd5;
+  background-color: var(--color-neutral-light-dark);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -925,16 +923,15 @@ watch(
 }
 
 .stat-card__value {
-  font-family: 'Poppins', sans-serif;
   font-size: 1.625rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--color-neutral-dark);
   line-height: 1;
 }
 
 .stat-card__label {
   font-size: 0.65rem;
-  color: #516b90;
+  color: var(--color-neutral-lightest);
   font-weight: 500;
   line-height: 1.3;
 }
@@ -997,7 +994,6 @@ watch(
   color: var(--color-neutral-dark);
   font-size: 0.875rem;
   font-weight: 600;
-  font-family: inherit;
   box-shadow: 0 0.25rem 0.75rem rgba(22, 29, 39, 0.06);
   cursor: pointer;
   transition:
@@ -1052,7 +1048,6 @@ watch(
   color: var(--color-neutral-dark);
   font-size: 0.875rem;
   font-weight: 500;
-  font-family: inherit;
   text-align: left;
   cursor: pointer;
   transition:
@@ -1093,7 +1088,7 @@ watch(
 }
 
 .requests-list {
-  background: #fff;
+  background: var(--color-neutral-light-white);
   border: 0.0625rem solid var(--color-neutral-light-light);
   border-radius: 1rem;
   height: 27rem;
@@ -1189,8 +1184,7 @@ watch(
   border: none;
   border-radius: 0.5rem;
   background: var(--color-primary-dark);
-  color: #fff;
-  font-family: inherit;
+  color: var(--color-neutral-light-white);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -1205,7 +1199,7 @@ watch(
 .respond-btn:hover {
   background: var(--color-primary-medium);
   transform: translateY(-0.0625rem);
-  box-shadow: 0 0.5rem 1rem rgba(62, 58, 166, 0.25);
+  box-shadow: 0 0.5rem 1rem rgba(62, 58, 168, 0.25);
 }
 
 .respond-btn:active {
@@ -1226,7 +1220,7 @@ watch(
   gap: 1rem;
   padding: 2.5rem 1rem;
   text-align: center;
-  background: #fff;
+  background: var(--color-neutral-light-white);
   border-radius: 1rem;
   border: 1px solid rgba(201, 211, 227, 0.55);
 }
@@ -1237,23 +1231,22 @@ watch(
 }
 
 .requests-empty__text h3 {
-  font-family: 'Poppins', sans-serif;
   font-size: 1.0625rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--color-neutral-dark);
   margin: 0 0 0.375rem;
 }
 
 .requests-empty__text p {
   font-size: 0.875rem;
-  color: #516b90;
+  color: var(--color-neutral-lightest);
   margin: 0;
   max-width: 22rem;
 }
 
 .services-offered {
   padding: 2.5rem 0;
-  background: #fff;
+  background: var(--color-neutral-light-white);
 }
 
 .services-offered__inner {
@@ -1281,7 +1274,7 @@ watch(
   padding: 1.25rem;
   border: 1px solid rgba(201, 211, 227, 0.65);
   border-radius: 0.9rem;
-  background: #fff;
+  background: var(--color-neutral-light-white);
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -1344,17 +1337,15 @@ watch(
 
 .service-card__type-label {
   font-size: 0.6875rem;
-  color: #516b90;
-  font-family: 'Poppins', sans-serif;
+  color: var(--color-neutral-lightest);
   font-weight: 500;
 }
 
 .service-card__name {
   font-size: 1rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--color-neutral-dark);
   margin: 0;
-  font-family: 'Poppins', sans-serif;
 }
 
 .edit-btn {
@@ -1362,11 +1353,10 @@ watch(
   align-items: center;
   gap: 0.75rem;
   padding: 0.4rem 0.85rem;
-  border: 0.125rem solid rgba(62, 58, 166, 0.5);
+  border: 0.125rem solid rgba(62, 58, 168, 0.5);
   border-radius: 0.55rem;
   background: transparent;
-  color: #3e3aa6;
-  font-family: 'Poppins', sans-serif;
+  color: var(--color-primary-medium);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -1380,8 +1370,8 @@ watch(
 
 .edit-btn:hover {
   transform: translateY(-0.1rem);
-  background: rgba(62, 58, 166, 0.06);
-  border-color: #3e3aa6;
+  background: rgba(62, 58, 168, 0.06);
+  border-color: var(--color-primary-medium);
 }
 
 .edit-btn__icon {
@@ -1397,9 +1387,8 @@ watch(
 
 .service-card__sublabel {
   font-size: 0.6875rem;
-  color: #516b90;
+  color: var(--color-neutral-lightest);
   margin: 0;
-  font-family: 'Poppins', sans-serif;
   font-weight: 500;
 }
 
@@ -1416,7 +1405,6 @@ watch(
   border-radius: 5px;
   background: var(--color-primary-lightest);
   color: var(--neutral-dark);
-  font-family: 'Poppins', sans-serif;
   font-size: 0.6875rem;
   font-weight: 500;
   transition: background 220ms ease;
@@ -1432,11 +1420,10 @@ watch(
   gap: 0.5rem;
   align-self: center;
   padding: 0.75rem 1.5rem;
-  border: 2px dashed rgba(62, 58, 166, 0.4);
+  border: 2px dashed rgba(62, 58, 168, 0.4);
   border-radius: 0.75rem;
   background: transparent;
-  color: #3e3aa6;
-  font-family: 'Poppins', sans-serif;
+  color: var(--color-primary-medium);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -1447,8 +1434,8 @@ watch(
 }
 
 .add-specialty-btn:hover {
-  border-color: rgba(62, 58, 166, 0.7);
-  background: rgba(62, 58, 166, 0.04);
+  border-color: rgba(62, 58, 168, 0.7);
+  background: rgba(62, 58, 168, 0.04);
   transform: translateY(-0.1rem);
 }
 
@@ -1538,16 +1525,15 @@ watch(
 }
 
 .portfolio-empty h3 {
-  font-family: 'Poppins', sans-serif;
   font-size: 1.125rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--color-neutral-dark);
   margin: 0;
 }
 
 .portfolio-empty p {
   font-size: 0.875rem;
-  color: #516b90;
+  color: var(--color-neutral-lightest);
   margin: 0;
   max-width: 22rem;
 }
@@ -1559,13 +1545,12 @@ watch(
   padding: 0.75rem 1.75rem;
   border: 2px solid var(--color-primary-darkest);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--color-neutral-light-white);
   color: var(--color-primary-darkest);
-  font-family: 'Poppins', sans-serif;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 0.25rem 0.75rem rgba(62, 58, 166, 0.1);
+  box-shadow: 0 0.25rem 0.75rem rgba(62, 58, 168, 0.1);
   transition:
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 240ms ease,
@@ -1575,9 +1560,9 @@ watch(
 
 .add-work-btn:hover {
   transform: translateY(-0.1rem);
-  background: rgba(62, 58, 166, 0.04);
-  border-color: #3e3aa6;
-  box-shadow: 0 0.5rem 1.25rem rgba(62, 58, 166, 0.15);
+  background: rgba(62, 58, 168, 0.04);
+  border-color: var(--color-primary-medium);
+  box-shadow: 0 0.5rem 1.25rem rgba(62, 58, 168, 0.15);
 }
 
 .add-work-btn__plus {
@@ -1588,7 +1573,7 @@ watch(
 
 .reviews {
   padding: 2.5rem 0;
-  background: #fff;
+  background: var(--color-neutral-light-white);
   overflow-x: hidden;
 }
 

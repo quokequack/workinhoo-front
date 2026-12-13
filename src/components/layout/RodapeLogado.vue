@@ -62,9 +62,8 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   background:
     radial-gradient(circle at top left, rgba(87, 81, 198, 0.12) 0%, transparent 28%),
     radial-gradient(circle at bottom right, rgba(121, 112, 255, 0.08) 0%, transparent 22%),
-    linear-gradient(180deg, #18202c 0%, #161d27 100%);
-  color: #fff;
-  font-family: Poppins, sans-serif;
+    linear-gradient(180deg, #18202c 0%, var(--color-neutral-darkest) 100%);
+  color: var(--color-neutral-light-white);
   position: relative;
   overflow: hidden;
 }
@@ -200,7 +199,7 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
 }
 
 .logged-footer__column a:hover {
-  color: #ffffff;
+  color: var(--color-neutral-light-white);
   transform: translateX(4px);
 }
 
