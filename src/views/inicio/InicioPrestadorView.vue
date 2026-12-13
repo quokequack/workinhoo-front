@@ -314,7 +314,7 @@ watch(
           <div class="received-requests__header pv-reveal">
             <div class="received-requests__heading">
               <h2 class="pv-section-title pv-section-title--left">Solicitações recebidas</h2>
-              <p class="pv-section-subtitle">Veja as pedidas de orçamento enviadas ao seu perfil</p>
+              <p class="pv-section-subtitle">Veja os pedidos de orçamento enviadas ao seu perfil</p>
             </div>
 
             <div class="req-sort" @click.stop>
@@ -434,7 +434,7 @@ watch(
                 </button>
               </div>
 
-              <divider class="service-card__divider" />
+              <hr class="service-card__divider" />
 
               <div class="service-card__subservices">
                 <p class="service-card__sublabel">Serviços oferecidos:</p>
@@ -685,7 +685,9 @@ watch(
 }
 
 .service-card__divider {
-  height: 0.65px;
+  margin: 0;
+  border: 0;
+  height: 1px;
   background: rgba(62, 58, 168, 0.1);
   width: 100%;
 }

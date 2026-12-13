@@ -41,11 +41,11 @@ const prestadorComResumo = computed(() => ({
 
     <PerfilAbas />
 
-    <Transition name="tab-fade" mode="out-in">
-      <router-view v-slot="{ Component }">
+    <router-view v-slot="{ Component }">
+      <Transition name="tab-fade" mode="out-in">
         <component :is="Component" :prestador="prestadorComResumo" />
-      </router-view>
-    </Transition>
+      </Transition>
+    </router-view>
   </main>
 </template>
 
