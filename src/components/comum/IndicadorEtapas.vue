@@ -1,11 +1,13 @@
 <script setup lang="ts">
-defineProps<{ stepAtual: number }>()
-const rotulos = ['Dados pessoais', 'Prestação de serviços']
+defineProps<{
+  stepAtual: number
+  rotulos: string[]
+}>()
 </script>
 
 <template>
   <div class="step-indicador">
-    <template v-for="n in 2" :key="n">
+    <template v-for="n in rotulos.length" :key="n">
       <div class="step-item" :class="{
         'step-ativo': stepAtual === n,
         'step-concluido': stepAtual > n,
@@ -22,7 +24,7 @@ const rotulos = ['Dados pessoais', 'Prestação de serviços']
         </div>
         <span class="step-rotulo">{{ rotulos[n - 1] }}</span>
       </div>
-      <div v-if="n < 2" class="step-linha" :class="{ 'step-linha-concluida': stepAtual > n }" />
+      <div v-if="n < rotulos.length" class="step-linha" :class="{ 'step-linha-concluida': stepAtual > n }" />
     </template>
   </div>
 </template>

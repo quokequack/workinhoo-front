@@ -1,35 +1,45 @@
 <script setup lang="ts">
-defineProps<{
-    aberto: boolean
-    titulo: string
-    subtitulo: string
-    botaoTexto: string
+withDefaults(
+    defineProps<{
+        aberto: boolean
+        titulo: string
+        subtitulo: string
+        botaoTexto: string
+        fechavel?: boolean
+    }>(),
+    { fechavel: false },
+)
+
+const emit = defineEmits<{
+    confirmar: []
+    fechar: []
 }>()
-
-const emit = defineEmits(['fechar'])
-
-function fechar() {
-    emit('fechar')
-}
 </script>
 
 <template>
     <Teleport to="body">
         <Transition name="modal">
-            <div v-if="aberto" class="modal-overlay">
+            <div v-if="aberto" class="modal-overlay" @click.self="fechavel && emit('fechar')">
                 <div class="modal-card" role="dialog" aria-modal="true" :aria-label="titulo">
+
+                    <button v-if="fechavel" class="btn-fechar" type="button" aria-label="Fechar"
+                        @click="emit('fechar')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
 
                     <div class="modal-cabecalho">
                         <div class="icon-wrapper" aria-hidden="true">
-                            <img src="@/assets/icons/success-recover.svg" alt="Ícone de sucesso" width="52"
-                                height="52" />
+                            <img src="@/assets/icons/sucesso.svg" alt="" width="52" height="52" />
                         </div>
                         <h2 class="modal-titulo">{{ titulo }}</h2>
                         <p class="modal-subtitulo">{{ subtitulo }}</p>
                     </div>
 
                     <div class="form-acoes">
-                        <button class="btn-primario btn" type="button" @click="fechar()">
+                        <button class="btn-primario btn" type="button" @click="emit('confirmar')">
                             {{ botaoTexto }}
                         </button>
                     </div>
@@ -67,6 +77,27 @@ function fechar() {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+}
+
+.btn-fechar {
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--color-neutral-medium);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem;
+    border-radius: 6px;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.btn-fechar:hover {
+    color: var(--color-neutral-dark);
+    background: var(--color-neutral-light-light);
 }
 
 .modal-cabecalho {
