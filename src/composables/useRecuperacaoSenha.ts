@@ -1,11 +1,12 @@
 import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { isAxiosError } from 'axios'
 import {
     enviarCodigoRecuperacao,
     validarCodigoRecuperacao,
     alterarSenha
 } from '@/services/recuperacaoSenha'
-import type VerifyCodeModal from '@/components/recover/VerifyCodeModal.vue'
+import type ModalVerificarCodigo from '@/components/recuperar-senha/ModalVerificarCodigo.vue'
 
 export function useRecuperacaoSenha() {
     const router = useRouter()
@@ -20,7 +21,7 @@ export function useRecuperacaoSenha() {
     const modalCodigoAberto = ref(false)
     const modalSucessoAberto = ref(false)
     const carregando = ref(false)
-    const modalRef = ref<InstanceType<typeof VerifyCodeModal> | null>(null)
+    const modalRef = ref<InstanceType<typeof ModalVerificarCodigo> | null>(null)
     const erroEmailServidor = ref('')
     const erroSenhaServidor = ref('')
 
@@ -70,9 +71,9 @@ export function useRecuperacaoSenha() {
         erroSenhaServidor.value = ''
     }
 
-    function extrairMensagemErro(err: any, fallback: string) {
-        const data = err?.response?.data
-        const status = err?.response?.status
+    function extrairMensagemErro(err: unknown, fallback: string) {
+        const data = isAxiosError(err) ? err.response?.data : undefined
+        const status = isAxiosError(err) ? err.response?.status : undefined
         if (typeof data === 'string' && data.trim()) return data.trim()
         const msg = data?.message
         if (typeof msg === 'string' && msg.trim()) return msg.trim()
@@ -84,7 +85,7 @@ export function useRecuperacaoSenha() {
             }
             return fallback
         }
-        if (typeof err?.message === 'string' && err.message.trim()) return err.message.trim()
+        if (err instanceof Error && err.message.trim()) return err.message.trim()
         return fallback
     }
 
@@ -100,7 +101,7 @@ export function useRecuperacaoSenha() {
                 modalRef.value?.limparEstado()
                 modalRef.value?.toastReenviado('Código enviado para e-mail cadastrado.')
             }, 0)
-        } catch (err: any) {
+        } catch (err: unknown) {
             agitar()
             modalCodigoAberto.value = false
             erroEmailServidor.value = extrairMensagemErro(err, 'Não foi possível enviar o código.')
@@ -123,7 +124,7 @@ export function useRecuperacaoSenha() {
                 resetarEstado()
                 stepAtual.value = 2
             }, 450)
-        } catch (err: any) {
+        } catch (err: unknown) {
             const msg = extrairMensagemErro(err, 'O código informado é inválido ou expirou.')
             setTimeout(() => { modalRef.value?.toastErro(msg) }, 0)
         } finally {
@@ -137,7 +138,7 @@ export function useRecuperacaoSenha() {
             carregando.value = true
             await enviarCodigoRecuperacao(form.email)
             modalRef.value?.toastReenviado('Código reenviado para seu email.')
-        } catch (err: any) {
+        } catch (err: unknown) {
             modalRef.value?.toastErro(extrairMensagemErro(err, 'Não foi possível reenviar o código. Tente novamente.'))
         } finally {
             carregando.value = false
@@ -152,7 +153,7 @@ export function useRecuperacaoSenha() {
             carregando.value = true
             await alterarSenha(form.senha)
             modalSucessoAberto.value = true
-        } catch (err: any) {
+        } catch (err: unknown) {
             agitar()
             erroSenhaServidor.value = extrairMensagemErro(err, 'Não foi possível redefinir a senha. Tente novamente.')
         } finally {
@@ -166,7 +167,7 @@ export function useRecuperacaoSenha() {
     }
 
     function irParaLogin() {
-        router.push('/entrar')
+        router.push({ name: 'entrar' })
     }
 
     return {
