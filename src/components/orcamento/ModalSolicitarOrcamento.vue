@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, nextTick, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Prestador } from '@/types/prestador'
 import ModalSucesso from '@/components/comum/ModalSucesso.vue'
 import ModalBase from '@/components/comum/ModalBase.vue'
+import SelectCustomizado from '@/components/comum/SelectCustomizado.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -20,29 +21,23 @@ const emit = defineEmits<{
   enviado: []
 }>()
 
+const HORARIOS = ['Manhã', 'Tarde', 'Noite']
+
 const servicoSelecionado = ref('')
 const bairroSelecionado = ref('')
 const cidadeSelecionada = ref('')
 const descricao = ref('')
 const horarios = ref<string[]>([])
 const arquivos = ref<File[]>([])
-
-const fileInputRef = ref<HTMLInputElement | null>(null)
-
-const servicoMenuOpen = ref(false)
-const bairroMenuOpen = ref(false)
-const cidadeMenuOpen = ref(false)
-
-const todosServicos = computed(() => props.prestador.especialidades.map((e) => e.nome))
-
 const modalSucessoAberto = ref(false)
 
-const bairrosDisponiveis = computed(() => props.prestador.area.bairros)
-const cidadesDisponiveis = computed(() => [props.prestador.area.cidade])
+const inputArquivos = ref<HTMLInputElement | null>(null)
 
-const servicoLabel = computed(() => servicoSelecionado.value || 'Selecione o serviço')
-const bairroLabel = computed(() => bairroSelecionado.value || 'Bairro')
-const cidadeLabel = computed(() => cidadeSelecionada.value || 'Cidade')
+const paraOpcoes = (valores: string[]) => valores.map((valor) => ({ value: valor, label: valor }))
+
+const opcoesServico = computed(() => paraOpcoes(props.prestador.especialidades.map((e) => e.nome)))
+const opcoesBairro = computed(() => paraOpcoes(props.prestador.area.bairros))
+const opcoesCidade = computed(() => paraOpcoes([props.prestador.area.cidade]))
 
 const podeEnviar = computed(
   () =>
@@ -52,101 +47,6 @@ const podeEnviar = computed(
     horarios.value.length > 0,
 )
 
-function resetarEstado() {
-  servicoSelecionado.value = ''
-  bairroSelecionado.value = ''
-  cidadeSelecionada.value = ''
-  descricao.value = ''
-  horarios.value = []
-  arquivos.value = []
-  closeDropdowns()
-
-  if (fileInputRef.value) {
-    fileInputRef.value.value = ''
-  }
-}
-
-watch(
-  () => props.aberto,
-  (aberto) => {
-    if (aberto) {
-      servicoSelecionado.value = props.servicoInicial
-    } else {
-      resetarEstado()
-    }
-  },
-  { immediate: true },
-)
-
-function closeDropdowns() {
-  servicoMenuOpen.value = false
-  bairroMenuOpen.value = false
-  cidadeMenuOpen.value = false
-}
-
-function toggleServicoMenu() {
-  const next = !servicoMenuOpen.value
-  closeDropdowns()
-  servicoMenuOpen.value = next
-}
-
-function toggleBairroMenu() {
-  const next = !bairroMenuOpen.value
-  closeDropdowns()
-  bairroMenuOpen.value = next
-}
-
-function toggleCidadeMenu() {
-  const next = !cidadeMenuOpen.value
-  closeDropdowns()
-  cidadeMenuOpen.value = next
-}
-
-function selecionarServico(servico: string) {
-  servicoSelecionado.value = servico
-  servicoMenuOpen.value = false
-}
-
-function selecionarBairro(bairro: string) {
-  bairroSelecionado.value = bairro
-  bairroMenuOpen.value = false
-}
-
-function selecionarCidade(cidade: string) {
-  cidadeSelecionada.value = cidade
-  cidadeMenuOpen.value = false
-}
-
-function toggleHorario(h: string) {
-  const idx = horarios.value.indexOf(h)
-  if (idx >= 0) horarios.value.splice(idx, 1)
-  else horarios.value.push(h)
-}
-
-function abrirSeletorArquivos() {
-  closeDropdowns()
-  fileInputRef.value?.click()
-}
-
-function onArquivos(e: Event) {
-  const input = e.target as HTMLInputElement
-  const novosArquivos = Array.from(input.files || [])
-
-  if (!novosArquivos.length) return
-
-  arquivos.value = [...arquivos.value, ...novosArquivos]
-
-  nextTick(() => {
-    if (fileInputRef.value) {
-      fileInputRef.value.value = ''
-    }
-  })
-}
-
-function removerArquivo(i: number) {
-  arquivos.value.splice(i, 1)
-}
-
 function resetarFormulario() {
   servicoSelecionado.value = ''
   bairroSelecionado.value = ''
@@ -154,23 +54,38 @@ function resetarFormulario() {
   descricao.value = ''
   horarios.value = []
   arquivos.value = []
-  closeDropdowns()
+  if (inputArquivos.value) inputArquivos.value.value = ''
 }
 
-function abrirModalSucesso() {
-  modalSucessoAberto.value = true
+watch(
+  () => props.aberto,
+  (aberto) => {
+    if (aberto) servicoSelecionado.value = props.servicoInicial
+    else resetarFormulario()
+  },
+  { immediate: true },
+)
+
+function alternarHorario(horario: string) {
+  const indice = horarios.value.indexOf(horario)
+  if (indice >= 0) horarios.value.splice(indice, 1)
+  else horarios.value.push(horario)
 }
 
-function fecharModalSucesso() {
-  modalSucessoAberto.value = false
+function aoEscolherArquivos(evento: Event) {
+  const input = evento.target as HTMLInputElement
+  arquivos.value = [...arquivos.value, ...Array.from(input.files ?? [])]
+  input.value = ''
+}
+
+function removerArquivo(indice: number) {
+  arquivos.value.splice(indice, 1)
 }
 
 function enviar() {
-  closeDropdowns()
   emit('fechar')
   emit('enviado')
-  resetarFormulario()
-  abrirModalSucesso()
+  modalSucessoAberto.value = true
 }
 </script>
 
@@ -181,7 +96,7 @@ function enviar() {
     largura="41.25rem"
     @fechar="emit('fechar')"
   >
-    <div class="modal-solicitar" @click="closeDropdowns">
+    <div class="modal-solicitar">
       <div class="modal-cabecalho">
         <h2 class="modal-titulo">Solicitar orçamento para</h2>
       </div>
@@ -218,156 +133,28 @@ function enviar() {
 
       <div class="modal-corpo">
         <div class="form-row">
-          <div class="form-group form-group--wide" :class="{ 'is-open': servicoMenuOpen }">
+          <div class="form-group form-group--wide">
             <label class="form-label">Serviço desejado</label>
-
-            <div
-              class="sort-dropdown sort-dropdown--servico"
-              :class="{ 'is-open': servicoMenuOpen }"
-              @click.stop
-            >
-              <button
-                class="sort-select form-select-trigger"
-                type="button"
-                :aria-expanded="servicoMenuOpen"
-                aria-haspopup="menu"
-                @click="toggleServicoMenu"
-              >
-                <span class="sort-select__label">{{ servicoLabel }}</span>
-                <svg
-                  class="sort-select__icon"
-                  :class="{ 'is-open': servicoMenuOpen }"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                >
-                  <path
-                    d="M2 4l4 4 4-4"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </button>
-
-              <transition name="servico-menu">
-                <div
-                  v-show="servicoMenuOpen"
-                  class="sort-menu form-sort-menu form-sort-menu--servico"
-                  role="menu"
-                >
-                  <button
-                    v-for="s in todosServicos"
-                    :key="s"
-                    class="sort-menu__item"
-                    :class="{ active: servicoSelecionado === s }"
-                    type="button"
-                    role="menuitem"
-                    @click="selecionarServico(s)"
-                  >
-                    <span>{{ s }}</span>
-                    <span v-if="servicoSelecionado === s" class="sort-menu__check">•</span>
-                  </button>
-                </div>
-              </transition>
-            </div>
+            <SelectCustomizado
+              v-model="servicoSelecionado"
+              :opcoes="opcoesServico"
+              placeholder="Selecione o serviço"
+            />
           </div>
 
           <div class="form-group form-group--local">
             <label class="form-label">Local do atendimento</label>
-
             <div class="local-row">
-              <div class="sort-dropdown" :class="{ 'is-open': bairroMenuOpen }" @click.stop>
-                <button
-                  class="sort-select form-select-trigger"
-                  type="button"
-                  :aria-expanded="bairroMenuOpen"
-                  aria-haspopup="menu"
-                  @click="toggleBairroMenu"
-                >
-                  <span class="sort-select__label">{{ bairroLabel }}</span>
-                  <svg
-                    class="sort-select__icon"
-                    :class="{ 'is-open': bairroMenuOpen }"
-                    width="12"
-                    height="12"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                  >
-                    <path
-                      d="M2 4l4 4 4-4"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                </button>
-
-                <transition name="sort-menu">
-                  <div v-if="bairroMenuOpen" class="sort-menu form-sort-menu" role="menu">
-                    <button
-                      v-for="b in bairrosDisponiveis"
-                      :key="b"
-                      class="sort-menu__item"
-                      :class="{ active: bairroSelecionado === b }"
-                      type="button"
-                      role="menuitem"
-                      @click="selecionarBairro(b)"
-                    >
-                      <span>{{ b }}</span>
-                      <span v-if="bairroSelecionado === b" class="sort-menu__check">•</span>
-                    </button>
-                  </div>
-                </transition>
-              </div>
-
-              <div class="sort-dropdown" :class="{ 'is-open': cidadeMenuOpen }" @click.stop>
-                <button
-                  class="sort-select form-select-trigger"
-                  type="button"
-                  :aria-expanded="cidadeMenuOpen"
-                  aria-haspopup="menu"
-                  @click="toggleCidadeMenu"
-                >
-                  <span class="sort-select__label">{{ cidadeLabel }}</span>
-                  <svg
-                    class="sort-select__icon"
-                    :class="{ 'is-open': cidadeMenuOpen }"
-                    width="12"
-                    height="12"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                  >
-                    <path
-                      d="M2 4l4 4 4-4"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                </button>
-
-                <transition name="sort-menu">
-                  <div v-if="cidadeMenuOpen" class="sort-menu form-sort-menu" role="menu">
-                    <button
-                      v-for="cidade in cidadesDisponiveis"
-                      :key="cidade"
-                      class="sort-menu__item"
-                      :class="{ active: cidadeSelecionada === cidade }"
-                      type="button"
-                      role="menuitem"
-                      @click="selecionarCidade(cidade)"
-                    >
-                      <span>{{ cidade }}</span>
-                      <span v-if="cidadeSelecionada === cidade" class="sort-menu__check">•</span>
-                    </button>
-                  </div>
-                </transition>
-              </div>
+              <SelectCustomizado
+                v-model="bairroSelecionado"
+                :opcoes="opcoesBairro"
+                placeholder="Bairro"
+              />
+              <SelectCustomizado
+                v-model="cidadeSelecionada"
+                :opcoes="opcoesCidade"
+                placeholder="Cidade"
+              />
             </div>
           </div>
         </div>
@@ -393,27 +180,25 @@ function enviar() {
           <label class="form-label">Faixa de horário desejada</label>
           <div class="horario-chips">
             <button
-              v-for="h in ['Manhã', 'Tarde', 'Noite']"
+              v-for="h in HORARIOS"
               :key="h"
               type="button"
               class="horario-chip"
               :class="{ active: horarios.includes(h) }"
-              @click="toggleHorario(h)"
+              @click="alternarHorario(h)"
             >
               {{ h }}
             </button>
           </div>
         </div>
 
-        <div class="upload-area" @click.stop>
+        <div class="upload-area">
           <input
-            ref="fileInputRef"
-            id="file-input"
+            ref="inputArquivos"
             type="file"
             multiple
             class="file-input-hidden"
-            @change="onArquivos"
-            @click.stop
+            @change="aoEscolherArquivos"
           />
 
           <div class="upload-label">
@@ -424,7 +209,7 @@ function enviar() {
               <span class="rotulo-opcional">(opcional)</span>
             </span>
 
-            <button type="button" class="upload-btn-label" @click.stop="abrirSeletorArquivos">
+            <button type="button" class="upload-btn-label" @click="inputArquivos?.click()">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <path
                   d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"
@@ -441,7 +226,7 @@ function enviar() {
           <div v-if="arquivos.length" class="file-list">
             <div v-for="(f, i) in arquivos" :key="`${f.name}-${i}`" class="file-item">
               <span class="file-name">{{ f.name }}</span>
-              <button type="button" class="file-remove" @click.stop="removerArquivo(i)">×</button>
+              <button type="button" class="file-remove" @click="removerArquivo(i)">×</button>
             </div>
           </div>
         </div>
@@ -461,7 +246,7 @@ function enviar() {
     titulo="Solicitação enviada!"
     subtitulo="Seu pedido de orçamento foi enviado para o prestador. Aguarde o retorno com um orçamento."
     botao-texto="Fechar"
-    @confirmar="fecharModalSucesso"
+    @confirmar="modalSucessoAberto = false"
   />
 </template>
 
@@ -589,10 +374,6 @@ function enviar() {
 .form-group--local,
 .local-row {
   position: relative;
-}
-
-.form-group--wide.is-open {
-  z-index: 130;
 }
 
 .form-label {
@@ -850,166 +631,6 @@ function enviar() {
   transform: scale(1.06);
 }
 
-.sort-dropdown {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-}
-
-.sort-dropdown.is-open {
-  z-index: 80;
-}
-
-.sort-dropdown--servico {
-  min-width: 0;
-  width: 100%;
-}
-
-.sort-select {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.form-select-trigger {
-  width: 100%;
-  min-height: 2.625rem;
-  justify-content: space-between;
-  padding: 0 0.875rem;
-  border-radius: 0.875rem;
-  background: var(--color-neutral-light-white);
-  border: 0.0625rem solid var(--color-neutral-light-light);
-  color: var(--color-neutral-dark);
-  font-size: 0.82rem;
-  font-weight: 500;
-  box-shadow: 0 0.0625rem 0.1875rem rgba(22, 29, 39, 0.06);
-  cursor: pointer;
-  transition:
-    border-color 0.18s ease,
-    background 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.form-select-trigger:hover {
-  border-color: var(--color-primary-lightest);
-  background: var(--color-neutral-light-lightest);
-  transform: translateY(-0.0625rem);
-  box-shadow: 0 0.75rem 1.5rem rgba(22, 29, 39, 0.06);
-}
-
-.sort-select__label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sort-dropdown--servico .sort-select__label {
-  max-width: 100%;
-}
-
-.sort-select__icon {
-  flex-shrink: 0;
-  transition: transform 0.18s ease;
-}
-
-.sort-select__icon.is-open {
-  transform: rotate(180deg);
-}
-
-.sort-menu {
-  position: absolute;
-}
-
-.form-sort-menu {
-  top: calc(100% + 0.5rem);
-  right: 0;
-  left: 0;
-  min-width: 100%;
-  max-height: 13.75rem;
-  overflow-y: auto;
-  padding: 0.5rem;
-  background: var(--color-neutral-light-white);
-  border: 0.0625rem solid var(--color-neutral-light-light);
-  border-radius: 0.875rem;
-  box-shadow: 0 1.125rem 2.125rem rgba(22, 29, 39, 0.12);
-  z-index: 120;
-}
-
-.form-sort-menu--servico {
-  left: 0;
-  right: 0;
-  width: 100%;
-  transform-origin: top center;
-  will-change: opacity, transform;
-  backface-visibility: hidden;
-}
-
-.sort-menu__item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-  border: 0;
-  border-radius: 0.625rem;
-  background: transparent;
-  color: var(--color-neutral-dark);
-  font-size: 0.82rem;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background 0.18s ease,
-    color 0.18s ease,
-    transform 0.18s ease;
-}
-
-.sort-menu__item:hover {
-  background: var(--color-neutral-light-lightest);
-  transform: translateX(0.0625rem);
-}
-
-.sort-menu__item.active {
-  background: color-mix(in srgb, var(--color-primary-lightest) 35%, white);
-  color: var(--color-primary-dark);
-  font-weight: 600;
-}
-
-.sort-menu__check {
-  font-size: 1.125rem;
-  line-height: 1;
-  color: var(--color-primary-medium);
-}
-
-.sort-menu-enter-active,
-.sort-menu-leave-active {
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
-  transform-origin: top center;
-}
-
-.sort-menu-enter-from,
-.sort-menu-leave-to {
-  opacity: 0;
-  transform: translateY(-0.375rem) scale(0.98);
-}
-
-.servico-menu-enter-active,
-.servico-menu-leave-active {
-  transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
-}
-
-.servico-menu-enter-from,
-.servico-menu-leave-to {
-  opacity: 0;
-  transform: translateY(-0.25rem);
-}
-
 .servico-menu-enter-to,
 .servico-menu-leave-from {
   opacity: 1;
@@ -1035,19 +656,6 @@ function enviar() {
 
   .prestador-info {
     align-items: center;
-  }
-
-  .sort-dropdown--servico .form-sort-menu {
-    top: calc(100% + 0.375rem);
-    left: 0;
-    right: 0;
-    width: 100%;
-    max-height: 11rem;
-    overflow-y: auto;
-  }
-
-  .sort-dropdown--servico .sort-select__label {
-    max-width: 100%;
   }
 }
 
@@ -1081,20 +689,6 @@ function enviar() {
   .form-textarea {
     min-height: 6.5rem;
   }
-
-  .sort-dropdown--servico {
-    width: 100%;
-  }
-
-  .sort-dropdown--servico .form-sort-menu {
-    max-height: 10rem;
-    padding: 0.375rem;
-    border-radius: 0.75rem;
-  }
-
-  .sort-dropdown--servico .sort-menu__item {
-    padding: 0.625rem 0.6875rem;
-  }
 }
 
 @media (max-width: 30rem) {
@@ -1110,9 +704,7 @@ function enviar() {
   .horario-chip,
   .upload-btn-label,
   .bairro-tag,
-  .sort-menu__item,
   .form-label,
-  .form-select-trigger,
   .form-textarea,
   .char-count {
     font-size: 0.78rem;
@@ -1128,8 +720,6 @@ function enviar() {
   .upload-btn-label,
   .file-item,
   .file-remove,
-  .form-select-trigger,
-  .sort-menu__item,
   .form-textarea {
     animation: none !important;
     transition: none !important;
