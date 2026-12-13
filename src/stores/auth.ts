@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import api from '@/services/api'
+import { buscarUsuarioLogado, sair } from '@/services/autenticacao'
 
 export interface AuthUser {
     uuid: string
@@ -31,8 +31,7 @@ export const useAuthStore = defineStore('auth', {
             this.loading = true
 
             try {
-                const { data } = await api.get<AuthUser>('api/auth/me')
-                this.user = data
+                this.user = await buscarUsuarioLogado()
             } catch {
                 this.user = null
             } finally {
@@ -49,8 +48,7 @@ export const useAuthStore = defineStore('auth', {
 
         async logout() {
             try {
-                await api.get('/sanctum/csrf-cookie')
-                await api.post('api/auth/logout')
+                await sair()
             } finally {
                 this.user = null
                 this.initialized = true
