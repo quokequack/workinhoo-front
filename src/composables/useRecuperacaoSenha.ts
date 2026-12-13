@@ -6,7 +6,13 @@ import {
     validarCodigoRecuperacao,
     alterarSenha
 } from '@/services/recuperacaoSenha'
-import type ModalVerificarCodigo from '@/components/recuperar-senha/ModalVerificarCodigo.vue'
+
+interface ModalCodigo {
+    toastSucesso: (mensagem: string) => void
+    toastErro: (mensagem: string) => void
+    toastReenviado: (mensagem: string) => void
+    limparEstado: () => void
+}
 
 export function useRecuperacaoSenha() {
     const router = useRouter()
@@ -21,7 +27,7 @@ export function useRecuperacaoSenha() {
     const modalCodigoAberto = ref(false)
     const modalSucessoAberto = ref(false)
     const carregando = ref(false)
-    const modalRef = ref<InstanceType<typeof ModalVerificarCodigo> | null>(null)
+    const modalRef = ref<ModalCodigo | null>(null)
     const erroEmailServidor = ref('')
     const erroSenhaServidor = ref('')
 
