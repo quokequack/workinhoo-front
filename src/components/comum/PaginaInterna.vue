@@ -185,7 +185,7 @@ withDefaults(
 
 .pagina-interna__titulo :slotted(em) {
   font-style: normal;
-  color: var(--color-primary-lightest);
+  color: var(--color-warning-light);
 }
 
 .pagina-interna__subtitulo {

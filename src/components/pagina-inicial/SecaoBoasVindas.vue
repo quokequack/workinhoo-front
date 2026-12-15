@@ -177,14 +177,7 @@ const garantias = ['Orçamento sem custo', 'Profissionais avaliados', 'Contato d
 }
 
 .hero__destaque {
-  background: linear-gradient(
-    90deg,
-    var(--color-warning-light) 0%,
-    var(--color-secondary-lightest) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-warning-light);
 }
 
 .hero p {

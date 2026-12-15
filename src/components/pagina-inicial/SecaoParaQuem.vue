@@ -216,7 +216,7 @@ const publicos = [
 }
 
 .publico--prestador h3 strong {
-  color: var(--color-secondary-lightest);
+  color: var(--color-warning-light);
 }
 
 .publico p {

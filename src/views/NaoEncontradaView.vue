@@ -408,7 +408,7 @@ function voltar() {
 
 .erro__titulo em {
   font-style: normal;
-  color: var(--color-primary-lightest);
+  color: var(--color-warning-light);
 }
 
 .erro__texto {

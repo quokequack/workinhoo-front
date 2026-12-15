@@ -147,14 +147,7 @@ const beneficios = [
 
 .provider-cta__highlight {
   display: block;
-  background: linear-gradient(
-    90deg,
-    var(--color-secondary-lightest),
-    var(--color-primary-lightest)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-warning-light);
 }
 
 .provider-cta__subtitle {
