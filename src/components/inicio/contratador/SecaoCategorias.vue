@@ -147,9 +147,7 @@ onMounted(async () => {
   height: 3.5rem;
   border-radius: 0.9rem;
   background: color-mix(in srgb, var(--color-primary-lightest) 35%, white);
-  transition:
-    background 280ms ease,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background 280ms ease;
 }
 
 .categoria__icone img {
@@ -160,7 +158,6 @@ onMounted(async () => {
 }
 
 .categoria:hover .categoria__icone {
-  transform: scale(1.05) rotate(-3deg);
   background: linear-gradient(140deg, var(--color-primary-medium), var(--color-primary-darkest));
 }
 
