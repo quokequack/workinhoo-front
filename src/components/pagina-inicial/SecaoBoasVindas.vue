@@ -8,7 +8,6 @@ const garantias = ['Orçamento sem custo', 'Profissionais avaliados', 'Contato d
   <section class="hero">
     <span class="hero__brilho hero__brilho--um" aria-hidden="true"></span>
     <span class="hero__brilho hero__brilho--dois" aria-hidden="true"></span>
-    <span class="hero__grade" aria-hidden="true"></span>
 
     <div class="hero__texto">
       <span class="hero__selo hero__entrada">
@@ -138,18 +137,6 @@ const garantias = ['Orçamento sem custo', 'Profissionais avaliados', 'Contato d
   width: 26rem;
   height: 26rem;
   background: rgba(93, 213, 173, 0.25);
-}
-
-.hero__grade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 3rem 3rem;
-  mask-image: radial-gradient(ellipse at 25% 45%, black 0%, transparent 70%);
-  pointer-events: none;
 }
 
 .hero__texto {

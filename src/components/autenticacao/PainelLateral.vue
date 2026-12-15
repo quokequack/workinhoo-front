@@ -21,7 +21,6 @@ defineProps<{
   <aside class="sidebar">
     <span class="sidebar-brilho sidebar-brilho--um" aria-hidden="true"></span>
     <span class="sidebar-brilho sidebar-brilho--dois" aria-hidden="true"></span>
-    <span class="sidebar-grade" aria-hidden="true"></span>
 
     <header class="sidebar-cabecalho">
       <router-link :to="btnTo" class="btn-acao" :class="{ 'btn-acao--animate': btnAnimate }">
@@ -119,18 +118,6 @@ defineProps<{
   width: 20rem;
   height: 20rem;
   background: rgba(93, 213, 173, 0.22);
-}
-
-.sidebar-grade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 2.5rem 2.5rem;
-  mask-image: radial-gradient(ellipse at 50% 55%, black 0%, transparent 70%);
-  pointer-events: none;
 }
 
 .sidebar-marca {

@@ -28,7 +28,6 @@ const beneficios = [
     <div class="provider-cta reveal">
       <span class="provider-cta__brilho provider-cta__brilho--um" aria-hidden="true"></span>
       <span class="provider-cta__brilho provider-cta__brilho--dois" aria-hidden="true"></span>
-      <span class="provider-cta__grade" aria-hidden="true"></span>
 
       <div class="provider-cta__heading">
         <span class="provider-cta__eyebrow">Para profissionais</span>
@@ -117,18 +116,6 @@ const beneficios = [
   width: 22rem;
   height: 22rem;
   background: rgba(93, 213, 173, 0.22);
-}
-
-.provider-cta__grade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 2.5rem 2.5rem;
-  mask-image: radial-gradient(ellipse at 30% 40%, black 0%, transparent 70%);
-  pointer-events: none;
 }
 
 .provider-cta__heading {
