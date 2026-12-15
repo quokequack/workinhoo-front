@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
 .carrossel {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1.25rem;
   width: 100%;
   min-width: 0;
 }
@@ -241,8 +241,8 @@ onBeforeUnmount(() => {
 .carrossel__trilho {
   display: flex;
   gap: 1rem;
-  margin: -0.75rem -0.5rem;
-  padding: 0.75rem 0.5rem 1.25rem;
+  margin: -1.5rem -1.5rem -4rem;
+  padding: 1.5rem 1.5rem 4rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -340,6 +340,8 @@ onBeforeUnmount(() => {
 }
 
 .carrossel__pontos {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: center;
   gap: 0.4rem;

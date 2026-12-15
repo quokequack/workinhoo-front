@@ -250,6 +250,8 @@ onMounted(async () => {
 }
 
 .ver-todas {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   align-self: center;

@@ -178,8 +178,8 @@ onBeforeUnmount(() => {
 .esteira {
   position: relative;
   width: 100%;
-  margin: -0.75rem 0;
-  padding: 0.75rem 0 1.25rem;
+  margin: -1.5rem 0 -4rem;
+  padding: 1.5rem 0 4rem;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(
     90deg,
