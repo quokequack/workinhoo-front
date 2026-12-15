@@ -1,13 +1,21 @@
+export interface ServicoOferecido {
+  nome: string
+  preco: number | null
+}
+
 export interface Especialidade {
   id: number
   nome: string
-  servicos: string[]
-  precoBase: number
+  precoBase: number | null
+  servicos: ServicoOferecido[]
 }
 
 export interface AreaAtendida {
+  cidadeId: number
   cidade: string
   estado: string
+  atendeCidadeToda: boolean
+  bairroIds: number[]
   bairros: string[]
 }
 
@@ -18,6 +26,7 @@ export interface Avaliacao {
   autor: string
   avatarUrl: string
   data: string
+  tags?: string[]
 }
 
 export interface PortfolioItem {
@@ -30,8 +39,21 @@ export interface PortfolioItem {
   categorias: string[]
 }
 
+export interface PrecosReferencia {
+  hora: number | null
+  diaria: number | null
+  quinzena: number | null
+  mes: number | null
+}
+
+export interface Localizacao {
+  latitude: number
+  longitude: number
+}
+
 export interface Prestador {
   id: number
+  usuarioUuid: string
   nome: string
   roles: string[]
   nota: number
@@ -43,6 +65,29 @@ export interface Prestador {
   especialidades: Especialidade[]
   portfolio: PortfolioItem[]
   avaliacoes: Avaliacao[]
+  precosReferencia: PrecosReferencia
+  formasPagamento: string[]
+  extras: ServicoOferecido[]
+  localizacao: Localizacao | null
+  servicosConcluidos: number
+  membroDesde: string
+}
+
+export interface PrestadorResumo {
+  id: number
+  nome: string
+  foto: string
+  profissao: string
+  especialidades: string[]
+  nota: number
+  totalAvaliacoes: number
+  cidade: string
+  estado: string
+  bairrosAtendidos: number
+  atendeCidadeToda: boolean
+  precoBase: number | null
+  servicosConcluidos: number
+  distanciaKm: number | null
 }
 
 export interface BarraRating {
