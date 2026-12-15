@@ -7,6 +7,7 @@ import SecaoSolicitacoesRecebidas from '@/components/inicio/prestador/SecaoSolic
 import SecaoServicos from '@/components/inicio/prestador/SecaoServicos.vue'
 import SecaoPortfolio from '@/components/inicio/prestador/SecaoPortfolio.vue'
 import SecaoAvaliacoes from '@/components/inicio/prestador/SecaoAvaliacoes.vue'
+import EsqueletoCarregando from '@/components/comum/EsqueletoCarregando.vue'
 import { buscarMeuPerfilProfissional } from '@/services/perfil'
 import { listarSolicitacoes } from '@/services/solicitacoes'
 import { useAoAlterarDados } from '@/composables/useAoAlterarDados'
@@ -18,6 +19,7 @@ import especialidadesIcon from '@/assets/icons/especialidades-hero.svg'
 
 const perfil = ref<Prestador | null>(null)
 const recebidas = ref<Solicitacao[]>([])
+const carregado = ref(false)
 
 async function carregar() {
   const [dadosPerfil, solicitacoes] = await Promise.allSettled([
@@ -26,6 +28,7 @@ async function carregar() {
   ])
   if (dadosPerfil.status === 'fulfilled') perfil.value = dadosPerfil.value
   if (solicitacoes.status === 'fulfilled') recebidas.value = solicitacoes.value
+  carregado.value = true
 }
 
 onMounted(carregar)
@@ -75,21 +78,36 @@ function aoResponder(atualizada: Solicitacao) {
       </ul>
     </HeroInicio>
 
-    <SecaoNumeros
-      :recebidas="recebidas.length"
-      :nota="perfil?.nota ?? 0"
-      :total-avaliacoes="perfil?.totalAvaliacoes ?? 0"
-      :portfolio="perfil?.portfolio.length ?? 0"
-      :especialidades="perfil?.especialidades.length ?? 0"
-    />
-    <SecaoSolicitacoesRecebidas :solicitacoes="recebidas" @respondida="aoResponder" />
-    <SecaoServicos :especialidades="perfil?.especialidades ?? []" />
-    <SecaoPortfolio :itens="perfil?.portfolio ?? []" />
-    <SecaoAvaliacoes :avaliacoes="perfil?.avaliacoes ?? []" />
+    <div v-if="!carregado" class="carregando-inicio">
+      <EsqueletoCarregando :linhas="5" altura="9rem" :colunas="5" />
+      <EsqueletoCarregando :linhas="3" altura="6rem" />
+    </div>
+
+    <template v-else>
+      <SecaoNumeros
+        :recebidas="recebidas.length"
+        :nota="perfil?.nota ?? 0"
+        :total-avaliacoes="perfil?.totalAvaliacoes ?? 0"
+        :portfolio="perfil?.portfolio.length ?? 0"
+        :especialidades="perfil?.especialidades.length ?? 0"
+      />
+      <SecaoSolicitacoesRecebidas :solicitacoes="recebidas" @respondida="aoResponder" />
+      <SecaoServicos :especialidades="perfil?.especialidades ?? []" />
+      <SecaoPortfolio :itens="perfil?.portfolio ?? []" />
+      <SecaoAvaliacoes :avaliacoes="perfil?.avaliacoes ?? []" />
+    </template>
   </LayoutLogado>
 </template>
 
 <style scoped>
+.carregando-inicio {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: min(90%, var(--largura-conteudo));
+  margin: 2.5rem auto;
+}
+
 .hero-indicadores {
   list-style: none;
   padding: 0;
