@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
-import CarrosselHorizontal from '@/components/comum/CarrosselHorizontal.vue'
+import EsteiraInfinita from '@/components/comum/EsteiraInfinita.vue'
 import { listarCategorias } from '@/services/catalogo'
 import { pluralizar } from '@/utils/formatos'
 import type { CategoriaServico } from '@/types/catalogo'
@@ -32,12 +32,7 @@ onMounted(async () => {
       <span v-for="n in 5" :key="n"></span>
     </div>
 
-    <CarrosselHorizontal
-      v-else
-      class="reveal reveal--delay-1"
-      rotulo="Categorias de serviços"
-      largura-item="14.5rem"
-    >
+    <EsteiraInfinita v-else class="reveal reveal--delay-1" rotulo="Categorias de serviços" larga>
       <RouterLink
         v-for="(categoria, i) in categorias"
         :key="categoria.slug"
@@ -71,7 +66,7 @@ onMounted(async () => {
           </span>
         </span>
       </RouterLink>
-    </CarrosselHorizontal>
+    </EsteiraInfinita>
 
     <RouterLink :to="{ name: 'categorias' }" class="ver-todas reveal reveal--delay-2">
       Ver todas as categorias
@@ -92,6 +87,8 @@ onMounted(async () => {
 .categoria {
   position: relative;
   display: flex;
+  flex: 0 0 14.5rem;
+  width: 14.5rem;
   flex-direction: column;
   gap: 1rem;
   min-height: 15rem;
