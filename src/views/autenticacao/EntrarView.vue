@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import LayoutAutenticacao from '@/components/autenticacao/LayoutAutenticacao.vue'
 import CampoSenha from '@/components/comum/CampoSenha.vue'
@@ -9,6 +9,29 @@ import { isAxiosError } from 'axios'
 import { entrar } from '@/services/autenticacao'
 
 const router = useRouter()
+const route = useRoute()
+const apiSimulada = import.meta.env.VITE_API_SIMULADA === 'true'
+
+const contasDemo = [
+  {
+    email: 'rafaela@workinhoo.com',
+    nome: 'Rafaela Pereira',
+    papel: 'Prestadora',
+    descricao: 'Nutricionista e personal trainer',
+  },
+  {
+    email: 'carla@workinhoo.com',
+    nome: 'Carla Mendes',
+    papel: 'Contratante',
+    descricao: 'Busca e contrata serviços',
+  },
+] as const
+
+function entrarComDemo(email: string) {
+  form.email = email
+  form.senha = 'Senha@123'
+  handleEntrar()
+}
 const authStore = useAuthStore()
 
 const form = reactive({ email: '', senha: '' })
@@ -41,7 +64,12 @@ async function handleEntrar() {
 
     await authStore.fetchMe()
 
-    router.push({ name: 'inicio' })
+    const destino = route.query.redirect
+    if (typeof destino === 'string' && destino.startsWith('/') && !destino.startsWith('//')) {
+      router.push(destino)
+    } else {
+      router.push({ name: 'inicio' })
+    }
   } catch (err: unknown) {
     const status = isAxiosError(err) ? err.response?.status : undefined
     if (isAxiosError(err) && status === 422) {
@@ -78,6 +106,28 @@ async function handleEntrar() {
       <div class="form-cabecalho">
         <h1 class="form-titulo">Acesse sua conta</h1>
       </div>
+
+      <section v-if="apiSimulada" class="demo" aria-labelledby="demo-titulo">
+        <div class="demo__cabecalho">
+          <span class="demo__selo">Modo demonstração</span>
+          <h2 id="demo-titulo" class="demo__titulo">Entre com uma conta de teste</h2>
+        </div>
+        <div class="demo__contas">
+          <button
+            v-for="conta in contasDemo"
+            :key="conta.email"
+            type="button"
+            class="demo__conta"
+            :disabled="carregando"
+            @click="entrarComDemo(conta.email)"
+          >
+            <span class="demo__papel">{{ conta.papel }}</span>
+            <strong class="demo__nome">{{ conta.nome }}</strong>
+            <span class="demo__descricao">{{ conta.descricao }}</span>
+          </button>
+        </div>
+        <p class="demo__dica">Senha das contas de teste: <code>Senha@123</code></p>
+      </section>
 
       <form
         class="form-campos"
@@ -154,6 +204,120 @@ async function handleEntrar() {
 </template>
 
 <style scoped>
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  border-radius: var(--raio-cartao, 1rem);
+  border: 1px dashed rgba(107, 104, 202, 0.45);
+  background: linear-gradient(135deg, rgba(166, 164, 223, 0.14), rgba(245, 247, 250, 0.6));
+}
+
+.demo__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.demo__selo {
+  align-self: flex-start;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-primary-medium);
+  color: var(--color-neutral-light-white);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.demo__titulo {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-neutral-dark);
+}
+
+.demo__contas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.demo__conta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgba(201, 211, 227, 0.8);
+  border-radius: 0.75rem;
+  background: var(--color-neutral-light-white);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.demo__conta:hover:not(:disabled) {
+  transform: translateY(-0.12rem);
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0.75rem 1.5rem rgba(62, 58, 168, 0.12);
+}
+
+.demo__conta:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.demo__conta:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.demo__papel {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--color-primary-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.demo__nome {
+  font-size: 0.85rem;
+  color: var(--color-neutral-dark);
+}
+
+.demo__descricao {
+  font-size: 0.72rem;
+  color: var(--color-neutral-medium);
+}
+
+.demo__dica {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--color-neutral-medium);
+}
+
+.demo__dica code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  background: var(--color-neutral-light-white);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+@media (max-width: 360px) {
+  .demo__contas {
+    grid-template-columns: 1fr;
+  }
+}
+
 .esqueceu {
   display: flex;
   justify-content: flex-end;
