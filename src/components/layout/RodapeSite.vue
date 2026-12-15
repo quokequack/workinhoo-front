@@ -1,31 +1,21 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { useRevelarAoRolar } from '@/composables/useRevelarAoRolar'
 import type { ColunaRodape } from '@/types/navegacao'
 
 defineProps<{
   colunas: ColunaRodape[]
 }>()
-
-const rodape = ref<HTMLElement | null>(null)
-useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
 </script>
 
 <template>
-  <footer ref="rodape" class="rodape" :style="{ '--rodape-colunas': colunas.length + 1 }">
+  <footer class="rodape" :style="{ '--rodape-colunas': colunas.length + 1 }">
     <div class="rodape__content">
-      <section class="rodape__brand reveal">
+      <section class="rodape__brand">
         <h2>Workinhoo</h2>
         <p>Conectando você a profissionais locais.</p>
       </section>
 
-      <section
-        v-for="(coluna, i) in colunas"
-        :key="coluna.titulo"
-        class="rodape__column reveal"
-        :class="`reveal--delay-${i + 1}`"
-      >
+      <section v-for="coluna in colunas" :key="coluna.titulo" class="rodape__column">
         <h3>{{ coluna.titulo }}</h3>
         <ul>
           <li v-for="link in coluna.links" :key="link.rotulo">
@@ -35,7 +25,7 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
         </ul>
       </section>
 
-      <section class="rodape__column reveal" :class="`reveal--delay-${colunas.length + 1}`">
+      <section class="rodape__column">
         <h3>Contato</h3>
         <ul>
           <li><a href="mailto:workinhoo@gmail.com">workinhoo@gmail.com</a></li>
@@ -43,7 +33,7 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
       </section>
     </div>
 
-    <div class="rodape__bottom reveal reveal--delay-4">
+    <div class="rodape__bottom">
       <p>© 2026 Workinhoo. Todos os direitos reservados.</p>
     </div>
   </footer>

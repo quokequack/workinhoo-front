@@ -137,9 +137,27 @@ useAoAlterarDados(carregar)
               :to="{ name: 'prestador-sobre', params: { id: prestador.id } }"
               class="btn-primario"
             >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+              </svg>
               Ver perfil público
             </RouterLink>
             <RouterLink :to="{ name: 'configuracoes' }" class="btn-secundario">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" />
+                <path
+                  d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
               Dados da conta
             </RouterLink>
           </template>
