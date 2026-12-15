@@ -5,10 +5,20 @@ import { createPinia } from 'pinia'
 
 import App from './App.vue'
 import router from './router'
+import api from './services/api'
 
-const app = createApp(App)
+async function iniciar() {
+  if (import.meta.env.VITE_API_SIMULADA === 'true') {
+    const { ativarApiSimulada } = await import('./mocks/api')
+    ativarApiSimulada(api)
+  }
 
-app.use(createPinia())
-app.use(router)
+  const app = createApp(App)
 
-app.mount('#app')
+  app.use(createPinia())
+  app.use(router)
+
+  app.mount('#app')
+}
+
+iniciar()
