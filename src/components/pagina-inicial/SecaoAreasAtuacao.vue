@@ -194,9 +194,6 @@ const linhasMobile = [
   z-index: 1;
   left: 1rem;
   bottom: 0.9rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
   color: var(--color-neutral-light-white);
   font-size: 0.95rem;
   font-weight: 700;
@@ -205,14 +202,6 @@ const linhasMobile = [
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-.servico-card__nome::before {
-  content: '';
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--color-secondary-light);
-  box-shadow: 0 0 0 3px rgba(93, 213, 173, 0.3);
-}
 
 @media (min-width: 768px) {
   .servicos {
