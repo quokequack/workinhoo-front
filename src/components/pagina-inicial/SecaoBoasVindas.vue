@@ -160,13 +160,12 @@ const garantias = ['Orçamento sem custo', 'Profissionais avaliados', 'Contato d
 .hero__botao--primario {
   background: var(--color-secondary-medium);
   color: var(--color-neutral-light-white);
-  box-shadow: 0 1rem 2rem rgba(45, 180, 135, 0.35);
+  box-shadow: 0 0.35rem 0.9rem rgba(10, 9, 40, 0.25);
 }
 
 .hero__botao--primario:hover {
   background: var(--color-secondary-dark);
   transform: translateY(-2px);
-  box-shadow: 0 1.25rem 2.5rem rgba(45, 180, 135, 0.42);
 }
 
 .hero__botao--primario:hover svg {
@@ -191,8 +190,8 @@ const garantias = ['Orçamento sem custo', 'Profissionais avaliados', 'Contato d
 
 .hero__garantias {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 1.25rem;
+  flex-direction: column;
+  gap: 0.6rem;
   margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;

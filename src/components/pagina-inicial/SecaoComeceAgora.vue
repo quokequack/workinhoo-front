@@ -144,7 +144,7 @@
 .comece-agora__botao--primario {
   background: var(--color-secondary-medium);
   color: var(--color-neutral-light-white);
-  box-shadow: 0 1rem 2rem rgba(45, 180, 135, 0.35);
+  box-shadow: 0 0.35rem 0.9rem rgba(10, 9, 40, 0.25);
 }
 
 .comece-agora__botao--primario:hover {
