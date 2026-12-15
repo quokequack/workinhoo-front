@@ -338,6 +338,7 @@ const solicitar = computed(() => ({ ...perfil.value, query: { solicitar: '1' } }
   position: relative;
   z-index: 1;
   display: flex;
+  margin-top: auto;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.35rem 0.75rem;
@@ -368,7 +369,6 @@ const solicitar = computed(() => ({ ...perfil.value, query: { solicitar: '1' } }
   z-index: 1;
   display: flex;
   gap: 0.5rem;
-  margin-top: auto;
 }
 
 .cartao-prestador__botao {
