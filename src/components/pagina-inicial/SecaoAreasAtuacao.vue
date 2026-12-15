@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsteiraInfinita from '@/components/comum/EsteiraInfinita.vue'
 import pintorImg from '@/assets/images/servicos/pintor.webp'
 import eletricistaImg from '@/assets/images/servicos/eletricista.webp'
 import diaristaImg from '@/assets/images/servicos/diarista.webp'
@@ -17,7 +18,9 @@ const areas = {
   pedreiro: { nome: 'Pedreiro', imagem: pedreiroImg },
 }
 
-const linhasDesktop = [
+const REPETICOES = 3
+
+const linhasBase = [
   [
     { ...areas.pintor, peso: 209 },
     { ...areas.eletricista, peso: 406 },
@@ -31,21 +34,11 @@ const linhasDesktop = [
   ],
 ]
 
-const linhasMobile = [
-  [
-    { ...areas.pintor, peso: 209 },
-    { ...areas.eletricista, peso: 406 },
-  ],
-  [
-    { ...areas.diarista, peso: 271 },
-    { ...areas.mecanico, peso: 214 },
-  ],
-  [
-    { ...areas.tatuador, peso: 342 },
-    { ...areas.encanador, peso: 273 },
-  ],
-  [{ ...areas.pedreiro, peso: 1 }],
-]
+const linhas = linhasBase.map((linha) =>
+  Array.from({ length: REPETICOES }, (_, volta) =>
+    linha.map((area) => ({ ...area, chave: `${area.nome}-${volta}` })),
+  ).flat(),
+)
 </script>
 
 <template>
@@ -56,36 +49,25 @@ const linhasMobile = [
       <p>Serviços para diversas necessidades do seu dia a dia, todos no mesmo lugar.</p>
     </header>
 
-    <div class="servicos-grid reveal">
-      <div
-        v-for="(linha, i) in linhasDesktop"
-        :key="`desktop-${i}`"
-        class="servicos-linha servicos-linha--desktop"
+    <div class="servicos-faixas reveal reveal--delay-1">
+      <EsteiraInfinita
+        v-for="(linha, i) in linhas"
+        :key="i"
+        class="servicos-faixa"
+        :rotulo="`Áreas de atuação, linha ${i + 1}`"
+        :velocidade="22"
+        :reverso="i % 2 === 1"
+        larga
       >
         <div
           v-for="area in linha"
-          :key="area.nome"
+          :key="area.chave"
           class="servico-card"
-          :style="{ flex: area.peso, backgroundImage: `url(${area.imagem})` }"
+          :style="{ '--peso': area.peso, backgroundImage: `url(${area.imagem})` }"
         >
           <span class="servico-card__nome">{{ area.nome }}</span>
         </div>
-      </div>
-
-      <div
-        v-for="(linha, i) in linhasMobile"
-        :key="`mobile-${i}`"
-        class="servicos-linha servicos-linha--mobile"
-      >
-        <div
-          v-for="area in linha"
-          :key="area.nome"
-          class="servico-card"
-          :style="{ flex: area.peso, backgroundImage: `url(${area.imagem})` }"
-        >
-          <span class="servico-card__nome">{{ area.nome }}</span>
-        </div>
-      </div>
+      </EsteiraInfinita>
     </div>
   </section>
 </template>
@@ -98,6 +80,7 @@ const linhasMobile = [
   gap: 2.5rem;
   padding: 4rem 0;
   background: var(--color-neutral-light-lightest);
+  overflow-x: clip;
 }
 
 .servicos-header {
@@ -139,27 +122,23 @@ const linhasMobile = [
   font-size: clamp(1rem, 1.4vw, 1.1rem);
 }
 
-.servicos-grid {
+.servicos-faixas {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 1rem;
   width: min(90%, var(--largura-conteudo));
 }
 
-.servicos-linha--desktop {
-  display: none;
-}
-
-.servicos-linha--mobile {
-  display: flex;
-  gap: 0.85rem;
-  height: 40vw;
-  min-height: 110px;
+.servicos-faixa {
+  margin-block: -1rem -2rem;
+  padding-block: 1rem 2rem;
 }
 
 .servico-card {
   position: relative;
-  min-width: 0;
+  flex-shrink: 0;
+  width: calc(var(--peso) * 0.036rem);
+  height: 9.5rem;
   border-radius: 1.25rem;
   background-position: center;
   background-repeat: no-repeat;
@@ -202,25 +181,19 @@ const linhasMobile = [
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-
 @media (min-width: 768px) {
   .servicos {
     gap: 3rem;
     padding: 5.5rem 0;
   }
 
-  .servicos-grid {
+  .servicos-faixas {
     gap: 1.25rem;
   }
 
-  .servicos-linha--desktop {
-    display: flex;
-    gap: 1.25rem;
-    height: clamp(11rem, 20vw, 16rem);
-  }
-
-  .servicos-linha--mobile {
-    display: none;
+  .servico-card {
+    width: calc(var(--peso) * 0.05rem);
+    height: 14rem;
   }
 
   .servico-card__nome {
