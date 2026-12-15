@@ -26,6 +26,5 @@ const telaPerfil = computed(() =>
 .perfil-page {
   background-color: var(--color-neutral-light-white);
   min-height: 100vh;
-  min-width: 100vw;
 }
 </style>

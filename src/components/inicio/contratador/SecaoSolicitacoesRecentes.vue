@@ -172,9 +172,24 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
 
 .requests__grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-  width: 100%;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78%, 17rem);
+  gap: 0.85rem;
+  width: calc(100% + 2rem);
+  margin: -0.75rem -1rem -1.5rem;
+  padding: 0.75rem 1rem 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+
+.requests__grid::-webkit-scrollbar {
+  display: none;
+}
+
+.requests__grid > * {
+  scroll-snap-align: start;
 }
 
 .request-card {
@@ -387,7 +402,6 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
   background: var(--color-warning-medium);
   flex-shrink: 0;
   box-shadow: 0 0 0.75rem rgba(248, 186, 79, 0.24);
-  animation: pulseStatus 2.8s ease-in-out infinite;
 }
 
 .request-card__status-wrap--done .request-card__status-bar,
@@ -538,7 +552,12 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
   }
 
   .requests__grid {
+    grid-auto-flow: row;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
     gap: 0.9rem;
   }
 
@@ -647,19 +666,6 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
   .requests__more {
     animation: none !important;
     transition: none !important;
-  }
-}
-
-@keyframes pulseStatus {
-  0%,
-  100% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-
-  50% {
-    transform: scaleY(1.08);
-    opacity: 0.88;
   }
 }
 </style>

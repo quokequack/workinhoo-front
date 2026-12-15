@@ -245,6 +245,7 @@ async function excluir() {
 }
 
 .trabalho__imagem img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -349,6 +350,42 @@ async function excluir() {
 .item-leave-to {
   opacity: 0;
   transform: scale(0.96);
+}
+
+@media (max-width: 34rem) {
+  .portfolio__grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .trabalho__imagem {
+    aspect-ratio: 1;
+  }
+
+  .trabalho__info {
+    padding: 0.6rem 0.7rem 0.75rem;
+  }
+
+  .trabalho__info strong {
+    overflow: hidden;
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .trabalho__tags {
+    display: none;
+  }
+
+  .trabalho__acoes {
+    top: 0.4rem;
+    right: 0.4rem;
+  }
+
+  .trabalho__acoes button {
+    width: 2rem;
+    height: 2rem;
+  }
 }
 
 @media (hover: none) {

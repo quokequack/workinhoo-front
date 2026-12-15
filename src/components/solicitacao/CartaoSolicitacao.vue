@@ -167,6 +167,7 @@ const subtitulo = computed(() =>
   white-space: nowrap;
 }
 
+.cartao-solicitacao__pessoa,
 .cartao-solicitacao__servico {
   grid-column: 1 / -1;
 }
@@ -231,9 +232,10 @@ const subtitulo = computed(() =>
 }
 
 .cartao-solicitacao__alerta {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.9rem;
+  order: -1;
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-bottom: -0.4rem;
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
   background: var(--color-primary-medium);
@@ -251,6 +253,7 @@ const subtitulo = computed(() =>
     padding: 1.1rem 1.25rem 1.1rem 1.5rem;
   }
 
+  .cartao-solicitacao__pessoa,
   .cartao-solicitacao__servico {
     grid-column: auto;
   }
