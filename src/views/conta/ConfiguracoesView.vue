@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import LayoutLogado from '@/components/layout/LayoutLogado.vue'
 import PaginaInterna from '@/components/comum/PaginaInterna.vue'
@@ -30,11 +30,55 @@ const authStore = useAuthStore()
 const avisos = useAvisosStore()
 
 const SECOES = [
-  { id: 'dados', rotulo: 'Dados pessoais' },
-  { id: 'email', rotulo: 'E-mail' },
-  { id: 'senha', rotulo: 'Senha' },
-  { id: 'conta', rotulo: 'Conta' },
+  {
+    id: 'dados',
+    rotulo: 'Dados pessoais',
+    icone: 'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z',
+  },
+  {
+    id: 'email',
+    rotulo: 'E-mail',
+    icone: 'M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zM22 6l-10 7L2 6',
+  },
+  {
+    id: 'senha',
+    rotulo: 'Senha',
+    icone:
+      'M5 11h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM7 11V7a5 5 0 0110 0v4',
+  },
+  {
+    id: 'conta',
+    rotulo: 'Conta',
+    icone: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  },
 ]
+
+const secaoAtiva = ref('dados')
+let observador: IntersectionObserver | null = null
+
+function irParaSecao(id: string) {
+  secaoAtiva.value = id
+  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById(id)?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth' })
+}
+
+onMounted(() => {
+  observador = new IntersectionObserver(
+    (entradas) => {
+      const visivel = entradas
+        .filter((entrada) => entrada.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+      if (visivel) secaoAtiva.value = visivel.target.id
+    },
+    { rootMargin: '-20% 0px -60% 0px' },
+  )
+  SECOES.forEach((secao) => {
+    const elemento = document.getElementById(secao.id)
+    if (elemento) observador?.observe(elemento)
+  })
+})
+
+onBeforeUnmount(() => observador?.disconnect())
 
 const apiSimulada = import.meta.env.VITE_API_SIMULADA === 'true'
 
@@ -253,7 +297,25 @@ async function restaurarDemonstracao() {
     >
       <div class="config">
         <nav class="config__menu" aria-label="Seções das configurações">
-          <a v-for="secao in SECOES" :key="secao.id" :href="`#${secao.id}`">{{ secao.rotulo }}</a>
+          <a
+            v-for="secao in SECOES"
+            :key="secao.id"
+            :href="`#${secao.id}`"
+            :class="{ 'config__menu-ativo': secaoAtiva === secao.id }"
+            :aria-current="secaoAtiva === secao.id ? 'location' : undefined"
+            @click.prevent="irParaSecao(secao.id)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                :d="secao.icone"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            {{ secao.rotulo }}
+          </a>
         </nav>
 
         <div class="config__secoes">
@@ -357,7 +419,16 @@ async function restaurarDemonstracao() {
                 Verificado
               </span>
               <button v-else type="button" class="selo selo--pendente" @click="iniciarVerificacao">
-                Não verificado · verificar agora
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Verificar e-mail agora
               </button>
             </div>
 
@@ -546,22 +617,46 @@ async function restaurarDemonstracao() {
 }
 
 .config__menu a {
+  position: relative;
+  display: inline-flex;
   flex-shrink: 0;
-  padding: 0.55rem 1rem;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-neutral-light-light);
   border-radius: 0.75rem;
-  background: var(--color-neutral-light-lightest);
-  color: var(--color-neutral-medium);
+  background: var(--color-neutral-light-white);
+  color: var(--color-neutral-light);
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
   transition:
     background 0.2s ease,
+    border-color 0.2s ease,
     color 0.2s ease;
 }
 
+.config__menu svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
 .config__menu a:hover {
-  background: color-mix(in srgb, var(--color-primary-lightest) 25%, white);
+  border-color: color-mix(in srgb, var(--color-primary-lightest) 60%, white);
   color: var(--color-primary-dark);
+}
+
+.config__menu a:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.config__menu a.config__menu-ativo {
+  border-color: transparent;
+  background: var(--color-primary-medium);
+  color: var(--color-neutral-light-white);
+  box-shadow: 0 0.6rem 1.2rem rgba(62, 58, 168, 0.22);
 }
 
 .config__secoes {
@@ -740,13 +835,28 @@ async function restaurarDemonstracao() {
 }
 
 .selo--pendente {
-  background: color-mix(in srgb, var(--color-warning-light) 50%, white);
-  color: #a76503;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--color-warning-medium) 55%, white);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--color-warning-light) 40%, white);
+  color: #94590a;
+  font-family: inherit;
+  font-size: 0.8rem;
   cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .selo--pendente:hover {
-  text-decoration: underline;
+  background: color-mix(in srgb, var(--color-warning-light) 65%, white);
+  transform: translateY(-1px);
+}
+
+.selo--pendente:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(248, 186, 79, 0.35);
 }
 
 .linha-acao {
@@ -810,10 +920,29 @@ async function restaurarDemonstracao() {
     position: sticky;
     top: 1.5rem;
     flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-neutral-light-light);
+    border-radius: var(--raio-cartao);
+    background: var(--color-neutral-light-white);
+    box-shadow: 0 0.5rem 1.5rem rgba(22, 29, 39, 0.04);
   }
 
   .config__menu a {
+    padding: 0.75rem 0.9rem;
+    border-color: transparent;
     background: transparent;
+  }
+
+  .config__menu a:hover {
+    border-color: transparent;
+    background: var(--color-neutral-light-lightest);
+  }
+
+  .config__menu a.config__menu-ativo,
+  .config__menu a.config__menu-ativo:hover {
+    background: var(--color-primary-medium);
+    color: var(--color-neutral-light-white);
   }
 
   .cartao {
