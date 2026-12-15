@@ -95,17 +95,16 @@ const temCondicoes = computed(
           </div>
         </div>
 
-        <div class="servico-tags">
-          <span v-for="servico in esp.servicos" :key="servico.nome" class="servico-tag">
-            {{ servico.nome }}
-            <b v-if="servico.preco !== null" class="servico-tag__preco">
-              {{ formatarMoeda(servico.preco) }}
+        <ul v-if="esp.servicos.length" class="servico-lista">
+          <li v-for="servico in esp.servicos" :key="servico.nome" class="servico-item">
+            <span class="servico-item__nome">{{ servico.nome }}</span>
+            <span class="servico-item__guia" aria-hidden="true"></span>
+            <b class="servico-item__preco">
+              {{ servico.preco !== null ? formatarMoeda(servico.preco) : 'A combinar' }}
             </b>
-          </span>
-          <span v-if="!esp.servicos.length" class="servico-tag servico-tag--vazio">
-            Serviços combinados no orçamento
-          </span>
-        </div>
+          </li>
+        </ul>
+        <p v-else class="servico-vazio">Serviços combinados diretamente no orçamento.</p>
 
         <div class="especialidade-card__footer">
           <div>
@@ -420,33 +419,47 @@ const temCondicoes = computed(
   color: var(--color-neutral-light-dark);
 }
 
-.servico-tags {
+.servico-lista {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  flex-direction: column;
+  margin: 0 0 1.25rem;
   padding: 0 1.5rem;
+  list-style: none;
 }
 
-.servico-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.75rem;
-  background: var(--color-primary-lightest);
-  border-radius: 0.5rem;
-  font-size: 0.75rem;
-  color: var(--color-neutral-dark);
+.servico-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  font-size: 0.875rem;
+}
+
+.servico-item__nome {
+  min-width: 0;
+  color: var(--color-neutral-medium);
   font-weight: 500;
-  transition:
-    transform 180ms ease,
-    background 220ms ease,
-    box-shadow 220ms ease;
 }
 
-.servico-tag:hover {
-  transform: translateY(-0.0625rem);
-  box-shadow: 0 0.5rem 1rem rgba(22, 29, 39, 0.05);
+.servico-item__guia {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 1.5px dotted var(--color-neutral-light-medium);
+  transform: translateY(-0.2rem);
+}
+
+.servico-item__preco {
+  flex-shrink: 0;
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.servico-vazio {
+  margin: 0 0 1.25rem;
+  padding: 0 1.5rem;
+  color: var(--color-neutral-lightest);
+  font-size: 0.85rem;
 }
 
 .especialidade-card__footer {
@@ -457,11 +470,7 @@ const temCondicoes = computed(
   border-bottom-left-radius: 1rem;
   border-bottom-right-radius: 1rem;
   border-top: 0.0625rem solid var(--color-neutral-light-light);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-neutral-light-light) 94%, white) 0%,
-    var(--color-neutral-light-light) 100%
-  );
+  background: var(--color-neutral-light-lightest);
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: auto;
@@ -491,23 +500,6 @@ const temCondicoes = computed(
   }
 }
 
-.servico-tag__preco {
-  padding: 0.1rem 0.45rem;
-  border-radius: 0.35rem;
-  background: var(--color-neutral-light-white);
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--color-primary-darkest);
-}
-
-.servico-tag:has(.servico-tag__preco) {
-  padding-right: 0.35rem;
-}
-
-.servico-tag--vazio {
-  opacity: 0.7;
-}
-
 .divider--condicoes {
   margin-top: 2.5rem;
 }
@@ -517,7 +509,7 @@ const temCondicoes = computed(
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 1.25rem;
   margin: 0 1.5rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .condicoes__card {
@@ -627,7 +619,8 @@ const temCondicoes = computed(
 
   .card,
   .especialidade-card__header,
-  .servico-tags,
+  .servico-lista,
+  .servico-vazio,
   .especialidade-card__footer {
     padding-left: 1rem;
     padding-right: 1rem;
@@ -681,7 +674,7 @@ const temCondicoes = computed(
   }
 
   .bairro-tag,
-  .servico-tag,
+  .servico-item,
   .preco-label,
   .especialidade-card__sub,
   .areas-card__label {
@@ -697,7 +690,6 @@ const temCondicoes = computed(
   .card:hover,
   .especialidade-card:hover,
   .bairro-tag:hover,
-  .servico-tag:hover,
   .show-more:hover {
     transform: none;
   }
@@ -718,8 +710,7 @@ const temCondicoes = computed(
   .section-title,
   .especialidade-card,
   .especialidade-card::before,
-  .especialidade-icon,
-  .servico-tag {
+  .especialidade-icon {
     animation: none !important;
     transition: none !important;
   }
