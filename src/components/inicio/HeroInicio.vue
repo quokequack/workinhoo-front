@@ -12,6 +12,7 @@ const primeiroNome = computed(() => authStore.user?.nome.split(' ')[0] ?? '')
 
 <template>
   <section class="hero reveal">
+    <div class="hero__imagem" aria-hidden="true"></div>
     <div class="hero__brilho hero__brilho--um"></div>
     <div class="hero__brilho hero__brilho--dois"></div>
 
@@ -36,15 +37,30 @@ const primeiroNome = computed(() => authStore.user?.nome.split(' ')[0] ?? '')
   margin: 2rem auto 0;
   padding: 1.5rem;
   border-radius: 1rem;
-  background:
-    linear-gradient(270deg, rgba(51, 48, 136, 0.9) 22.49%, rgba(30, 29, 82, 0.96) 134.64%),
-    url('@/assets/images/ilustracoes/hero-inicio.webp') right center / cover no-repeat;
+  background: linear-gradient(120deg, rgba(30, 29, 82, 1) 0%, var(--color-primary-dark) 100%);
   color: var(--color-neutral-light-white);
   overflow: hidden;
   isolation: isolate;
   box-shadow:
     0 0.25rem 1rem rgba(22, 29, 39, 0.12),
     0 1.5rem 3rem rgba(22, 29, 39, 0.12);
+}
+
+.hero__imagem {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url('@/assets/images/ilustracoes/hero-inicio.webp') right center / cover no-repeat;
+  opacity: 0.35;
+  mask-image: linear-gradient(180deg, transparent 0%, black 60%);
+  pointer-events: none;
+}
+
+.hero__imagem::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(30, 29, 82, 0.55) 0%, rgba(51, 48, 136, 0.25) 100%);
 }
 
 .hero::after {
@@ -141,17 +157,37 @@ const primeiroNome = computed(() => authStore.user?.nome.split(' ')[0] ?? '')
     align-items: center;
     padding: 3rem;
     border-radius: 1.5rem;
-    background:
-      linear-gradient(
-        100deg,
-        rgba(30, 29, 82, 1) 35%,
-        rgba(51, 48, 136, 0.96) 50%,
-        rgba(51, 48, 136, 0.82) 55%,
-        rgba(62, 58, 168, 0.45) 70%,
-        rgba(62, 58, 168, 0.18) 90%,
-        rgba(62, 58, 168, 0.12) 100%
-      ),
-      url('@/assets/images/ilustracoes/hero-inicio.webp') right center / auto 115% no-repeat;
+    background: linear-gradient(
+      100deg,
+      rgba(30, 29, 82, 1) 0%,
+      var(--color-primary-dark) 55%,
+      #4d47c3 100%
+    );
+  }
+
+  .hero__imagem {
+    left: auto;
+    width: 68%;
+    background-size: cover;
+    background-position: right center;
+    opacity: 1;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.15) 15%,
+      rgba(0, 0, 0, 0.55) 35%,
+      rgba(0, 0, 0, 0.9) 60%,
+      black 100%
+    );
+  }
+
+  .hero__imagem::after {
+    background: linear-gradient(
+      90deg,
+      rgba(30, 29, 82, 0.55) 0%,
+      rgba(51, 48, 136, 0.25) 45%,
+      rgba(62, 58, 168, 0.08) 100%
+    );
   }
 
   .hero__conteudo {
