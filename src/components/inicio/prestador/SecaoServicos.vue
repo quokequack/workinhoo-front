@@ -209,16 +209,20 @@ function gerenciar() {
   display: inline-flex;
   align-items: center;
   padding: 0.4rem 0.8rem;
-  border-radius: 5px;
-  background: var(--color-primary-lightest);
-  color: var(--neutral-dark);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  transition: background 220ms ease;
+  border: 1px solid color-mix(in srgb, var(--color-primary-lightest) 45%, white);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary-lightest) 18%, white);
+  color: var(--color-primary-dark);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition:
+    background 220ms ease,
+    border-color 220ms ease;
 }
 
 .service-tag:hover {
-  background: rgba(107, 104, 202, 0.18);
+  border-color: var(--color-primary-lightest);
+  background: color-mix(in srgb, var(--color-primary-lightest) 30%, white);
 }
 
 @media (min-width: 768px) {
