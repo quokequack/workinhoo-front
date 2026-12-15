@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { TomStatus } from '@/utils/solicitacoes'
 
-withDefaults(defineProps<{ tom: TomStatus; rotulo: string; tamanho?: 'p' | 'm' }>(), {
-  tamanho: 'm',
-})
+withDefaults(
+  defineProps<{ tom: TomStatus; rotulo: string; tamanho?: 'p' | 'm'; semPonto?: boolean }>(),
+  { tamanho: 'm', semPonto: false },
+)
 </script>
 
 <template>
   <span class="selo-status" :class="[`selo-status--${tom}`, `selo-status--${tamanho}`]">
-    <span class="selo-status__ponto" aria-hidden="true"></span>
+    <span v-if="!semPonto" class="selo-status__ponto" aria-hidden="true"></span>
     {{ rotulo }}
   </span>
 </template>

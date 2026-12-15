@@ -47,7 +47,7 @@ const subtitulo = computed(() =>
     </div>
 
     <div class="cartao-solicitacao__estado">
-      <SeloStatus :tom="status.tom" :rotulo="status.rotulo" tamanho="p" />
+      <SeloStatus :tom="status.tom" :rotulo="status.rotulo" tamanho="p" sem-ponto />
       <span class="cartao-solicitacao__data">{{ tempoRelativo(solicitacao.criadaEm) }}</span>
     </div>
 
