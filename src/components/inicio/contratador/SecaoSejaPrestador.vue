@@ -57,9 +57,12 @@ const beneficios = [
         </article>
       </div>
 
-      <button type="button" class="provider-cta__btn reveal reveal--delay-3">
+      <RouterLink
+        :to="{ name: 'tornar-se-prestador' }"
+        class="provider-cta__btn reveal reveal--delay-3"
+      >
         Quero ser prestador &gt;
-      </button>
+      </RouterLink>
     </div>
   </SecaoInicio>
 </template>
@@ -216,6 +219,7 @@ const beneficios = [
 
 .provider-cta__btn {
   position: relative;
+  text-decoration: none;
   display: inline-flex;
   padding: 0.9rem 1.75rem;
   justify-content: center;

@@ -1,18 +1,31 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
 import { useCarrosselPaginado } from '@/composables/useCarrosselPaginado'
-import { categorias } from '@/mocks/inicioContratador'
+import { listarCategorias } from '@/services/catalogo'
+import type { CategoriaServico } from '@/types/catalogo'
 import setaCategorias from '@/assets/icons/seta-categorias.svg'
 import setaVerTodos from '@/assets/icons/seta-ver-todos.svg'
 
 const POR_PAGINA = 7
 
-const { indice, animando, direcao, podeVoltar, podeAvancar, avancar, voltar, iniciarArraste } =
-  useCarrosselPaginado(0, () => categorias.length - POR_PAGINA)
+const categorias = ref<CategoriaServico[]>([])
 
-const categoriasVisiveis = computed(() => categorias.slice(indice.value, indice.value + POR_PAGINA))
+const { indice, animando, direcao, podeVoltar, podeAvancar, avancar, voltar, iniciarArraste } =
+  useCarrosselPaginado(0, () => categorias.value.length - POR_PAGINA)
+
+const categoriasVisiveis = computed(() =>
+  categorias.value.slice(indice.value, indice.value + POR_PAGINA),
+)
+
+function linkCategoria(categoria: CategoriaServico) {
+  return { name: 'categoria', params: { slug: categoria.slug } }
+}
+
+onMounted(async () => {
+  categorias.value = await listarCategorias()
+})
 const classeTrilho = computed(() => (animando.value ? `carousel-track--${direcao.value}` : ''))
 </script>
 
@@ -22,15 +35,16 @@ const classeTrilho = computed(() => (animando.value ? `carousel-track--${direcao
 
     <div class="categories__mobile reveal reveal--delay-1">
       <div class="categories__track">
-        <article v-for="categoria in categorias" :key="categoria.nome" class="category-card">
-          <img
-            class="category-card__icon"
-            :src="categoria.imagem"
-            :alt="`Ícone da categoria ${categoria.nome}`"
-          />
+        <RouterLink
+          v-for="categoria in categorias"
+          :key="categoria.slug"
+          :to="linkCategoria(categoria)"
+          class="category-card"
+        >
+          <img class="category-card__icon" :src="categoria.imagem" alt="" />
           <h3>{{ categoria.nome }}</h3>
-          <p>+ {{ categoria.quantidade }} especialidades</p>
-        </article>
+          <p>+ {{ categoria.especialidades.length }} especialidades</p>
+        </RouterLink>
       </div>
 
       <p class="categories__hint">Deslize para ver mais</p>
@@ -53,19 +67,17 @@ const classeTrilho = computed(() => (animando.value ? `carousel-track--${direcao
 
         <div class="categories__desktop-viewport" @mousedown="iniciarArraste">
           <div class="categories__desktop-track" :class="classeTrilho">
-            <article
+            <RouterLink
               v-for="categoria in categoriasVisiveis"
-              :key="categoria.nome"
+              :key="categoria.slug"
+              :to="linkCategoria(categoria)"
               class="category-card"
+              draggable="false"
             >
-              <img
-                class="category-card__icon"
-                :src="categoria.imagem"
-                :alt="`Ícone da categoria ${categoria.nome}`"
-              />
+              <img class="category-card__icon" :src="categoria.imagem" alt="" draggable="false" />
               <h3>{{ categoria.nome }}</h3>
-              <p>+ {{ categoria.quantidade }} especialidades</p>
-            </article>
+              <p>+ {{ categoria.especialidades.length }} especialidades</p>
+            </RouterLink>
           </div>
         </div>
 
@@ -84,10 +96,10 @@ const classeTrilho = computed(() => (animando.value ? `carousel-track--${direcao
       </div>
     </div>
 
-    <a href="#" class="section-link reveal reveal--delay-2">
-      <span>Ver todos</span>
+    <RouterLink :to="{ name: 'categorias' }" class="section-link reveal reveal--delay-2">
+      <span>Ver todas</span>
       <img :src="setaVerTodos" alt="" />
-    </a>
+    </RouterLink>
   </SecaoInicio>
 </template>
 
@@ -157,6 +169,7 @@ const classeTrilho = computed(() => (animando.value ? `carousel-track--${direcao
 }
 
 .category-card {
+  text-decoration: none;
   position: relative;
   flex: 0 0 6.6009rem;
   width: 6.6009rem;

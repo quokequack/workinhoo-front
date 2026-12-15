@@ -2,9 +2,20 @@
 import BotaoAdicionar from '@/components/comum/BotaoAdicionar.vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
-import { servicos } from '@/mocks/inicioPrestador'
+import { useRouter } from 'vue-router'
+import EstadoVazio from '@/components/comum/EstadoVazio.vue'
+import { formatarMoeda } from '@/utils/formatos'
+import type { Especialidade } from '@/types/prestador'
 import specialtyIcon from '@/assets/icons/especialidade.svg'
 import editPurpleIcon from '@/assets/icons/editar-roxo.svg'
+
+defineProps<{ especialidades: Especialidade[] }>()
+
+const router = useRouter()
+
+function gerenciar() {
+  router.push({ name: 'perfil', query: { aba: 'servicos' } })
+}
 </script>
 
 <template>
@@ -15,18 +26,33 @@ import editPurpleIcon from '@/assets/icons/editar-roxo.svg'
       subtitulo="Cadastre e organize os serviços que você oferece para que os clientes encontrem exatamente o que procuram"
     />
 
-    <div class="services-list reveal reveal--delay-1">
-      <article v-for="servico in servicos" :key="servico.especialidade" class="service-card">
+    <EstadoVazio
+      v-if="especialidades.length === 0"
+      class="reveal reveal--delay-1"
+      titulo="Nenhuma especialidade cadastrada"
+      texto="Adicione suas especialidades e serviços para aparecer nas buscas dos clientes."
+      compacto
+    />
+
+    <div v-else class="services-list reveal reveal--delay-1">
+      <article v-for="servico in especialidades" :key="servico.id" class="service-card">
         <div class="service-card__header">
           <div class="service-card__identity">
             <img :src="specialtyIcon" alt="" />
             <div>
               <p class="service-card__type-label">Especialidade:</p>
-              <h3 class="service-card__name">{{ servico.especialidade }}</h3>
+              <h3 class="service-card__name">{{ servico.nome }}</h3>
+              <p class="service-card__preco">
+                {{
+                  servico.precoBase
+                    ? `A partir de ${formatarMoeda(servico.precoBase)}`
+                    : 'Preço sob consulta'
+                }}
+              </p>
             </div>
           </div>
 
-          <button type="button" class="edit-btn">
+          <button type="button" class="edit-btn" @click="gerenciar">
             Editar
             <img :src="editPurpleIcon" alt="" class="edit-btn__icon" />
           </button>
@@ -37,15 +63,20 @@ import editPurpleIcon from '@/assets/icons/editar-roxo.svg'
         <div class="service-card__subservices">
           <p class="service-card__sublabel">Serviços oferecidos:</p>
           <div class="service-card__tags">
-            <span v-for="sub in servico.subservicos" :key="sub" class="service-tag">
-              {{ sub }}
+            <span v-for="sub in servico.servicos" :key="sub.nome" class="service-tag">
+              {{ sub.nome }}
+            </span>
+            <span v-if="servico.servicos.length === 0" class="service-card__sem-servicos">
+              Nenhum serviço específico cadastrado
             </span>
           </div>
         </div>
       </article>
     </div>
 
-    <BotaoAdicionar class="reveal reveal--delay-2">Adicionar especialidade</BotaoAdicionar>
+    <BotaoAdicionar class="reveal reveal--delay-2" @click="gerenciar"
+      >Adicionar especialidade</BotaoAdicionar
+    >
   </SecaoInicio>
 </template>
 
@@ -103,6 +134,18 @@ import editPurpleIcon from '@/assets/icons/editar-roxo.svg'
   font-size: 0.6875rem;
   color: var(--color-neutral-lightest);
   font-weight: 500;
+}
+
+.service-card__preco {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-success-dark);
+}
+
+.service-card__sem-servicos {
+  font-size: 0.8125rem;
+  color: var(--color-neutral-light);
 }
 
 .service-card__name {
@@ -181,6 +224,18 @@ import editPurpleIcon from '@/assets/icons/editar-roxo.svg'
 @media (min-width: 768px) {
   .service-card {
     padding: 1.5rem;
+  }
+
+  .service-card__preco {
+    margin: 0.15rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-success-dark);
+  }
+
+  .service-card__sem-servicos {
+    font-size: 0.8125rem;
+    color: var(--color-neutral-light);
   }
 
   .service-card__name {

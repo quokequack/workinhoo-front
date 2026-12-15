@@ -1,14 +1,54 @@
 <script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
-import { solicitacoesRecentes } from '@/mocks/inicioContratador'
+import { listarSolicitacoes } from '@/services/solicitacoes'
+import { useAoAlterarDados } from '@/composables/useAoAlterarDados'
+import { descreverStatus } from '@/utils/solicitacoes'
+import { fotoOuAvatar } from '@/utils/avatar'
+import { formatarData } from '@/utils/datas'
+import type { Solicitacao } from '@/types/solicitacao'
 import solicitacoesVazioImg from '@/assets/images/ilustracoes/solicitacoes-vazio.svg'
 
-const temSolicitacoes = solicitacoesRecentes.length > 0
+const LIMITE = 5
 
-function estaConcluida(status: string) {
-  return status === 'Serviço concluído'
+const solicitacoes = ref<Solicitacao[]>([])
+const carregado = ref(false)
+
+async function carregar() {
+  try {
+    solicitacoes.value = await listarSolicitacoes('contratador')
+  } catch {
+    solicitacoes.value = []
+  } finally {
+    carregado.value = true
+  }
 }
+
+onMounted(carregar)
+useAoAlterarDados(carregar)
+
+const solicitacoesRecentes = computed(() =>
+  [...solicitacoes.value]
+    .sort((a, b) => b.criadaEm.localeCompare(a.criadaEm))
+    .slice(0, LIMITE)
+    .map((solicitacao) => {
+      const status = descreverStatus(solicitacao)
+      return {
+        id: solicitacao.id,
+        prestadorId: solicitacao.prestador.id,
+        nome: solicitacao.prestador.nome,
+        imagem: fotoOuAvatar(solicitacao.prestador.foto, solicitacao.prestador.nome),
+        profissao: solicitacao.prestador.profissao,
+        servico: solicitacao.servico ?? solicitacao.especialidade,
+        data: formatarData(solicitacao.criadaEm),
+        status: status.rotulo,
+        tom: status.tom,
+      }
+    }),
+)
+
+const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
 </script>
 
 <template>
@@ -20,15 +60,21 @@ function estaConcluida(status: string) {
       subtitulo="Acompanhe suas últimas solicitações"
     >
       <template v-if="temSolicitacoes" #acoes>
-        <a href="#" class="requests__more">Ver mais &gt;</a>
+        <RouterLink :to="{ name: 'solicitacoes' }" class="requests__more">Ver mais &gt;</RouterLink>
       </template>
     </CabecalhoSecao>
 
-    <template v-if="temSolicitacoes">
+    <template v-if="!carregado">
+      <div class="requests__grid requests__grid--carregando" aria-hidden="true">
+        <div v-for="n in LIMITE" :key="n" class="request-card request-card--esqueleto"></div>
+      </div>
+    </template>
+
+    <template v-else-if="temSolicitacoes">
       <div class="requests__grid reveal reveal--delay-1">
         <article
           v-for="solicitacao in solicitacoesRecentes"
-          :key="`${solicitacao.nome}-${solicitacao.data}`"
+          :key="solicitacao.id"
           class="request-card"
         >
           <div class="request-card__shine"></div>
@@ -40,7 +86,11 @@ function estaConcluida(status: string) {
                 :alt="`Foto de ${solicitacao.nome}`"
                 class="request-card__avatar"
               />
-              <button type="button" class="request-card__profile-btn">Ver perfil</button>
+              <RouterLink
+                :to="{ name: 'prestador-sobre', params: { id: solicitacao.prestadorId } }"
+                class="request-card__profile-btn"
+                >Ver perfil</RouterLink
+              >
             </div>
 
             <div class="request-card__identity">
@@ -60,14 +110,21 @@ function estaConcluida(status: string) {
             <div
               class="request-card__status-wrap"
               :class="{
-                'request-card__status-wrap--done': estaConcluida(solicitacao.status),
+                'request-card__status-wrap--done': solicitacao.tom === 'neutro',
+                'request-card__status-wrap--ok': solicitacao.tom === 'sucesso',
+                'request-card__status-wrap--info': solicitacao.tom === 'info',
+                'request-card__status-wrap--erro': solicitacao.tom === 'erro',
               }"
             >
               <span class="request-card__status-bar"></span>
               <span class="request-card__status-text">{{ solicitacao.status }}</span>
             </div>
 
-            <button type="button" class="request-card__details">Detalhes</button>
+            <RouterLink
+              :to="{ name: 'solicitacao', params: { id: solicitacao.id } }"
+              class="request-card__details"
+              >Detalhes</RouterLink
+            >
           </div>
         </article>
       </div>
@@ -84,7 +141,9 @@ function estaConcluida(status: string) {
         <div class="requests__empty-content">
           <h3>Você ainda não entrou em contato com nenhum profissional.</h3>
           <p>Explore serviços e encontre prestadores agora mesmo.</p>
-          <button type="button" class="requests__empty-btn">Buscar serviços</button>
+          <RouterLink :to="{ name: 'buscar' }" class="requests__empty-btn"
+            >Buscar serviços</RouterLink
+          >
         </div>
       </div>
     </template>
@@ -201,6 +260,7 @@ function estaConcluida(status: string) {
 
 .request-card__profile-btn {
   display: inline-flex;
+  text-decoration: none;
   padding: 0.375rem 0.75rem;
   justify-content: center;
   align-items: center;
@@ -330,21 +390,60 @@ function estaConcluida(status: string) {
   animation: pulseStatus 2.8s ease-in-out infinite;
 }
 
-.request-card__status-wrap--done .request-card__status-bar {
+.request-card__status-wrap--done .request-card__status-bar,
+.request-card__status-wrap--ok .request-card__status-bar {
   background: var(--color-success-medium);
   box-shadow: 0 0 0.75rem rgba(58, 192, 160, 0.22);
+}
+
+.request-card__status-wrap--done .request-card__status-bar {
+  animation: none;
+}
+
+.request-card__status-wrap--info .request-card__status-bar {
+  background: var(--color-primary-light);
+  box-shadow: 0 0 0.75rem rgba(107, 104, 202, 0.24);
+}
+
+.request-card__status-wrap--erro .request-card__status-bar {
+  background: var(--color-error-medium);
+  box-shadow: none;
+  animation: none;
+}
+
+.request-card--esqueleto {
+  min-height: 12rem;
+  background: linear-gradient(
+    100deg,
+    rgba(228, 233, 241, 0.6) 30%,
+    rgba(245, 247, 250, 0.95) 50%,
+    rgba(228, 233, 241, 0.6) 70%
+  );
+  background-size: 200% 100%;
+  animation: carregandoRecentes 1.4s ease-in-out infinite;
+}
+
+@keyframes carregandoRecentes {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
 }
 
 .request-card__status-text {
   color: var(--color-neutral-light);
   font-size: 0.75rem;
   font-weight: 500;
-  line-height: 0.72rem;
-  max-width: 2rem;
+  line-height: 0.9rem;
+  max-width: 5.5rem;
 }
 
 .request-card__details {
   display: inline-flex;
+  text-decoration: none;
   padding: 0.537rem 0.896rem;
   justify-content: center;
   align-items: center;
@@ -408,6 +507,7 @@ function estaConcluida(status: string) {
 
 .requests__empty-btn {
   display: inline-flex;
+  text-decoration: none;
   width: 100%;
   min-height: 3rem;
   padding: 0.875rem 1.5rem;

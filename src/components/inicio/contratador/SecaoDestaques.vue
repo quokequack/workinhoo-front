@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
 import { useCarrosselPaginado } from '@/composables/useCarrosselPaginado'
-import { prestadoresDestaque } from '@/mocks/inicioContratador'
+import { listarDestaques } from '@/services/prestadores'
+import { useAoAlterarDados } from '@/composables/useAoAlterarDados'
+import { fotoOuAvatar } from '@/utils/avatar'
+import type { PrestadorResumo } from '@/types/prestador'
 import estrelaPrestadorImg from '@/assets/icons/estrela-card.svg'
 import pinLocalizacaoImg from '@/assets/icons/pin-card.svg'
 import setaCarrosselImg from '@/assets/icons/seta-carrossel.svg'
@@ -12,18 +15,42 @@ import prestadoresVazioImg from '@/assets/images/ilustracoes/prestadores-vazio.w
 const POR_VEZ = 5
 const POSICAO_CENTRAL = Math.floor(POR_VEZ / 2)
 
+const prestadoresDestaque = ref<PrestadorResumo[]>([])
+const carregado = ref(false)
+
+async function carregar() {
+  try {
+    prestadoresDestaque.value = await listarDestaques()
+  } catch {
+    prestadoresDestaque.value = []
+  } finally {
+    carregado.value = true
+  }
+}
+
+onMounted(carregar)
+useAoAlterarDados(carregar)
+
 const { indice, animando, direcao, podeVoltar, podeAvancar, avancar, voltar, iniciarArraste } =
-  useCarrosselPaginado(POSICAO_CENTRAL, () => prestadoresDestaque.length - 3)
+  useCarrosselPaginado(POSICAO_CENTRAL, () =>
+    Math.max(POSICAO_CENTRAL, prestadoresDestaque.value.length - 3),
+  )
 
 const prestadoresVisiveis = computed(() => {
   const inicio = Math.max(0, indice.value - POSICAO_CENTRAL)
-  return prestadoresDestaque.slice(inicio, inicio + POR_VEZ)
+  return prestadoresDestaque.value.slice(inicio, inicio + POR_VEZ)
 })
 
 const classeTrilho = computed(() => (animando.value ? `carousel-track--${direcao.value}` : ''))
 
-function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
-  return prestadoresVisiveis.value[POSICAO_CENTRAL]?.nome === prestador.nome
+function ehCentral(prestador: PrestadorResumo) {
+  const lista = prestadoresVisiveis.value
+  const central = lista[Math.min(POSICAO_CENTRAL, Math.floor((lista.length - 1) / 2))]
+  return central?.id === prestador.id
+}
+
+function area(prestador: PrestadorResumo) {
+  return prestador.atendeCidadeToda ? 'Cidade toda' : `${prestador.bairrosAtendidos} bairros`
 }
 </script>
 
@@ -33,12 +60,16 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
       <template #titulo>Prestadores <em>em destaque</em></template>
     </CabecalhoSecao>
 
-    <template v-if="prestadoresDestaque.length > 0">
+    <template v-if="!carregado">
+      <div class="featured__carregando" aria-hidden="true"></div>
+    </template>
+
+    <template v-else-if="prestadoresDestaque.length > 0">
       <div class="featured__mobile reveal reveal--delay-1">
         <div class="featured__track">
           <article
             v-for="prestador in prestadoresDestaque"
-            :key="prestador.nome"
+            :key="prestador.id"
             class="provider-card"
           >
             <div class="provider-card__glow"></div>
@@ -48,7 +79,7 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
                 <div class="provider-card__avatar">
                   <img
                     class="provider-card__photo"
-                    :src="prestador.imagem"
+                    :src="fotoOuAvatar(prestador.foto, prestador.nome)"
                     :alt="`Foto de ${prestador.nome}`"
                     width="75"
                     height="75"
@@ -58,7 +89,9 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
 
                 <div class="provider-card__name-group">
                   <h3>{{ prestador.nome }}</h3>
-                  <p class="provider-card__role">{{ prestador.profissao }}</p>
+                  <p class="provider-card__role" :title="prestador.profissao">
+                    {{ prestador.profissao }}
+                  </p>
                 </div>
               </div>
 
@@ -68,9 +101,9 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
                     <img :src="estrelaPrestadorImg" alt="" />
                   </div>
                   <div class="provider-card__meta-text">
-                    <span class="provider-card__meta-value">{{ prestador.nota }}</span>
+                    <span class="provider-card__meta-value">{{ prestador.nota.toFixed(1) }}</span>
                     <span class="provider-card__meta-label"
-                      ><b>{{ prestador.avaliacoes }}</b> avaliações</span
+                      ><b>{{ prestador.totalAvaliacoes }}</b> avaliações</span
                     >
                   </div>
                 </div>
@@ -80,10 +113,8 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
                     <img :src="pinLocalizacaoImg" alt="" />
                   </div>
                   <div class="provider-card__meta-text">
-                    <span class="provider-card__meta-value">{{ prestador.localizacao }}</span>
-                    <span class="provider-card__meta-label"
-                      ><b>{{ prestador.bairros }}</b> bairros</span
-                    >
+                    <span class="provider-card__meta-value">{{ prestador.cidade }}</span>
+                    <span class="provider-card__meta-label">{{ area(prestador) }}</span>
                   </div>
                 </div>
               </div>
@@ -92,9 +123,12 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
             <hr class="provider-card__divider" />
 
             <div class="provider-card__actions">
-              <button type="button" class="provider-card__btn provider-card__btn--primary">
+              <RouterLink
+                :to="{ name: 'prestador-sobre', params: { id: prestador.id } }"
+                class="provider-card__btn provider-card__btn--primary"
+              >
                 Ver perfil
-              </button>
+              </RouterLink>
             </div>
           </article>
         </div>
@@ -105,7 +139,7 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
           <div class="featured__desktop-track" :class="classeTrilho">
             <article
               v-for="prestador in prestadoresVisiveis"
-              :key="prestador.nome"
+              :key="prestador.id"
               class="provider-card"
               :class="{ 'provider-card--central': ehCentral(prestador) }"
             >
@@ -116,7 +150,7 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
                   <div class="provider-card__avatar">
                     <img
                       class="provider-card__photo"
-                      :src="prestador.imagem"
+                      :src="fotoOuAvatar(prestador.foto, prestador.nome)"
                       :alt="`Foto de ${prestador.nome}`"
                       loading="lazy"
                     />
@@ -124,7 +158,9 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
 
                   <div class="provider-card__name-group">
                     <h3>{{ prestador.nome }}</h3>
-                    <p class="provider-card__role">{{ prestador.profissao }}</p>
+                    <p class="provider-card__role" :title="prestador.profissao">
+                      {{ prestador.profissao }}
+                    </p>
                   </div>
                 </div>
 
@@ -134,9 +170,9 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
                       <img :src="estrelaPrestadorImg" alt="" />
                     </div>
                     <div class="provider-card__meta-text">
-                      <span class="provider-card__meta-value">{{ prestador.nota }}</span>
+                      <span class="provider-card__meta-value">{{ prestador.nota.toFixed(1) }}</span>
                       <span class="provider-card__meta-label"
-                        ><b>{{ prestador.avaliacoes }}</b> avaliações</span
+                        ><b>{{ prestador.totalAvaliacoes }}</b> avaliações</span
                       >
                     </div>
                   </div>
@@ -146,10 +182,8 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
                       <img :src="pinLocalizacaoImg" alt="" />
                     </div>
                     <div class="provider-card__meta-text">
-                      <span class="provider-card__meta-value">{{ prestador.localizacao }}</span>
-                      <span class="provider-card__meta-label"
-                        ><b>{{ prestador.bairros }}</b> bairros</span
-                      >
+                      <span class="provider-card__meta-value">{{ prestador.cidade }}</span>
+                      <span class="provider-card__meta-label">{{ area(prestador) }}</span>
                     </div>
                   </div>
                 </div>
@@ -158,12 +192,22 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
               <hr class="provider-card__divider" />
 
               <div class="provider-card__actions">
-                <button type="button" class="provider-card__btn provider-card__btn--primary">
+                <RouterLink
+                  :to="{ name: 'prestador-sobre', params: { id: prestador.id } }"
+                  class="provider-card__btn provider-card__btn--primary"
+                >
                   Ver perfil
-                </button>
-                <button type="button" class="provider-card__btn provider-card__btn--outline">
+                </RouterLink>
+                <RouterLink
+                  :to="{
+                    name: 'prestador-sobre',
+                    params: { id: prestador.id },
+                    query: { solicitar: '1' },
+                  }"
+                  class="provider-card__btn provider-card__btn--outline"
+                >
                   Solicitar serviço
-                </button>
+                </RouterLink>
               </div>
             </article>
           </div>
@@ -205,12 +249,12 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
           alt="Nenhum prestador em destaque"
           class="featured__empty-img"
         />
-        <button
-          type="button"
+        <RouterLink
+          :to="{ name: 'tornar-se-prestador' }"
           class="provider-card__btn provider-card__btn--primary featured__empty-cta"
         >
           Quero ser prestador
-        </button>
+        </RouterLink>
       </div>
     </template>
   </SecaoInicio>
@@ -345,7 +389,16 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
   flex-direction: column;
   align-items: center;
   gap: 0.2rem;
+  width: 100%;
+  min-width: 0;
   text-align: center;
+}
+
+.provider-card__name-group h3,
+.provider-card__role {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .provider-card__name-group h3 {
@@ -450,6 +503,7 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
 
 .provider-card__btn {
   position: relative;
+  text-decoration: none;
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -518,6 +572,30 @@ function ehCentral(prestador: (typeof prestadoresDestaque)[number]) {
   background: rgba(62, 58, 168, 0.06);
   border-color: var(--color-primary-medium);
   color: var(--color-primary-medium);
+}
+
+.featured__carregando {
+  width: 100%;
+  height: 18rem;
+  border-radius: 1rem;
+  background: linear-gradient(
+    100deg,
+    rgba(228, 233, 241, 0.6) 30%,
+    rgba(245, 247, 250, 0.95) 50%,
+    rgba(228, 233, 241, 0.6) 70%
+  );
+  background-size: 200% 100%;
+  animation: carregandoDestaques 1.4s ease-in-out infinite;
+}
+
+@keyframes carregandoDestaques {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
 }
 
 .featured__empty {

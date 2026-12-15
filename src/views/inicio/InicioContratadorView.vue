@@ -18,8 +18,10 @@ import SecaoSejaPrestador from '@/components/inicio/contratador/SecaoSejaPrestad
       </template>
 
       <div class="hero-acoes reveal reveal--delay-3">
-        <button type="button" class="btn btn--white">Buscar serviços</button>
-        <button type="button" class="btn btn--outline-white">Tornar-se prestador</button>
+        <RouterLink :to="{ name: 'buscar' }" class="btn btn--white">Buscar serviços</RouterLink>
+        <RouterLink :to="{ name: 'tornar-se-prestador' }" class="btn btn--outline-white">
+          Tornar-se prestador
+        </RouterLink>
       </div>
     </HeroInicio>
 
@@ -60,6 +62,7 @@ import SecaoSejaPrestador from '@/components/inicio/contratador/SecaoSejaPrestad
   background: transparent;
   cursor: pointer;
   border: none;
+  text-decoration: none;
   overflow: hidden;
   isolation: isolate;
   transition:

@@ -2,10 +2,20 @@
 import BotaoAdicionar from '@/components/comum/BotaoAdicionar.vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
-import { portfolioFotos } from '@/mocks/inicioPrestador'
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import type { PortfolioItem } from '@/types/prestador'
 import portfolioVazioImg from '@/assets/images/ilustracoes/portfolio-vazio.webp'
 
-const temPortfolio = portfolioFotos.length > 0
+const props = defineProps<{ itens: PortfolioItem[] }>()
+
+const router = useRouter()
+const portfolioFotos = computed(() => props.itens.slice(0, 8))
+const temPortfolio = computed(() => portfolioFotos.value.length > 0)
+
+function gerenciar() {
+  router.push({ name: 'perfil', query: { aba: 'portfolio' } })
+}
 </script>
 
 <template>
@@ -18,10 +28,16 @@ const temPortfolio = portfolioFotos.length > 0
 
     <template v-if="temPortfolio">
       <div class="portfolio-grid reveal reveal--delay-1">
-        <div v-for="foto in portfolioFotos" :key="foto.alt" class="portfolio-grid__item">
-          <img :src="foto.imagem" :alt="foto.alt" loading="lazy" />
+        <RouterLink
+          v-for="foto in portfolioFotos"
+          :key="foto.id"
+          :to="{ name: 'perfil', query: { aba: 'portfolio' } }"
+          class="portfolio-grid__item"
+          :title="foto.titulo"
+        >
+          <img :src="foto.imagemUrl" :alt="foto.alt || foto.titulo" loading="lazy" />
           <div class="portfolio-grid__overlay"></div>
-        </div>
+        </RouterLink>
       </div>
     </template>
 
@@ -33,7 +49,9 @@ const temPortfolio = portfolioFotos.length > 0
       </div>
     </template>
 
-    <BotaoAdicionar class="reveal reveal--delay-2">Adicionar trabalho</BotaoAdicionar>
+    <BotaoAdicionar class="reveal reveal--delay-2" @click="gerenciar"
+      >Adicionar trabalho</BotaoAdicionar
+    >
   </SecaoInicio>
 </template>
 
@@ -47,6 +65,7 @@ const temPortfolio = portfolioFotos.length > 0
 
 .portfolio-grid__item {
   position: relative;
+  display: block;
   aspect-ratio: 1 / 1;
   border-radius: 0.6rem;
   overflow: hidden;

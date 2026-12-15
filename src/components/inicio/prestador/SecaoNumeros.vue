@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
 import solicitacoesRecebidasIcon from '@/assets/icons/solicitacoes-recebidas.svg'
@@ -7,23 +8,48 @@ import grupoIcon from '@/assets/icons/grupo.svg'
 import fotosIcon from '@/assets/icons/fotos.svg'
 import especialidadesIcon from '@/assets/icons/especialidades-hero.svg'
 
-const statCards = [
+const props = defineProps<{
+  recebidas: number
+  nota: number
+  totalAvaliacoes: number
+  portfolio: number
+  especialidades: number
+}>()
+
+const doisDigitos = (valor: number) => String(valor).padStart(2, '0')
+
+const statCards = computed(() => [
   {
     titulo: 'Solicitações recebidas',
     label: 'Solicitações recebidas',
-    valor: '04',
+    valor: doisDigitos(props.recebidas),
     icone: solicitacoesRecebidasIcon,
   },
-  { titulo: 'Avaliação média', label: 'Avaliação média', valor: '4.0', icone: estrelaIcon },
-  { titulo: 'Total de avaliações', label: 'Avaliações recebidas', valor: '06', icone: grupoIcon },
-  { titulo: 'Portfólio', label: 'Trabalhos publicados', valor: '10', icone: fotosIcon },
+  {
+    titulo: 'Avaliação média',
+    label: 'Avaliação média',
+    valor: props.totalAvaliacoes > 0 ? props.nota.toFixed(1) : '—',
+    icone: estrelaIcon,
+  },
+  {
+    titulo: 'Total de avaliações',
+    label: 'Avaliações recebidas',
+    valor: doisDigitos(props.totalAvaliacoes),
+    icone: grupoIcon,
+  },
+  {
+    titulo: 'Portfólio',
+    label: 'Trabalhos publicados',
+    valor: doisDigitos(props.portfolio),
+    icone: fotosIcon,
+  },
   {
     titulo: 'Especialidades',
     label: 'Especialidades cadastradas',
-    valor: '02',
+    valor: doisDigitos(props.especialidades),
     icone: especialidadesIcon,
   },
-]
+])
 </script>
 
 <template>

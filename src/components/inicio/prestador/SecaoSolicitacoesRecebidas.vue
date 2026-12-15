@@ -3,14 +3,20 @@ import { computed, ref } from 'vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
 import MenuOrdenacao from '@/components/comum/MenuOrdenacao.vue'
+import SeloStatus from '@/components/comum/SeloStatus.vue'
 import ModalResponderSolicitacao from '@/components/orcamento/ModalResponderSolicitacao.vue'
 import type { Solicitacao } from '@/types/solicitacao'
-import { solicitacoes } from '@/mocks/inicioPrestador'
-import { dataParaTimestamp } from '@/utils/datas'
+import { descreverStatus } from '@/utils/solicitacoes'
+import { fotoOuAvatar } from '@/utils/avatar'
+import { formatarData } from '@/utils/datas'
 import solicitacoesVazioImg from '@/assets/images/ilustracoes/solicitacoes-recebidas-vazio.webp'
 import arrowRightIcon from '@/assets/icons/responder.svg'
 
 type Ordem = 'recentes' | 'antigas'
+
+const props = defineProps<{ solicitacoes: Solicitacao[] }>()
+
+const emit = defineEmits<{ respondida: [solicitacao: Solicitacao] }>()
 
 const opcoesOrdem = [
   { valor: 'recentes', rotulo: 'Mais recentes' },
@@ -18,11 +24,11 @@ const opcoesOrdem = [
 ] as const
 
 const ordem = ref<Ordem>('recentes')
-const temSolicitacoes = solicitacoes.length > 0
+const temSolicitacoes = computed(() => props.solicitacoes.length > 0)
 
 const solicitacoesOrdenadas = computed(() =>
-  [...solicitacoes].sort((a, b) => {
-    const diferenca = dataParaTimestamp(a.dataRecebida) - dataParaTimestamp(b.dataRecebida)
+  [...props.solicitacoes].sort((a, b) => {
+    const diferenca = a.criadaEm.localeCompare(b.criadaEm)
     return ordem.value === 'antigas' ? diferenca : -diferenca
   }),
 )
@@ -30,16 +36,13 @@ const solicitacoesOrdenadas = computed(() =>
 const solicitacaoSelecionada = ref<Solicitacao | null>(null)
 const modalAberto = ref(false)
 
-function abrirResposta(sol: (typeof solicitacoes)[number]) {
-  solicitacaoSelecionada.value = {
-    clienteNome: sol.clienteNome,
-    dataRecebida: sol.dataRecebida,
-    servicoSolicitado: sol.servicoSolicitado,
-    localAtendimento: sol.localAtendimento,
-    faixaHorario: sol.faixaHorario,
-    descricao: sol.descricao,
-  }
+function abrirResposta(solicitacao: Solicitacao) {
+  solicitacaoSelecionada.value = solicitacao
   modalAberto.value = true
+}
+
+function aoEnviar(solicitacao: Solicitacao) {
+  emit('respondida', solicitacao)
 }
 </script>
 
@@ -52,34 +55,59 @@ function abrirResposta(sol: (typeof solicitacoes)[number]) {
       subtitulo="Veja os pedidos de orçamento enviados ao seu perfil"
     >
       <template v-if="temSolicitacoes" #acoes>
-        <MenuOrdenacao v-model="ordem" :opcoes="opcoesOrdem" />
+        <div class="requests-acoes">
+          <MenuOrdenacao v-model="ordem" :opcoes="opcoesOrdem" />
+          <RouterLink :to="{ name: 'solicitacoes' }" class="requests-ver-todas"
+            >Ver todas &gt;</RouterLink
+          >
+        </div>
       </template>
     </CabecalhoSecao>
 
     <template v-if="temSolicitacoes">
       <div class="requests-list reveal reveal--delay-1">
-        <article v-for="sol in solicitacoesOrdenadas" :key="sol.clienteNome" class="request-item">
+        <article v-for="sol in solicitacoesOrdenadas" :key="sol.id" class="request-item">
           <div class="request-item__avatar-wrap">
-            <img :src="sol.imagem" :alt="sol.clienteNome" class="request-item__avatar" />
+            <img
+              :src="fotoOuAvatar(sol.contratador.foto, sol.contratador.nome)"
+              :alt="sol.contratador.nome"
+              class="request-item__avatar"
+            />
           </div>
 
           <div class="request-item__info">
-            <h3 class="request-item__name">{{ sol.clienteNome }}</h3>
+            <h3 class="request-item__name">{{ sol.contratador.nome }}</h3>
             <p class="request-item__detail">
-              Serviço solicitado: <strong>{{ sol.servicoSolicitado }}</strong>
+              Serviço solicitado: <strong>{{ sol.servico ?? sol.especialidade }}</strong>
             </p>
             <p class="request-item__detail">
-              Recebida em: <strong>{{ sol.dataRecebida }}</strong>
+              Recebida em: <strong>{{ formatarData(sol.criadaEm) }}</strong> · {{ sol.bairro }},
+              {{ sol.cidade }}
             </p>
-            <p class="request-item__detail">
-              Status: <strong>{{ sol.status }}</strong>
-            </p>
+            <SeloStatus
+              class="request-item__status"
+              :tom="descreverStatus(sol).tom"
+              :rotulo="descreverStatus(sol).rotulo"
+              tamanho="p"
+            />
           </div>
 
-          <button type="button" class="respond-btn" @click="abrirResposta(sol)">
+          <button
+            v-if="sol.status === 'aguardando'"
+            type="button"
+            class="respond-btn"
+            @click="abrirResposta(sol)"
+          >
             Responder
             <img :src="arrowRightIcon" alt="" class="respond-btn__icon" />
           </button>
+          <RouterLink
+            v-else
+            :to="{ name: 'solicitacao', params: { id: sol.id } }"
+            class="respond-btn respond-btn--ver"
+          >
+            Ver detalhes
+          </RouterLink>
         </article>
       </div>
     </template>
@@ -98,12 +126,48 @@ function abrirResposta(sol: (typeof solicitacoes)[number]) {
       :aberto="modalAberto"
       :solicitacao="solicitacaoSelecionada"
       @fechar="modalAberto = false"
-      @enviado="modalAberto = false"
+      @enviado="aoEnviar"
     />
   </SecaoInicio>
 </template>
 
 <style scoped>
+.requests-acoes {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.requests-ver-todas {
+  color: var(--color-neutral-dark);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 220ms ease;
+}
+
+.requests-ver-todas:hover {
+  color: var(--color-primary-medium);
+}
+
+.request-item__status {
+  margin-top: 0.35rem;
+  align-self: flex-start;
+}
+
+.respond-btn.respond-btn--ver {
+  background: transparent;
+  color: var(--color-primary-medium);
+  border: 1px solid var(--color-primary-medium);
+  box-shadow: none;
+}
+
+.respond-btn.respond-btn--ver:hover {
+  background: rgba(62, 58, 168, 0.06);
+}
+
 .requests-list {
   background: var(--color-neutral-light-white);
   border: 0.0625rem solid var(--color-neutral-light-light);
@@ -195,6 +259,7 @@ function abrirResposta(sol: (typeof solicitacoes)[number]) {
 
 .respond-btn {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   gap: 0.8rem;
   padding: 0.75rem 3rem;
