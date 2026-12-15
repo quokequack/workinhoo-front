@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
+import SeloStatus from '@/components/comum/SeloStatus.vue'
 import { listarSolicitacoes } from '@/services/solicitacoes'
 import { useAoAlterarDados } from '@/composables/useAoAlterarDados'
 import { descreverStatus } from '@/utils/solicitacoes'
@@ -36,7 +37,6 @@ const solicitacoesRecentes = computed(() =>
       const status = descreverStatus(solicitacao)
       return {
         id: solicitacao.id,
-        prestadorId: solicitacao.prestador.id,
         nome: solicitacao.prestador.nome,
         imagem: fotoOuAvatar(solicitacao.prestador.foto, solicitacao.prestador.nome),
         profissao: solicitacao.prestador.profissao,
@@ -72,27 +72,21 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
 
     <template v-else-if="temSolicitacoes">
       <div class="requests__grid reveal reveal--delay-1">
-        <article
+        <RouterLink
           v-for="solicitacao in solicitacoesRecentes"
           :key="solicitacao.id"
+          :to="{ name: 'solicitacao', params: { id: solicitacao.id } }"
           class="request-card"
+          :class="`request-card--${solicitacao.tom}`"
         >
-          <div class="request-card__shine"></div>
+          <span class="request-card__faixa" aria-hidden="true"></span>
 
-          <div class="request-card__top">
-            <div class="request-card__person">
-              <img
-                :src="solicitacao.imagem"
-                :alt="`Foto de ${solicitacao.nome}`"
-                class="request-card__avatar"
-              />
-              <RouterLink
-                :to="{ name: 'prestador-sobre', params: { id: solicitacao.prestadorId } }"
-                class="request-card__profile-btn"
-                >Ver perfil</RouterLink
-              >
-            </div>
-
+          <div class="request-card__person">
+            <img
+              :src="solicitacao.imagem"
+              :alt="`Foto de ${solicitacao.nome}`"
+              class="request-card__avatar"
+            />
             <div class="request-card__identity">
               <h3>{{ solicitacao.nome }}</h3>
               <p class="request-card__role">{{ solicitacao.profissao }}</p>
@@ -100,33 +94,45 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
           </div>
 
           <div class="request-card__content">
-            <span class="request-card__service">{{ solicitacao.servico }}</span>
-            <span class="request-card__date">{{ solicitacao.data }}</span>
+            <span class="request-card__rotulo">Serviço</span>
+            <strong class="request-card__service">{{ solicitacao.servico }}</strong>
+            <span class="request-card__date">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect
+                  x="3"
+                  y="5"
+                  width="18"
+                  height="16"
+                  rx="3"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M3 10h18M8 3v4M16 3v4"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              {{ solicitacao.data }}
+            </span>
           </div>
-
-          <hr class="request-card__divider" />
 
           <div class="request-card__footer">
-            <div
-              class="request-card__status-wrap"
-              :class="{
-                'request-card__status-wrap--done': solicitacao.tom === 'neutro',
-                'request-card__status-wrap--ok': solicitacao.tom === 'sucesso',
-                'request-card__status-wrap--info': solicitacao.tom === 'info',
-                'request-card__status-wrap--erro': solicitacao.tom === 'erro',
-              }"
-            >
-              <span class="request-card__status-bar"></span>
-              <span class="request-card__status-text">{{ solicitacao.status }}</span>
-            </div>
-
-            <RouterLink
-              :to="{ name: 'solicitacao', params: { id: solicitacao.id } }"
-              class="request-card__details"
-              >Detalhes</RouterLink
-            >
+            <SeloStatus :tom="solicitacao.tom" :rotulo="solicitacao.status" tamanho="p" sem-ponto />
+            <span class="request-card__seta" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 12h14M13 6l6 6-6 6"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
           </div>
-        </article>
+        </RouterLink>
       </div>
     </template>
 
@@ -195,238 +201,191 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
 .request-card {
   position: relative;
   display: flex;
-  padding: 0.98rem;
+  height: 100%;
+  padding: 1.1rem 1.1rem 1rem;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  align-self: stretch;
-  border-radius: 0.85rem;
+  gap: 1rem;
+  border-radius: var(--raio-cartao);
   background: var(--color-neutral-light-white);
-  border: 1px solid rgba(201, 211, 227, 0.55);
+  border: 1px solid rgba(201, 211, 227, 0.6);
+  box-shadow: 0 0.35rem 1rem rgba(22, 29, 39, 0.04);
+  color: inherit;
+  text-decoration: none;
   overflow: hidden;
+  --tom: var(--color-warning-medium);
   transition:
     transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 220ms ease;
 }
 
-.request-card__shine {
-  content: '';
+.request-card--info {
+  --tom: var(--color-primary-light);
+}
+
+.request-card--sucesso {
+  --tom: var(--color-success-medium);
+}
+
+.request-card--neutro {
+  --tom: var(--color-neutral-light-dark);
+}
+
+.request-card--erro {
+  --tom: var(--color-error-medium);
+}
+
+.request-card__faixa {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    120deg,
-    transparent 0%,
-    rgba(166, 164, 223, 0.12) 34%,
-    transparent 68%
-  );
-  transform: translateX(-130%);
-  transition: transform 620ms ease;
-  pointer-events: none;
+  inset: 0 0 auto;
+  height: 0.22rem;
+  background: var(--tom);
 }
 
 .request-card:hover {
   transform: translateY(-0.3rem);
-  border-color: rgba(107, 104, 202, 0.26);
+  border-color: rgba(107, 104, 202, 0.3);
   box-shadow:
-    0 0.6rem 1.3rem rgba(22, 29, 39, 0.08),
-    0 1.5rem 2.6rem rgba(22, 29, 39, 0.08);
+    0 0.6rem 1.3rem rgba(22, 29, 39, 0.07),
+    0 1.5rem 2.6rem rgba(62, 58, 168, 0.1);
 }
 
-.request-card:hover .request-card__shine {
-  transform: translateX(130%);
-}
-
-.request-card__top {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.625rem;
-  width: 100%;
+.request-card:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
 }
 
 .request-card__person {
   display: flex;
-  width: 100%;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
 }
 
 .request-card__avatar {
-  width: 3.658rem;
-  height: 3.658rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 2px;
   flex-shrink: 0;
-  aspect-ratio: 1 / 1;
   border-radius: 50%;
   border: 1.5px solid var(--color-primary-medium);
   object-fit: cover;
   background: var(--color-neutral-light-white);
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 240ms ease;
-}
-
-.request-card:hover .request-card__avatar {
-  transform: scale(1.04);
-  box-shadow: 0 0.75rem 1.5rem rgba(22, 29, 39, 0.1);
-}
-
-.request-card__profile-btn {
-  display: inline-flex;
-  text-decoration: none;
-  padding: 0.375rem 0.75rem;
-  justify-content: center;
-  align-items: center;
-  border-radius: 0.55rem;
-  border: 1px solid var(--color-primary-darkest);
-  background: transparent;
-  color: var(--color-primary-darkest);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: normal;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background 220ms ease,
-    color 220ms ease,
-    border-color 220ms ease,
-    box-shadow 220ms ease;
-}
-
-.request-card__profile-btn:hover {
-  transform: translateY(-0.1rem);
-  background: rgba(62, 58, 168, 0.06);
-  color: var(--color-primary-medium);
-  border-color: var(--color-primary-medium);
 }
 
 .request-card__identity {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  width: 100%;
+  gap: 0.1rem;
+  min-width: 0;
 }
 
 .request-card__identity h3 {
   margin: 0;
-  color: var(--color-neutral-medium);
-  font-size: 0.75rem;
+  overflow: hidden;
+  color: var(--color-neutral-dark);
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .request-card__role {
   margin: 0;
-  color: var(--color-neutral-medium);
-  font-size: 0.8rem;
-  font-weight: 500;
-  line-height: normal;
+  overflow: hidden;
+  color: var(--color-neutral-lightest);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .request-card__content {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
-  width: 100%;
+  gap: 0.3rem;
+  padding: 0.8rem 0.85rem;
+  border-radius: 0.75rem;
+  background: var(--color-neutral-light-lightest);
 }
 
-.request-card__service,
-.request-card__date {
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms ease,
-    background 220ms ease;
-}
-
-.request-card:hover .request-card__service,
-.request-card:hover .request-card__date {
-  transform: translateY(-0.05rem);
-  box-shadow: 0 0.4rem 0.8rem rgba(62, 58, 168, 0.08);
+.request-card__rotulo {
+  color: var(--color-neutral-lightest);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .request-card__service {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.35rem;
-  background: var(--color-primary-lightest);
-  color: var(--color-neutral-medium);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  line-height: normal;
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-primary-darkest);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .request-card__date {
   display: inline-flex;
   align-items: center;
-  padding: 0.22rem 0.45rem;
-  border-radius: 0.35rem;
-  background: var(--color-primary-lightest);
-  color: var(--color-neutral-medium);
-  font-size: 0.625rem;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+  color: var(--color-neutral-light);
+  font-size: 0.72rem;
   font-weight: 500;
-  line-height: normal;
 }
 
-.request-card__divider {
-  width: 100%;
-  height: 0.033rem;
-  background: var(--color-neutral-light-dark);
-  border: none;
-  margin: 0;
+.request-card__date svg {
+  width: 0.8rem;
+  height: 0.8rem;
 }
 
 .request-card__footer {
   display: flex;
-  width: 100%;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.request-card__status-wrap {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
+  gap: 0.5rem;
   min-width: 0;
 }
 
-.request-card__status-bar {
-  width: 0.49rem;
-  height: 1.306rem;
-  border-radius: 0.78rem;
-  background: var(--color-warning-medium);
+.request-card__footer :deep(.selo-status) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.request-card__seta {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
   flex-shrink: 0;
-  box-shadow: 0 0 0.75rem rgba(248, 186, 79, 0.24);
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-primary-medium);
+  color: var(--color-neutral-light-white);
+  box-shadow: 0 0.5rem 1rem rgba(62, 58, 168, 0.22);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 220ms ease;
 }
 
-.request-card__status-wrap--done .request-card__status-bar,
-.request-card__status-wrap--ok .request-card__status-bar {
-  background: var(--color-success-medium);
-  box-shadow: 0 0 0.75rem rgba(58, 192, 160, 0.22);
+.request-card__seta svg {
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
-.request-card__status-wrap--done .request-card__status-bar {
-  animation: none;
-}
-
-.request-card__status-wrap--info .request-card__status-bar {
-  background: var(--color-primary-light);
-  box-shadow: 0 0 0.75rem rgba(107, 104, 202, 0.24);
-}
-
-.request-card__status-wrap--erro .request-card__status-bar {
-  background: var(--color-error-medium);
-  box-shadow: none;
-  animation: none;
+.request-card:hover .request-card__seta {
+  transform: translateX(0.15rem);
+  background: var(--color-primary-dark);
 }
 
 .request-card--esqueleto {
-  min-height: 12rem;
+  min-height: 15rem;
   background: linear-gradient(
     100deg,
     rgba(228, 233, 241, 0.6) 30%,
@@ -445,42 +404,6 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
   to {
     background-position: -100% 0;
   }
-}
-
-.request-card__status-text {
-  color: var(--color-neutral-light);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 0.9rem;
-  max-width: 5.5rem;
-}
-
-.request-card__details {
-  display: inline-flex;
-  text-decoration: none;
-  padding: 0.537rem 0.896rem;
-  justify-content: center;
-  align-items: center;
-  border: none;
-  border-radius: 0.6rem;
-  background: var(--color-primary-medium);
-  box-shadow: 0 0.875rem 1.5rem rgba(62, 58, 168, 0.18);
-  color: var(--color-neutral-light-white);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: normal;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 240ms ease,
-    background 220ms ease;
-}
-
-.request-card__details:hover {
-  transform: translateY(-0.12rem);
-  background: var(--color-primary-dark);
-  box-shadow: 0 1rem 1.8rem rgba(62, 58, 168, 0.24);
 }
 
 .requests__empty {
@@ -546,11 +469,7 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
   background: var(--color-primary-dark);
 }
 
-@media (min-width: 768px) {
-  .requests__more {
-    font-size: 0.875rem;
-  }
-
+@media (min-width: 1100px) {
   .requests__grid {
     grid-auto-flow: row;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -560,51 +479,9 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
     overflow: visible;
     gap: 0.9rem;
   }
+}
 
-  .request-card {
-    width: 100%;
-    min-height: 16.25rem;
-    padding: 0.98rem;
-    gap: 0.75rem;
-    border-radius: 0.9rem;
-  }
-
-  .request-card__avatar {
-    width: 3.658rem;
-    height: 3.658rem;
-  }
-
-  .request-card__profile-btn {
-    padding: 0.28rem 0.6rem;
-    font-size: 0.55rem;
-  }
-
-  .request-card__identity h3 {
-    font-size: 0.75rem;
-  }
-
-  .request-card__role {
-    font-size: 0.8rem;
-  }
-
-  .request-card__service {
-    font-size: 0.65rem;
-  }
-
-  .request-card__date {
-    font-size: 0.625rem;
-  }
-
-  .request-card__status-text {
-    font-size: 0.625rem;
-    line-height: 0.75rem;
-  }
-
-  .request-card__details {
-    font-size: 0.6875rem;
-    padding: 0.45rem 0.8rem;
-  }
-
+@media (min-width: 768px) {
   .requests__empty {
     flex-direction: row;
     align-items: center;
@@ -642,27 +519,14 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
 
 @media (hover: none) {
   .request-card:hover,
-  .request-card__details:hover,
-  .request-card__profile-btn:hover,
   .requests__more:hover {
     transform: none;
-  }
-
-  .request-card:hover .request-card__shine {
-    opacity: 0;
-    transform: translateX(-130%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .request-card__status-bar,
   .request-card,
-  .request-card__shine,
-  .request-card__avatar,
-  .request-card__profile-btn,
-  .request-card__service,
-  .request-card__date,
-  .request-card__details,
+  .request-card__seta,
   .requests__more {
     animation: none !important;
     transition: none !important;
