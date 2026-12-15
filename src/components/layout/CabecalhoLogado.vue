@@ -8,7 +8,6 @@ import { fotoOuAvatar } from '@/utils/avatar'
 import { useAuthStore } from '@/stores/auth'
 import { useNavegacaoLogada } from '@/composables/useNavegacaoLogada'
 import searchIcon from '@/assets/icons/busca.svg'
-import profileIcon from '@/assets/icons/perfil.svg'
 import menuIcon from '@/assets/icons/seta-menu.svg'
 import menuUserIcon from '@/assets/icons/menu-perfil.svg'
 import menuCheckIcon from '@/assets/icons/menu-solicitacoes.svg'
@@ -183,7 +182,21 @@ async function sair() {
                   class="menu-perfil__item"
                   @click="fecharTudo"
                 >
-                  <img :src="profileIcon" alt="" class="menu-perfil__icone" />
+                  <svg
+                    class="menu-perfil__icone"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                  </svg>
                   <span>Ver perfil público</span>
                 </RouterLink>
 
