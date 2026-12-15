@@ -20,32 +20,32 @@ const doisDigitos = (valor: number) => String(valor).padStart(2, '0')
 
 const statCards = computed(() => [
   {
-    titulo: 'Solicitações recebidas',
     label: 'Solicitações recebidas',
+    tom: 'roxo',
     valor: doisDigitos(props.recebidas),
     icone: solicitacoesRecebidasIcon,
   },
   {
-    titulo: 'Avaliação média',
     label: 'Avaliação média',
+    tom: 'amarelo',
     valor: props.totalAvaliacoes > 0 ? props.nota.toFixed(1) : '—',
     icone: estrelaIcon,
   },
   {
-    titulo: 'Total de avaliações',
     label: 'Avaliações recebidas',
+    tom: 'verde',
     valor: doisDigitos(props.totalAvaliacoes),
     icone: grupoIcon,
   },
   {
-    titulo: 'Portfólio',
-    label: 'Trabalhos publicados',
+    label: 'Trabalhos no portfólio',
+    tom: 'lilas',
     valor: doisDigitos(props.portfolio),
     icone: fotosIcon,
   },
   {
-    titulo: 'Especialidades',
-    label: 'Especialidades cadastradas',
+    label: 'Especialidades',
+    tom: 'rosa',
     valor: doisDigitos(props.especialidades),
     icone: especialidadesIcon,
   },
@@ -57,10 +57,14 @@ const statCards = computed(() => [
     <CabecalhoSecao class="reveal" titulo="Seu perfil em números" />
 
     <div class="stats-grid reveal reveal--delay-1">
-      <article v-for="stat in statCards" :key="stat.label" class="stat-card">
-        <span class="stat-card__title">{{ stat.titulo }}</span>
+      <article
+        v-for="stat in statCards"
+        :key="stat.label"
+        class="stat-card"
+        :class="`stat-card--${stat.tom}`"
+      >
         <div class="stat-card__icon-wrap">
-          <img :src="stat.icone" :alt="stat.label" class="stat-card__icon" />
+          <img :src="stat.icone" alt="" class="stat-card__icon" />
         </div>
         <span class="stat-card__value">{{ stat.valor }}</span>
         <span class="stat-card__label">{{ stat.label }}</span>
@@ -73,9 +77,10 @@ const statCards = computed(() => [
 .stats-grid {
   display: flex;
   gap: 0.75rem;
-  width: 100%;
+  width: calc(100% + 2rem);
+  margin: -0.5rem -1rem -1rem;
+  padding: 0.5rem 1rem 1rem;
   overflow-x: auto;
-  padding: 0.5rem 0 0.75rem;
   scrollbar-width: none;
 }
 
@@ -84,70 +89,100 @@ const statCards = computed(() => [
 }
 
 .stat-card {
-  flex: 0 0 8.5rem;
-  min-height: 8rem;
+  position: relative;
   display: flex;
+  flex: 0 0 10rem;
   flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1.25rem 0.75rem;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1.25rem;
   border: 1px solid rgba(201, 211, 227, 0.6);
-  border-radius: 0.9rem;
+  border-radius: var(--raio-cartao);
   background: var(--color-neutral-light-white);
-  text-align: center;
-  box-shadow: 0 0.125rem 0.5rem rgba(22, 29, 39, 0.04);
+  box-shadow: 0 0.35rem 1rem rgba(22, 29, 39, 0.04);
+  overflow: hidden;
+  --tom: var(--color-primary-medium);
+  --tom-claro: var(--color-primary-light);
   transition:
     transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 260ms ease,
     border-color 220ms ease;
 }
 
-.stat-card__title {
-  font-weight: 600;
-  font-size: 1rem;
-  text-align: center;
-  line-height: 1.25;
-  min-height: 2.5rem;
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: -2.5rem;
+  right: -2.5rem;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  background: var(--tom-claro);
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.stat-card--amarelo {
+  --tom: var(--color-warning-dark);
+  --tom-claro: var(--color-warning-medium);
+}
+
+.stat-card--verde {
+  --tom: var(--color-secondary-dark);
+  --tom-claro: var(--color-secondary-medium);
+}
+
+.stat-card--lilas {
+  --tom: var(--color-primary-light);
+  --tom-claro: var(--color-primary-lightest);
+}
+
+.stat-card--rosa {
+  --tom: var(--color-error-dark);
+  --tom-claro: var(--color-error-medium);
 }
 
 .stat-card:hover {
   transform: translateY(-0.25rem);
-  border-color: rgba(107, 104, 202, 0.32);
-  box-shadow: 0 0.5rem 1.25rem rgba(22, 29, 39, 0.09);
+  border-color: color-mix(in srgb, var(--tom-claro) 40%, white);
+  box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.08);
 }
 
 .stat-card__icon-wrap {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background-color: var(--color-neutral-light-dark);
   display: flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  margin-bottom: 0.65rem;
+  border-radius: 0.8rem;
+  background: linear-gradient(145deg, var(--tom-claro), var(--tom));
+  box-shadow: 0 0.6rem 1.2rem color-mix(in srgb, var(--tom) 30%, transparent);
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .stat-card:hover .stat-card__icon-wrap {
-  transform: scale(1.08);
+  transform: rotate(-6deg) scale(1.05);
 }
 
 .stat-card__icon {
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.25rem;
+  height: 1.25rem;
   object-fit: contain;
 }
 
 .stat-card__value {
-  font-size: 1.625rem;
-  font-weight: 700;
   color: var(--color-neutral-dark);
+  font-size: 1.9rem;
+  font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .stat-card__label {
-  font-size: 0.65rem;
-  color: var(--color-neutral-lightest);
+  color: var(--color-neutral-light);
+  font-size: 0.8rem;
   font-weight: 500;
   line-height: 1.3;
 }
@@ -155,35 +190,24 @@ const statCards = computed(() => [
 @media (min-width: 768px) {
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    margin: 0;
+    padding: 0;
     overflow: visible;
-    padding: 0.5rem 0;
     gap: 1rem;
   }
 
   .stat-card {
-    flex: unset;
-    min-height: 9.5rem;
-    padding: 1.5rem 1rem;
-    gap: 0.75rem;
-  }
-
-  .stat-card__icon-wrap {
-    width: 3.5rem;
-    height: 3.5rem;
-  }
-
-  .stat-card__icon {
-    width: 1.375rem;
-    height: 1.375rem;
+    padding: 1.5rem;
   }
 
   .stat-card__value {
-    font-size: 2rem;
+    font-size: 2.25rem;
   }
 
   .stat-card__label {
-    font-size: 0.75rem;
+    font-size: 0.85rem;
   }
 }
 
@@ -196,7 +220,6 @@ const statCards = computed(() => [
 @media (prefers-reduced-motion: reduce) {
   .stat-card,
   .stat-card__icon-wrap {
-    animation: none !important;
     transition: none !important;
   }
 }
