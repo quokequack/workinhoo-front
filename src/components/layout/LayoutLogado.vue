@@ -8,12 +8,12 @@ import { useAuthStore } from '@/stores/auth'
 import type { ColunaRodape } from '@/types/navegacao'
 
 const CATEGORIAS_POPULARES = [
-  'Eletricistas',
-  'Pedreiros',
-  'Diaristas',
-  'Encanadores',
-  'Professores',
-  'Mecânicos',
+  { rotulo: 'Eletricistas', especialidade: 4 },
+  { rotulo: 'Pedreiros', especialidade: 5 },
+  { rotulo: 'Diaristas', especialidade: 14 },
+  { rotulo: 'Encanadores', especialidade: 1 },
+  { rotulo: 'Professores', especialidade: 32 },
+  { rotulo: 'Mecânicos', especialidade: 10 },
 ]
 
 const authStore = useAuthStore()
@@ -24,13 +24,26 @@ const colunasRodape = computed<ColunaRodape[]>(() => [
     titulo: 'Navegação',
     links: [
       ...navegacao.value,
-      { rotulo: 'Ajuda' },
-      ...(authStore.isPrestador ? [] : [{ rotulo: 'Tornar-se prestador' }]),
+      ...(authStore.isPrestador
+        ? []
+        : [{ rotulo: 'Tornar-se prestador', para: { name: 'tornar-se-prestador' } }]),
     ],
   },
   {
     titulo: 'Categorias populares',
-    links: CATEGORIAS_POPULARES.map((rotulo) => ({ rotulo })),
+    links: CATEGORIAS_POPULARES.map(({ rotulo, especialidade }) => ({
+      rotulo,
+      para: { name: 'buscar', query: { especialidade: String(especialidade) } },
+    })),
+  },
+  {
+    titulo: 'Suporte',
+    links: [
+      { rotulo: 'Central de ajuda', para: { name: 'ajuda' } },
+      { rotulo: 'Termos de uso', para: { name: 'termos' } },
+      { rotulo: 'Privacidade', para: { name: 'privacidade' } },
+      { rotulo: 'Configurações', para: { name: 'configuracoes' } },
+    ],
   },
 ])
 

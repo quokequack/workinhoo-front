@@ -5,6 +5,9 @@ declare module 'vue-router' {
   interface RouteMeta {
     requerLogin?: boolean
     somenteVisitante?: boolean
+    somentePrestador?: boolean
+    somenteContratador?: boolean
+    titulo?: string
   }
 }
 
@@ -62,10 +65,79 @@ const router = createRouter({
       path: '/perfil',
       name: 'perfil',
       component: () => import('@/views/perfil/PerfilView.vue'),
-      meta: { requerLogin: true },
+      meta: { requerLogin: true, titulo: 'Meu perfil' },
     },
     {
-      path: '/prestadores/:id',
+      path: '/configuracoes',
+      name: 'configuracoes',
+      component: () => import('@/views/conta/ConfiguracoesView.vue'),
+      meta: { requerLogin: true, titulo: 'Configurações' },
+    },
+    {
+      path: '/tornar-se-prestador',
+      name: 'tornar-se-prestador',
+      component: () => import('@/views/conta/TornarPrestadorView.vue'),
+      meta: { requerLogin: true, somenteContratador: true, titulo: 'Tornar-se prestador' },
+    },
+    {
+      path: '/buscar',
+      name: 'buscar',
+      component: () => import('@/views/busca/BuscarView.vue'),
+      meta: { requerLogin: true, titulo: 'Buscar profissionais' },
+    },
+    {
+      path: '/categorias',
+      name: 'categorias',
+      component: () => import('@/views/busca/CategoriasView.vue'),
+      meta: { requerLogin: true, titulo: 'Categorias' },
+    },
+    {
+      path: '/categorias/:slug',
+      name: 'categoria',
+      component: () => import('@/views/busca/CategoriaView.vue'),
+      props: true,
+      meta: { requerLogin: true, titulo: 'Categoria' },
+    },
+    {
+      path: '/solicitacoes',
+      name: 'solicitacoes',
+      component: () => import('@/views/solicitacoes/SolicitacoesView.vue'),
+      meta: { requerLogin: true, titulo: 'Solicitações' },
+    },
+    {
+      path: '/solicitacoes/:id(\\d+)',
+      name: 'solicitacao',
+      component: () => import('@/views/solicitacoes/SolicitacaoView.vue'),
+      props: (rota) => ({ id: Number(rota.params.id) }),
+      meta: { requerLogin: true, titulo: 'Solicitação' },
+    },
+    {
+      path: '/recibos/:id(\\d+)',
+      name: 'recibo',
+      component: () => import('@/views/solicitacoes/ReciboView.vue'),
+      props: (rota) => ({ id: Number(rota.params.id) }),
+      meta: { requerLogin: true, titulo: 'Recibo' },
+    },
+    {
+      path: '/ajuda',
+      name: 'ajuda',
+      component: () => import('@/views/institucional/AjudaView.vue'),
+      meta: { titulo: 'Central de ajuda' },
+    },
+    {
+      path: '/termos',
+      name: 'termos',
+      component: () => import('@/views/institucional/TermosView.vue'),
+      meta: { titulo: 'Termos de uso' },
+    },
+    {
+      path: '/privacidade',
+      name: 'privacidade',
+      component: () => import('@/views/institucional/PrivacidadeView.vue'),
+      meta: { titulo: 'Política de privacidade' },
+    },
+    {
+      path: '/prestadores/:id(\\d+)',
       component: () => import('@/views/prestador/PrestadorView.vue'),
       props: true,
       meta: { requerLogin: true },
@@ -107,14 +179,26 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.requerLogin && !authStore.isAuthenticated) {
-    return { name: 'entrar' }
+    return { name: 'entrar', query: to.fullPath === '/inicio' ? {} : { redirect: to.fullPath } }
   }
 
   if (to.meta.somenteVisitante && authStore.isAuthenticated) {
     return { name: 'inicio' }
   }
 
+  if (to.meta.somentePrestador && !authStore.isPrestador) {
+    return { name: 'inicio' }
+  }
+
+  if (to.meta.somenteContratador && authStore.isPrestador) {
+    return { name: 'inicio' }
+  }
+
   return true
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.titulo ? `${to.meta.titulo} · Workinhoo` : 'Workinhoo'
 })
 
 export default router

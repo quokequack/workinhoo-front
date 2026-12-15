@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter, RouterLink } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter, RouterLink, type RouteLocationRaw } from 'vue-router'
 import BotaoMenu from '@/components/layout/BotaoMenu.vue'
 import MenuLateral from '@/components/layout/MenuLateral.vue'
+import SinoNotificacoes from '@/components/layout/SinoNotificacoes.vue'
+import { fotoOuAvatar } from '@/utils/avatar'
 import { useAuthStore } from '@/stores/auth'
 import { useNavegacaoLogada } from '@/composables/useNavegacaoLogada'
 import searchIcon from '@/assets/icons/busca.svg'
@@ -14,12 +16,24 @@ import menuToolsIcon from '@/assets/icons/menu-servicos.svg'
 import menuLogoutIcon from '@/assets/icons/menu-sair.svg'
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 const navegacao = useNavegacaoLogada()
 
+function itemAtivo(para: RouteLocationRaw) {
+  if (typeof para === 'string' || !('name' in para)) return false
+  if (para.name !== route.name) return false
+  const aba = (para.query as Record<string, string> | undefined)?.aba
+  return (route.query.aba ?? undefined) === aba
+}
+
+const fotoUsuario = computed(() =>
+  fotoOuAvatar(authStore.user?.foto, authStore.user?.nome ?? 'Usuário'),
+)
+
 const menuMobileAberto = ref(false)
 const menuPerfilAberto = ref(false)
-const termoBusca = ref('')
+const termoBusca = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const menuPerfil = ref<HTMLElement | null>(null)
 
 function toggleMenuMobile() {
@@ -61,6 +75,19 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', aoPressionarTecla)
 })
 
+watch(
+  () => route.query.q,
+  (q) => {
+    if (route.name === 'buscar') termoBusca.value = typeof q === 'string' ? q : ''
+  },
+)
+
+function buscar() {
+  fecharTudo()
+  const q = termoBusca.value.trim()
+  router.push({ name: 'buscar', query: q ? { q } : {} })
+}
+
 async function sair() {
   try {
     await authStore.logout()
@@ -84,13 +111,18 @@ async function sair() {
         </div>
 
         <nav class="cabecalho-logado__nav">
-          <RouterLink v-for="item in navegacao" :key="item.rotulo" :to="item.para">
+          <RouterLink
+            v-for="item in navegacao"
+            :key="item.rotulo"
+            :to="item.para"
+            :class="{ 'cabecalho-logado__nav-ativo': itemAtivo(item.para) }"
+          >
             {{ item.rotulo }}
           </RouterLink>
         </nav>
 
         <div class="cabecalho-logado__acoes">
-          <form class="busca busca--desktop" @submit.prevent>
+          <form class="busca busca--desktop" @submit.prevent="buscar">
             <input
               v-model="termoBusca"
               type="text"
@@ -104,6 +136,8 @@ async function sair() {
         </div>
 
         <div class="cabecalho-logado__usuario">
+          <SinoNotificacoes />
+
           <div ref="menuPerfil" class="menu-perfil">
             <button
               class="menu-perfil__gatilho"
@@ -113,7 +147,7 @@ async function sair() {
               @click="toggleMenuPerfil"
             >
               <span class="menu-perfil__avatar">
-                <img :src="profileIcon" alt="" />
+                <img :src="fotoUsuario" alt="" />
               </span>
 
               <span
@@ -126,25 +160,76 @@ async function sair() {
 
             <Transition name="menu-perfil-transicao" appear>
               <div v-if="menuPerfilAberto" class="menu-perfil__painel">
+                <div class="menu-perfil__cabecalho">
+                  <img :src="fotoUsuario" alt="" class="menu-perfil__foto" />
+                  <div>
+                    <strong>{{ authStore.user?.nome }}</strong>
+                    <span>{{
+                      authStore.isPrestador ? 'Prestador de serviços' : 'Contratante'
+                    }}</span>
+                  </div>
+                </div>
+
                 <RouterLink :to="{ name: 'perfil' }" class="menu-perfil__item" @click="fecharTudo">
                   <img :src="menuUserIcon" alt="" class="menu-perfil__icone" />
-                  <span>Ver perfil</span>
+                  <span>{{
+                    authStore.isPrestador ? 'Meu perfil profissional' : 'Meu perfil'
+                  }}</span>
                 </RouterLink>
 
-                <a href="#" class="menu-perfil__item" @click="fecharTudo">
+                <RouterLink
+                  v-if="authStore.isPrestador && authStore.user?.prestador_id"
+                  :to="{ name: 'prestador-sobre', params: { id: authStore.user.prestador_id } }"
+                  class="menu-perfil__item"
+                  @click="fecharTudo"
+                >
+                  <img :src="profileIcon" alt="" class="menu-perfil__icone" />
+                  <span>Ver perfil público</span>
+                </RouterLink>
+
+                <RouterLink
+                  :to="{ name: 'solicitacoes' }"
+                  class="menu-perfil__item"
+                  @click="fecharTudo"
+                >
                   <img :src="menuCheckIcon" alt="" class="menu-perfil__icone" />
                   <span>Minhas solicitações</span>
-                </a>
+                </RouterLink>
 
-                <a
+                <RouterLink
                   v-if="!authStore.isPrestador"
-                  href="#"
+                  :to="{ name: 'tornar-se-prestador' }"
                   class="menu-perfil__item"
                   @click="fecharTudo"
                 >
                   <img :src="menuToolsIcon" alt="" class="menu-perfil__icone" />
                   <span>Tornar-se prestador</span>
-                </a>
+                </RouterLink>
+
+                <RouterLink
+                  :to="{ name: 'configuracoes' }"
+                  class="menu-perfil__item"
+                  @click="fecharTudo"
+                >
+                  <svg
+                    class="menu-perfil__icone"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                    <path
+                      d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>Configurações</span>
+                </RouterLink>
+
+                <hr class="menu-perfil__divisor" />
 
                 <a
                   href="#"
@@ -160,7 +245,7 @@ async function sair() {
         </div>
       </div>
 
-      <form class="busca busca--mobile" @submit.prevent>
+      <form class="busca busca--mobile" @submit.prevent="buscar">
         <input
           v-model="termoBusca"
           type="text"
@@ -249,6 +334,7 @@ async function sair() {
 .cabecalho-logado__usuario {
   display: flex;
   align-items: center;
+  gap: 0.6rem;
   margin-left: auto;
 }
 
@@ -308,8 +394,55 @@ async function sair() {
 }
 
 .menu-perfil__avatar img {
-  width: 1rem;
-  height: 1rem;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.menu-perfil__cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+  padding: 0.6rem 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--color-neutral-light-light);
+}
+
+.menu-perfil__cabecalho div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.menu-perfil__cabecalho strong {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-neutral-dark);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-perfil__cabecalho span {
+  font-size: 0.72rem;
+  color: var(--color-neutral-lightest);
+}
+
+.menu-perfil__foto {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--color-primary-lightest);
+}
+
+.menu-perfil__divisor {
+  height: 1px;
+  margin: 0.25rem 0.5rem;
+  border: none;
+  background: var(--color-neutral-light-light);
 }
 
 .menu-perfil__seta {
@@ -593,7 +726,7 @@ async function sair() {
 
   .busca--desktop {
     display: flex;
-    width: 21rem;
+    width: clamp(13rem, 24vw, 21rem);
     height: 2.9rem;
     padding-left: 1rem;
     align-items: center;
@@ -676,9 +809,38 @@ async function sair() {
     height: 2.35rem;
   }
 
-  .menu-perfil__avatar img {
-    width: 1.1rem;
-    height: 1.1rem;
+  .cabecalho-logado__nav .cabecalho-logado__nav-ativo {
+    color: var(--color-primary-medium);
+    font-weight: 600;
+  }
+
+  .cabecalho-logado__nav .cabecalho-logado__nav-ativo::after {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  .cabecalho-logado__nav {
+    display: none;
+  }
+
+  .cabecalho-logado__marca-grupo .botao-menu {
+    display: flex;
+  }
+
+  .cabecalho-logado__acoes {
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .cabecalho-logado__nav {
+    gap: 1.1rem;
+    margin-left: 0.5rem;
+  }
+
+  .cabecalho-logado__marca {
+    font-size: 1.7rem;
   }
 }
 
