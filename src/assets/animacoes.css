@@ -1,0 +1,54 @@
+.reveal:not(.reveal--visivel) {
+  opacity: 0;
+  translate: 0 2rem;
+}
+
+.reveal--visivel {
+  animation: revelar 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.reveal--delay-1 {
+  animation-delay: 0.08s;
+}
+
+.reveal--delay-2 {
+  animation-delay: 0.16s;
+}
+
+.reveal--delay-3 {
+  animation-delay: 0.24s;
+}
+
+.reveal--delay-4 {
+  animation-delay: 0.32s;
+}
+
+@keyframes revelar {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal:not(.reveal--visivel) {
+    opacity: 1;
+    translate: none;
+  }
+
+  .reveal--visivel {
+    animation: none;
+  }
+}
