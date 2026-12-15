@@ -5,39 +5,79 @@ withDefaults(defineProps<{ rotulo: string; larguraItem?: string }>(), {
   larguraItem: '15rem',
 })
 
+const ATRITO = 0.94
+const VELOCIDADE_MINIMA = 0.02
+
 const trilho = ref<HTMLElement | null>(null)
 const noInicio = ref(true)
 const noFim = ref(true)
-const progresso = ref(0)
-const proporcao = ref(1)
+const paginas = ref(1)
+const paginaAtual = ref(0)
 const arrastando = ref(false)
 
 const rolavel = computed(() => !(noInicio.value && noFim.value))
 
-const estiloIndicador = computed(() => ({
-  width: `${Math.max(proporcao.value, 0.12) * 100}%`,
-  transform: `translateX(${progresso.value * (1 / Math.max(proporcao.value, 0.12) - 1) * 100}%)`,
-}))
+function maximoRolagem(el: HTMLElement) {
+  return Math.max(0, el.scrollWidth - el.clientWidth)
+}
 
 function atualizar() {
   const el = trilho.value
   if (!el) return
-  const maximo = el.scrollWidth - el.clientWidth
-  noInicio.value = el.scrollLeft <= 4
-  noFim.value = el.scrollLeft >= maximo - 4
-  proporcao.value = el.scrollWidth > 0 ? Math.min(1, el.clientWidth / el.scrollWidth) : 1
-  progresso.value = maximo > 0 ? Math.min(1, Math.max(0, el.scrollLeft / maximo)) : 0
+  const maximo = maximoRolagem(el)
+  noInicio.value = el.scrollLeft <= 2
+  noFim.value = el.scrollLeft >= maximo - 2
+  paginas.value = maximo > 0 ? Math.max(2, Math.ceil(el.scrollWidth / el.clientWidth)) : 1
+  paginaAtual.value = maximo > 0 ? Math.round((el.scrollLeft / maximo) * (paginas.value - 1)) : 0
+}
+
+function irPara(pagina: number) {
+  const el = trilho.value
+  if (!el) return
+  pararInercia()
+  el.scrollTo({ left: (pagina / (paginas.value - 1)) * maximoRolagem(el), behavior: 'smooth' })
 }
 
 function rolar(direcao: 1 | -1) {
   const el = trilho.value
   if (!el) return
-  el.scrollBy({ left: direcao * el.clientWidth * 0.8, behavior: 'smooth' })
+  pararInercia()
+  el.scrollBy({ left: direcao * el.clientWidth * 0.75, behavior: 'smooth' })
 }
 
-let inicioX = 0
-let inicioScroll = 0
-let moveu = false
+let ultimoX = 0
+let ultimoTempo = 0
+let deslocamentoTotal = 0
+let velocidade = 0
+let quadroInercia = 0
+
+function pararInercia() {
+  if (quadroInercia) cancelAnimationFrame(quadroInercia)
+  quadroInercia = 0
+}
+
+function aplicarInercia() {
+  const el = trilho.value
+  if (!el) return
+  let anterior = performance.now()
+
+  const passo = (agora: number) => {
+    const dt = Math.min(48, agora - anterior)
+    anterior = agora
+    el.scrollLeft -= velocidade * dt
+    velocidade *= Math.pow(ATRITO, dt / 16)
+    const travado =
+      (velocidade > 0 && el.scrollLeft <= 0) ||
+      (velocidade < 0 && el.scrollLeft >= maximoRolagem(el))
+    if (Math.abs(velocidade) < VELOCIDADE_MINIMA || travado) {
+      quadroInercia = 0
+      return
+    }
+    quadroInercia = requestAnimationFrame(passo)
+  }
+
+  quadroInercia = requestAnimationFrame(passo)
+}
 
 function bloquearClique(evento: MouseEvent) {
   evento.preventDefault()
@@ -45,11 +85,12 @@ function bloquearClique(evento: MouseEvent) {
 }
 
 function iniciarArraste(evento: PointerEvent) {
-  const el = trilho.value
-  if (!el || evento.pointerType !== 'mouse' || evento.button !== 0 || !rolavel.value) return
-  inicioX = evento.clientX
-  inicioScroll = el.scrollLeft
-  moveu = false
+  if (evento.pointerType !== 'mouse' || evento.button !== 0 || !rolavel.value) return
+  pararInercia()
+  ultimoX = evento.clientX
+  ultimoTempo = performance.now()
+  deslocamentoTotal = 0
+  velocidade = 0
   arrastando.value = true
   window.addEventListener('pointermove', moverArraste)
   window.addEventListener('pointerup', finalizarArraste, { once: true })
@@ -58,15 +99,22 @@ function iniciarArraste(evento: PointerEvent) {
 function moverArraste(evento: PointerEvent) {
   const el = trilho.value
   if (!el) return
-  const deslocamento = evento.clientX - inicioX
-  if (Math.abs(deslocamento) > 6) moveu = true
-  el.scrollLeft = inicioScroll - deslocamento
+  const agora = performance.now()
+  const dx = evento.clientX - ultimoX
+  const dt = Math.max(1, agora - ultimoTempo)
+  el.scrollLeft -= dx
+  deslocamentoTotal += Math.abs(dx)
+  velocidade = 0.75 * (dx / dt) + 0.25 * velocidade
+  ultimoX = evento.clientX
+  ultimoTempo = agora
 }
 
 function finalizarArraste() {
   window.removeEventListener('pointermove', moverArraste)
   arrastando.value = false
-  if (moveu) {
+  if (performance.now() - ultimoTempo > 80) velocidade = 0
+  if (Math.abs(velocidade) > VELOCIDADE_MINIMA) aplicarInercia()
+  if (deslocamentoTotal > 6) {
     trilho.value?.addEventListener('click', bloquearClique, { capture: true, once: true })
     window.setTimeout(
       () => trilho.value?.removeEventListener('click', bloquearClique, { capture: true }),
@@ -89,6 +137,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  pararInercia()
   observadorTamanho?.disconnect()
   observadorItens?.disconnect()
   window.removeEventListener('pointermove', moverArraste)
@@ -100,65 +149,78 @@ onBeforeUnmount(() => {
     class="carrossel"
     :style="{
       '--largura-item': larguraItem,
-      '--fade-esquerda': noInicio ? '0rem' : '2.5rem',
-      '--fade-direita': noFim ? '0rem' : '2.5rem',
+      '--fade-esquerda': noInicio ? '0rem' : '3rem',
+      '--fade-direita': noFim ? '0rem' : '3rem',
     }"
   >
-    <div
-      ref="trilho"
-      class="carrossel__trilho"
-      :class="{ 'carrossel__trilho--arrastando': arrastando }"
-      role="region"
-      :aria-label="rotulo"
-      tabindex="0"
-      @scroll.passive="atualizar"
-      @pointerdown="iniciarArraste"
-      @dragstart.prevent
-    >
-      <slot />
+    <div class="carrossel__palco">
+      <div
+        ref="trilho"
+        class="carrossel__trilho"
+        :class="{ 'carrossel__trilho--arrastando': arrastando }"
+        role="region"
+        :aria-label="rotulo"
+        tabindex="0"
+        @scroll.passive="atualizar"
+        @pointerdown="iniciarArraste"
+        @wheel.passive="pararInercia"
+        @dragstart.prevent
+      >
+        <slot />
+      </div>
+
+      <button
+        v-if="rolavel"
+        type="button"
+        class="carrossel__seta carrossel__seta--esquerda"
+        :class="{ 'carrossel__seta--oculta': noInicio }"
+        :tabindex="noInicio ? -1 : 0"
+        aria-label="Voltar"
+        @click="rolar(-1)"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M15 18l-6-6 6-6"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <button
+        v-if="rolavel"
+        type="button"
+        class="carrossel__seta carrossel__seta--direita"
+        :class="{ 'carrossel__seta--oculta': noFim }"
+        :tabindex="noFim ? -1 : 0"
+        aria-label="Avançar"
+        @click="rolar(1)"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M9 18l6-6-6-6"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
     </div>
 
-    <div v-if="rolavel" class="carrossel__controles">
-      <div class="carrossel__progresso" aria-hidden="true">
-        <span class="carrossel__indicador" :style="estiloIndicador"></span>
-      </div>
-
-      <div class="carrossel__setas">
-        <button
-          type="button"
-          class="carrossel__seta"
-          :disabled="noInicio"
-          aria-label="Voltar"
-          @click="rolar(-1)"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M15 18l-6-6 6-6"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="carrossel__seta"
-          :disabled="noFim"
-          aria-label="Avançar"
-          @click="rolar(1)"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M9 18l6-6-6-6"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
-      </div>
+    <div v-if="rolavel" class="carrossel__pontos">
+      <button
+        v-for="pagina in paginas"
+        :key="pagina"
+        type="button"
+        class="carrossel__ponto"
+        :class="{ 'carrossel__ponto--ativo': pagina - 1 === paginaAtual }"
+        :aria-label="`Ir para o grupo ${pagina}`"
+        :aria-current="pagina - 1 === paginaAtual"
+        @click="irPara(pagina - 1)"
+      ></button>
     </div>
   </div>
 </template>
@@ -167,9 +229,13 @@ onBeforeUnmount(() => {
 .carrossel {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
   width: 100%;
   min-width: 0;
+}
+
+.carrossel__palco {
+  position: relative;
 }
 
 .carrossel__trilho {
@@ -179,8 +245,6 @@ onBeforeUnmount(() => {
   padding: 0.75rem 0.5rem 1.25rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0.5rem;
   scrollbar-width: none;
   cursor: grab;
   -webkit-mask-image: linear-gradient(
@@ -210,7 +274,6 @@ onBeforeUnmount(() => {
 }
 
 .carrossel__trilho--arrastando {
-  scroll-snap-type: none;
   cursor: grabbing;
   user-select: none;
 }
@@ -221,83 +284,109 @@ onBeforeUnmount(() => {
 
 .carrossel__trilho > :deep(*) {
   flex: 0 0 min(var(--largura-item), 82%);
-  scroll-snap-align: start;
-}
-
-.carrossel__controles {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.carrossel__progresso {
-  position: relative;
-  flex: 1;
-  height: 0.25rem;
-  border-radius: 999px;
-  background: var(--color-neutral-light-light);
-  overflow: hidden;
-}
-
-.carrossel__indicador {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--color-primary-medium), var(--color-primary-light));
-  transition: width 200ms ease;
-}
-
-.carrossel__setas {
-  display: flex;
-  gap: 0.5rem;
 }
 
 .carrossel__seta {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3rem;
+  height: 3rem;
   padding: 0;
-  border: 1px solid rgba(201, 211, 227, 0.9);
+  border: none;
   border-radius: 50%;
   background: var(--color-neutral-light-white);
   color: var(--color-primary-darkest);
   cursor: pointer;
-  box-shadow: 0 0.5rem 1.25rem rgba(22, 29, 39, 0.06);
+  box-shadow:
+    0 0 0 1px rgba(201, 211, 227, 0.7),
+    0 0.75rem 1.75rem rgba(22, 29, 39, 0.14);
+  transform: translateY(-50%);
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease,
     background 220ms ease,
-    color 220ms ease,
-    border-color 220ms ease,
-    opacity 220ms ease;
+    color 220ms ease;
 }
 
-.carrossel__seta:hover:not(:disabled) {
-  transform: translateY(-0.1rem);
-  border-color: var(--color-primary-medium);
+.carrossel__seta--esquerda {
+  left: -1.5rem;
+}
+
+.carrossel__seta--direita {
+  right: -1.5rem;
+}
+
+.carrossel__seta:hover {
   background: var(--color-primary-medium);
   color: var(--color-neutral-light-white);
+  transform: translateY(-50%) scale(1.06);
 }
 
 .carrossel__seta:focus-visible {
   outline: none;
+  box-shadow:
+    var(--anel-foco),
+    0 0.75rem 1.75rem rgba(22, 29, 39, 0.14);
+}
+
+.carrossel__seta--oculta {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.8);
+}
+
+.carrossel__pontos {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.carrossel__ponto {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-neutral-light-dark);
+  cursor: pointer;
+  transition:
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 220ms ease;
+}
+
+.carrossel__ponto:hover {
+  background: var(--color-primary-light);
+}
+
+.carrossel__ponto--ativo {
+  width: 1.75rem;
+  background: var(--color-primary-medium);
+}
+
+.carrossel__ponto:focus-visible {
+  outline: none;
   box-shadow: var(--anel-foco);
 }
 
-.carrossel__seta:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  box-shadow: none;
-}
+@media (max-width: 80rem) {
+  .carrossel__seta--esquerda {
+    left: -0.75rem;
+  }
 
-@media (max-width: 40rem) {
-  .carrossel__setas {
-    display: none;
+  .carrossel__seta--direita {
+    right: -0.75rem;
   }
 }
 
-@media (hover: none) {
+@media (max-width: 40rem), (hover: none) {
+  .carrossel__seta {
+    display: none;
+  }
+
   .carrossel__trilho {
     cursor: auto;
   }
@@ -305,7 +394,7 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .carrossel__seta,
-  .carrossel__indicador {
+  .carrossel__ponto {
     transition: none;
   }
 }

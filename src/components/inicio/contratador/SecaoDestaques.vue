@@ -43,10 +43,9 @@ useAoAlterarDados(carregar)
         largura-item="17.5rem"
       >
         <CartaoPrestador
-          v-for="(prestador, i) in prestadores"
+          v-for="prestador in prestadores"
           :key="prestador.id"
           :prestador="prestador"
-          :posicao="i + 1"
         />
       </CarrosselHorizontal>
 
