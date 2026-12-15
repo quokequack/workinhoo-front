@@ -12,8 +12,11 @@ const props = withDefaults(
   { posicao: null, destaque: false },
 )
 
-const outrasEspecialidades = computed(() => props.prestador.especialidades.slice(0, 2))
-const restantes = computed(() => Math.max(0, props.prestador.especialidades.length - 2))
+const profissaoPrincipal = computed(
+  () => props.prestador.especialidades[0] ?? props.prestador.profissao.split(' | ')[0] ?? '',
+)
+const outrasEspecialidades = computed(() => props.prestador.especialidades.slice(1, 3))
+const restantes = computed(() => Math.max(0, props.prestador.especialidades.length - 3))
 
 const area = computed(() =>
   props.prestador.atendeCidadeToda
@@ -56,11 +59,11 @@ const solicitar = computed(() => ({ ...perfil.value, query: { solicitar: '1' } }
 
       <div class="cartao-prestador__identidade">
         <h3>{{ prestador.nome }}</h3>
-        <p>{{ prestador.profissao }}</p>
+        <p>{{ profissaoPrincipal }}</p>
       </div>
     </div>
 
-    <ul class="cartao-prestador__tags" aria-label="Especialidades">
+    <ul class="cartao-prestador__tags" aria-label="Outras especialidades">
       <li v-for="especialidade in outrasEspecialidades" :key="especialidade">
         {{ especialidade }}
       </li>
@@ -200,6 +203,9 @@ const solicitar = computed(() => ({ ...perfil.value, query: { solicitar: '1' } }
   align-items: center;
   gap: 0.85rem;
   min-width: 0;
+}
+
+.cartao-prestador__posicao ~ .cartao-prestador__topo {
   padding-right: 2.5rem;
 }
 
@@ -255,6 +261,7 @@ const solicitar = computed(() => ({ ...perfil.value, query: { solicitar: '1' } }
 .cartao-prestador__tags {
   position: relative;
   z-index: 1;
+  min-height: 1.45rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
