@@ -2,8 +2,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = withDefaults(
-  defineProps<{ rotulo: string; velocidade?: number; larga?: boolean }>(),
-  { velocidade: 26, larga: false },
+  defineProps<{ rotulo: string; velocidade?: number; larga?: boolean; reverso?: boolean }>(),
+  { velocidade: 26, larga: false, reverso: false },
 )
 
 const ATRITO = 0.95
@@ -46,7 +46,8 @@ function passo(agora: number) {
       inercia *= Math.pow(ATRITO, dt / 16)
     } else {
       inercia = 0
-      const alvo = pausada || movimentoReduzido ? 0 : props.velocidade / 1000
+      const sentido = props.reverso ? -1 : 1
+      const alvo = pausada || movimentoReduzido ? 0 : (sentido * props.velocidade) / 1000
       velocidadeAtual += (alvo - velocidadeAtual) * Math.min(1, SUAVIZACAO * (dt / 16))
       deslocamento += velocidadeAtual * dt
     }
