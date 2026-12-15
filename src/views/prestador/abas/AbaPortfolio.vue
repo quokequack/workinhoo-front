@@ -3,19 +3,23 @@ import { ref, computed } from 'vue'
 import type { Prestador, PortfolioItem } from '@/types/prestador'
 import ChamadaAba from '@/components/prestador/ChamadaAba.vue'
 import ModalImagemPortfolio from '@/components/prestador/ModalImagemPortfolio.vue'
-import ModalSolicitarOrcamento from '@/components/orcamento/ModalSolicitarOrcamento.vue'
+import EstadoVazio from '@/components/comum/EstadoVazio.vue'
+import portfolioVazioImg from '@/assets/images/ilustracoes/portfolio-vazio.webp'
 import checkPurple from '@/assets/icons/check-roxo.svg'
 
 const CHECK_PURPLE = checkPurple
 
 const props = defineProps<{
   prestador: Prestador
+  ehProprio: boolean
+  podeAvaliar?: boolean
 }>()
+
+const emit = defineEmits<{ solicitar: [especialidade: string]; avaliar: [] }>()
 
 const filtroAtivo = ref<string>('todos')
 const modalAberto = ref(false)
 const itemSelecionado = ref<PortfolioItem | null>(null)
-const modalOrcamentoAberto = ref(false)
 
 const todosServicos = computed<string[]>(() => {
   const set = new Set<string>()
@@ -50,11 +54,7 @@ function fecharModal() {
 }
 
 function abrirModalOrcamento() {
-  modalOrcamentoAberto.value = true
-}
-
-function fecharModalOrcamento() {
-  modalOrcamentoAberto.value = false
+  emit('solicitar', '')
 }
 </script>
 
@@ -63,7 +63,26 @@ function fecharModalOrcamento() {
     <h2 class="section-title">Trabalhos realizados</h2>
     <p class="section-subtitle">Confira alguns serviços já realizados por este profissional</p>
 
-    <div class="portfolio-filters" role="group" aria-label="Filtrar por serviço">
+    <EstadoVazio
+      v-if="!prestador.portfolio.length"
+      :imagem="portfolioVazioImg"
+      :titulo="ehProprio ? 'Seu portfólio está vazio' : 'Nenhum trabalho publicado ainda'"
+      :texto="
+        ehProprio
+          ? 'Publique fotos dos seus trabalhos para transmitir mais confiança aos clientes.'
+          : 'Este profissional ainda não publicou fotos dos trabalhos realizados.'
+      "
+    >
+      <RouterLink
+        v-if="ehProprio"
+        :to="{ name: 'perfil', query: { aba: 'portfolio' } }"
+        class="btn-primario"
+      >
+        Adicionar trabalhos
+      </RouterLink>
+    </EstadoVazio>
+
+    <div v-else class="portfolio-filters" role="group" aria-label="Filtrar por serviço">
       <button
         class="filter-btn"
         :class="{ active: filtroAtivo === 'todos' }"
@@ -133,6 +152,7 @@ function fecharModalOrcamento() {
     </div>
 
     <ChamadaAba
+      v-if="!ehProprio"
       titulo="Gostou do trabalho deste profissional?"
       descricao="Entre em contato e solicite informações sobre o serviço"
       rotulo-botao="Solicitar orçamento"
@@ -140,12 +160,6 @@ function fecharModalOrcamento() {
     />
 
     <ModalImagemPortfolio :aberto="modalAberto" :item="itemSelecionado" @fechar="fecharModal" />
-
-    <ModalSolicitarOrcamento
-      :aberto="modalOrcamentoAberto"
-      :prestador="prestador"
-      @fechar="fecharModalOrcamento"
-    />
   </div>
 </template>
 

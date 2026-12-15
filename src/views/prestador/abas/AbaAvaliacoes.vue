@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { Prestador, BarraRating } from '@/types/prestador'
-import ModalAvaliarPrestador from '@/components/avaliacao/ModalAvaliarPrestador.vue'
+import EstadoVazio from '@/components/comum/EstadoVazio.vue'
 import ChamadaAba from '@/components/prestador/ChamadaAba.vue'
 import CarrosselDepoimentos from '@/components/avaliacao/CarrosselDepoimentos.vue'
 import MenuOrdenacao from '@/components/comum/MenuOrdenacao.vue'
@@ -10,9 +10,11 @@ import { estrelaCheia, iconeEstrela } from '@/utils/estrelas'
 
 const props = defineProps<{
   prestador: Prestador
+  ehProprio: boolean
+  podeAvaliar: boolean
 }>()
 
-const modalAvaliarAberto = ref(false)
+const emit = defineEmits<{ avaliar: []; solicitar: [especialidade: string] }>()
 
 const { ordem, avaliacoesOrdenadas } = useOrdenacaoAvaliacoes(() => props.prestador.avaliacoes)
 
@@ -88,24 +90,29 @@ const barras = computed<BarraRating[]>(() => {
 
     <div class="section-divider"></div>
 
-    <div class="avaliacoes-toolbar">
+    <div v-if="prestador.avaliacoes.length > 1" class="avaliacoes-toolbar">
       <MenuOrdenacao v-model="ordem" :opcoes="opcoesOrdemAvaliacoes" />
     </div>
 
-    <CarrosselDepoimentos titulo="O que os clientes dizem" :avaliacoes="avaliacoesOrdenadas" />
-
-    <ChamadaAba
-      titulo="Sua experiência pode ajudar outras pessoas"
-      descricao="Conte como foi o atendimento e ajude a comunidade a encontrar profissionais de confiança na Workinhoo"
-      rotulo-botao="Avaliar prestador"
-      @acao="modalAvaliarAberto = true"
+    <CarrosselDepoimentos
+      v-if="prestador.avaliacoes.length"
+      titulo="O que os clientes dizem"
+      :avaliacoes="avaliacoesOrdenadas"
     />
 
-    <ModalAvaliarPrestador
-      :aberto="modalAvaliarAberto"
-      :prestador="prestador"
-      @fechar="modalAvaliarAberto = false"
-      @publicado="modalAvaliarAberto = false"
+    <EstadoVazio
+      v-else
+      compacto
+      titulo="Ainda não há avaliações"
+      texto="As avaliações aparecem aqui depois que um serviço contratado pela Workinhoo é concluído."
+    />
+
+    <ChamadaAba
+      v-if="podeAvaliar"
+      titulo="Sua experiência pode ajudar outras pessoas"
+      descricao="Seu serviço com este profissional foi concluído. Conte como foi o atendimento e ajude a comunidade."
+      rotulo-botao="Avaliar prestador"
+      @acao="emit('avaliar')"
     />
   </div>
 </template>

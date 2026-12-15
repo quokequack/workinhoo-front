@@ -1,49 +1,44 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { Prestador } from '@/types/prestador'
-
-import ModalSolicitarOrcamento from '@/components/orcamento/ModalSolicitarOrcamento.vue'
+import { formatarMoeda } from '@/utils/formatos'
 import locationIcon from '@/assets/icons/localizacao-circulo.svg'
 import specialtyIcon from '@/assets/icons/especialidade.svg'
 
 const props = defineProps<{
   prestador: Prestador
+  ehProprio: boolean
+  podeAvaliar?: boolean
 }>()
+
+const emit = defineEmits<{ solicitar: [especialidade: string]; avaliar: [] }>()
 
 const bioExpanded = ref(false)
 const BIO_LIMIT = 400
 
-const modalSolicitarOrcamentoAberto = ref(false)
-const servicoInicialOrcamento = ref('')
-
-function abrirModalSolicitarOrcamento(servico?: string) {
-  servicoInicialOrcamento.value = servico || ''
-  modalSolicitarOrcamentoAberto.value = true
-}
-
-function fecharModalSolicitarOrcamento() {
-  modalSolicitarOrcamentoAberto.value = false
-  servicoInicialOrcamento.value = ''
-}
-
-function handleEnviadoOrcamento() {
-  modalSolicitarOrcamentoAberto.value = false
-  servicoInicialOrcamento.value = ''
-}
-
-const hasLongBio = computed(() => {
-  return (props.prestador.bio?.length ?? 0) > BIO_LIMIT
-})
+const hasLongBio = computed(() => (props.prestador.bio?.length ?? 0) > BIO_LIMIT)
 
 const displayedBio = computed(() => {
   const bio = props.prestador.bio ?? ''
-
-  if (!hasLongBio.value || bioExpanded.value) {
-    return bio
-  }
-
+  if (!hasLongBio.value || bioExpanded.value) return bio
   return bio.slice(0, BIO_LIMIT) + '...'
 })
+
+const precosReferencia = computed(() =>
+  [
+    { rotulo: 'Por hora', valor: props.prestador.precosReferencia.hora },
+    { rotulo: 'Diária', valor: props.prestador.precosReferencia.diaria },
+    { rotulo: 'Quinzena', valor: props.prestador.precosReferencia.quinzena },
+    { rotulo: 'Mensal', valor: props.prestador.precosReferencia.mes },
+  ].filter((p) => p.valor !== null),
+)
+
+const temCondicoes = computed(
+  () =>
+    precosReferencia.value.length > 0 ||
+    props.prestador.formasPagamento.length > 0 ||
+    props.prestador.extras.length > 0,
+)
 </script>
 
 <template>
@@ -52,7 +47,7 @@ const displayedBio = computed(() => {
       <div class="card">
         <h2 class="card__title">Conheça o profissional</h2>
         <p class="card__body">
-          {{ displayedBio }}
+          {{ displayedBio || 'Este profissional ainda não escreveu uma apresentação.' }}
         </p>
         <button
           v-if="hasLongBio"
@@ -76,7 +71,8 @@ const displayedBio = computed(() => {
         </p>
         <p class="areas-card__label">Atende:</p>
         <div class="bairro-tags">
-          <span v-for="bairro in prestador.area.bairros" :key="bairro" class="bairro-tag">
+          <span v-if="prestador.area.atendeCidadeToda" class="bairro-tag"> Toda a cidade </span>
+          <span v-for="bairro in prestador.area.bairros" v-else :key="bairro" class="bairro-tag">
             {{ bairro }}
           </span>
         </div>
@@ -91,7 +87,7 @@ const displayedBio = computed(() => {
       <div v-for="esp in prestador.especialidades" :key="esp.id" class="especialidade-card">
         <div class="especialidade-card__header">
           <div class="especialidade-icon" aria-hidden="true">
-            <img :src="specialtyIcon" alt="Ícone de especialidade" width="35" height="35" />
+            <img :src="specialtyIcon" alt="" width="35" height="35" />
           </div>
           <div>
             <div class="especialidade-card__name">{{ esp.nome }}</div>
@@ -100,20 +96,29 @@ const displayedBio = computed(() => {
         </div>
 
         <div class="servico-tags">
-          <span v-for="servico in esp.servicos" :key="servico" class="servico-tag">
-            {{ servico }}
+          <span v-for="servico in esp.servicos" :key="servico.nome" class="servico-tag">
+            {{ servico.nome }}
+            <b v-if="servico.preco !== null" class="servico-tag__preco">
+              {{ formatarMoeda(servico.preco) }}
+            </b>
+          </span>
+          <span v-if="!esp.servicos.length" class="servico-tag servico-tag--vazio">
+            Serviços combinados no orçamento
           </span>
         </div>
 
         <div class="especialidade-card__footer">
           <div>
             <div class="preco-label">A partir de:</div>
-            <div class="preco-valor">R$ {{ esp.precoBase.toFixed(2).replace('.', ',') }}</div>
+            <div class="preco-valor">
+              {{ esp.precoBase !== null ? formatarMoeda(esp.precoBase) : 'Sob consulta' }}
+            </div>
           </div>
           <button
+            v-if="!ehProprio"
             class="btn-primario especialidade-botao"
             type="button"
-            @click="abrirModalSolicitarOrcamento(esp.nome)"
+            @click="emit('solicitar', esp.nome)"
           >
             Solicitar orçamento
           </button>
@@ -121,13 +126,44 @@ const displayedBio = computed(() => {
       </div>
     </div>
 
-    <ModalSolicitarOrcamento
-      :aberto="modalSolicitarOrcamentoAberto"
-      :prestador="props.prestador"
-      :servico-inicial="servicoInicialOrcamento"
-      @fechar="fecharModalSolicitarOrcamento"
-      @enviado="handleEnviadoOrcamento"
-    />
+    <template v-if="temCondicoes">
+      <div class="divider"></div>
+
+      <h2 class="section-title">Preços e condições</h2>
+
+      <div class="condicoes">
+        <div v-if="precosReferencia.length" class="card condicoes__card">
+          <h3 class="condicoes__titulo">Valores de referência</h3>
+          <dl class="condicoes__precos">
+            <div v-for="preco in precosReferencia" :key="preco.rotulo">
+              <dt>{{ preco.rotulo }}</dt>
+              <dd>{{ formatarMoeda(preco.valor) }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div v-if="prestador.formasPagamento.length" class="card condicoes__card">
+          <h3 class="condicoes__titulo">Formas de pagamento</h3>
+          <div class="bairro-tags">
+            <span v-for="forma in prestador.formasPagamento" :key="forma" class="bairro-tag">
+              {{ forma }}
+            </span>
+          </div>
+        </div>
+
+        <div v-if="prestador.extras.length" class="card condicoes__card">
+          <h3 class="condicoes__titulo">Adicionais</h3>
+          <ul class="condicoes__extras">
+            <li v-for="extra in prestador.extras" :key="extra.nome">
+              <span>{{ extra.nome }}</span>
+              <strong>{{
+                extra.preco !== null ? formatarMoeda(extra.preco) : 'A combinar'
+              }}</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -450,6 +486,80 @@ const displayedBio = computed(() => {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.servico-tag__preco {
+  margin-left: 0.35rem;
+  font-weight: 700;
+  color: var(--color-secondary-darkest);
+}
+
+.servico-tag--vazio {
+  opacity: 0.7;
+}
+
+.condicoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.25rem;
+}
+
+.condicoes__card {
+  gap: 1rem;
+}
+
+.condicoes__titulo {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-neutral-dark);
+}
+
+.condicoes__precos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.condicoes__precos div {
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--color-neutral-light-lightest);
+}
+
+.condicoes__precos dt {
+  font-size: 0.72rem;
+  color: var(--color-neutral-lightest);
+}
+
+.condicoes__precos dd {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-secondary-darkest);
+}
+
+.condicoes__extras {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.condicoes__extras li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed var(--color-neutral-light-medium);
+  font-size: 0.86rem;
+  color: var(--color-neutral-medium);
+}
+
+.condicoes__extras li:last-child {
+  border-bottom: none;
+}
+
+.condicoes__extras strong {
+  color: var(--color-neutral-dark);
 }
 
 @media (max-width: 75rem) {

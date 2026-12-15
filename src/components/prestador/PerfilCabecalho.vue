@@ -1,43 +1,23 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import type { Prestador } from '@/types/prestador'
-
-import ModalAvaliarPrestador from '@/components/avaliacao/ModalAvaliarPrestador.vue'
-import ModalSolicitarOrcamento from '@/components/orcamento/ModalSolicitarOrcamento.vue'
+import { fotoOuAvatar } from '@/utils/avatar'
+import { formatarMesAno } from '@/utils/datas'
+import { pluralizar } from '@/utils/formatos'
 import starProfileIcon from '@/assets/icons/estrela-perfil.svg'
 import pinIcon from '@/assets/icons/pin-perfil.svg'
 import socialMediaIcon from '@/assets/icons/rede-social.svg'
 
 const props = defineProps<{
   prestador: Prestador
+  ehProprio: boolean
+  podeAvaliar: boolean
 }>()
 
-const modalAvaliarAberto = ref(false)
-const modalSolicitarOrcamentoAberto = ref(false)
+const emit = defineEmits<{ solicitar: []; avaliar: [] }>()
 
-function abrirModalAvaliar() {
-  modalAvaliarAberto.value = true
-}
-
-function fecharModalAvaliar() {
-  modalAvaliarAberto.value = false
-}
-
-function handlePublicado() {
-  modalAvaliarAberto.value = false
-}
-
-function abrirModalSolicitarOrcamento() {
-  modalSolicitarOrcamentoAberto.value = true
-}
-
-function fecharModalSolicitarOrcamento() {
-  modalSolicitarOrcamentoAberto.value = false
-}
-
-function handleEnviadoOrcamento() {
-  modalSolicitarOrcamentoAberto.value = false
-}
+const instagram = computed(() => props.prestador.instagram.replace(/^@/, '').trim())
 </script>
 
 <template>
@@ -49,8 +29,8 @@ function handleEnviadoOrcamento() {
       <div class="profile-hero__avatar-wrap">
         <img
           class="profile-hero__avatar"
-          :src="props.prestador.fotoPerfil"
-          :alt="`Foto de perfil de ${props.prestador.nome}`"
+          :src="fotoOuAvatar(prestador.fotoPerfil, prestador.nome)"
+          :alt="`Foto de perfil de ${prestador.nome}`"
           width="96"
           height="96"
           loading="eager"
@@ -59,62 +39,89 @@ function handleEnviadoOrcamento() {
     </div>
 
     <div class="profile-hero__body">
-      <h1 class="profile-hero__name">{{ props.prestador.nome }}</h1>
+      <h1 class="profile-hero__name">{{ prestador.nome }}</h1>
 
       <div class="profile-hero__roles">
-        <template v-for="(role, i) in props.prestador.roles" :key="role">
+        <template v-for="(role, i) in prestador.roles" :key="role">
           <span>{{ role }}</span>
-          <span v-if="i < props.prestador.roles.length - 1" aria-hidden="true">|</span>
+          <span v-if="i < prestador.roles.length - 1" aria-hidden="true">|</span>
         </template>
       </div>
 
       <div class="profile-hero__actions">
-        <button
-          class="btn-primario perfil-botao"
-          type="button"
-          @click="abrirModalSolicitarOrcamento"
-        >
-          Solicitar orçamento
-        </button>
+        <template v-if="ehProprio">
+          <RouterLink :to="{ name: 'perfil' }" class="btn-primario perfil-botao">
+            Editar perfil
+          </RouterLink>
+          <RouterLink :to="{ name: 'solicitacoes' }" class="btn-secundario perfil-botao">
+            Minhas solicitações
+          </RouterLink>
+        </template>
 
-        <button class="btn-secundario perfil-botao" type="button" @click="abrirModalAvaliar">
-          Avaliar
-        </button>
+        <template v-else>
+          <button class="btn-primario perfil-botao" type="button" @click="emit('solicitar')">
+            Solicitar orçamento
+          </button>
+
+          <button
+            v-if="podeAvaliar"
+            class="btn-secundario perfil-botao"
+            type="button"
+            @click="emit('avaliar')"
+          >
+            Avaliar atendimento
+          </button>
+        </template>
       </div>
+
+      <p v-if="ehProprio" class="profile-hero__aviso">É assim que os clientes veem o seu perfil.</p>
 
       <div class="profile-hero__meta">
         <div class="meta-chip">
           <img :src="starProfileIcon" alt="" width="13" height="13" aria-hidden="true" />
-          {{ props.prestador.nota.toFixed(1) }}
+          <template v-if="prestador.totalAvaliacoes">
+            {{ prestador.nota.toFixed(1) }} ·
+            {{ pluralizar(prestador.totalAvaliacoes, 'avaliação', 'avaliações') }}
+          </template>
+          <template v-else>Sem avaliações ainda</template>
         </div>
 
         <div class="meta-chip">
           <img :src="pinIcon" alt="" width="13" height="13" aria-hidden="true" />
-          {{ props.prestador.area.cidade }} – {{ props.prestador.area.estado }}
+          {{ prestador.area.cidade }} – {{ prestador.area.estado }}
         </div>
 
-        <div class="meta-chip">
+        <a
+          v-if="instagram"
+          class="meta-chip"
+          :href="`https://instagram.com/${instagram}`"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <img :src="socialMediaIcon" alt="" width="13" height="13" aria-hidden="true" />
-          {{ props.prestador.instagram }}
+          @{{ instagram }}
+        </a>
+
+        <div class="meta-chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M20 6L9 17l-5-5"
+              stroke="var(--color-secondary-dark)"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          {{ pluralizar(prestador.servicosConcluidos, 'serviço concluído', 'serviços concluídos') }}
+        </div>
+
+        <div v-if="prestador.membroDesde" class="meta-chip">
+          Na Workinhoo desde {{ formatarMesAno(prestador.membroDesde).toLowerCase() }}
         </div>
       </div>
     </div>
 
     <div class="divider"></div>
-
-    <ModalAvaliarPrestador
-      :aberto="modalAvaliarAberto"
-      :prestador="props.prestador"
-      @fechar="fecharModalAvaliar"
-      @publicado="handlePublicado"
-    />
-
-    <ModalSolicitarOrcamento
-      :aberto="modalSolicitarOrcamentoAberto"
-      :prestador="props.prestador"
-      @fechar="fecharModalSolicitarOrcamento"
-      @enviado="handleEnviadoOrcamento"
-    />
   </div>
 </template>
 
@@ -300,6 +307,16 @@ function handleEnviadoOrcamento() {
 
 .meta-chip img {
   flex-shrink: 0;
+}
+
+a.meta-chip {
+  text-decoration: none;
+}
+
+.profile-hero__aviso {
+  margin-top: -0.25rem;
+  font-size: 0.78rem;
+  color: var(--color-neutral-lightest);
 }
 
 .divider {
