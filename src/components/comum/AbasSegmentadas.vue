@@ -32,9 +32,11 @@ const modelo = defineModel<T>({ required: true })
 .abas {
   display: flex;
   gap: 0.6rem;
-  width: 100%;
-  padding: 0.25rem 0.1rem 0.6rem;
+  width: calc(100% + 2rem);
+  margin: -0.5rem -1rem -1rem;
+  padding: 0.5rem 1rem 1.5rem;
   overflow-x: auto;
+  scroll-padding-inline: 1rem;
   scrollbar-width: none;
 }
 
@@ -88,7 +90,7 @@ const modelo = defineModel<T>({ required: true })
   color: var(--color-neutral-light-white);
   box-shadow:
     0 0.125rem 0.375rem rgba(22, 29, 39, 0.08),
-    0 0.875rem 1.875rem rgba(22, 29, 39, 0.14);
+    0 0.5rem 1.25rem rgba(22, 29, 39, 0.14);
 }
 
 .abas__contador {

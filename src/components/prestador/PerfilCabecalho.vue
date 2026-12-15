@@ -128,9 +128,9 @@ const instagram = computed(() => props.prestador.instagram.replace(/^@/, '').tri
 <style scoped>
 .profile-hero {
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   overflow-y: visible;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
   animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -274,6 +274,7 @@ const instagram = computed(() => props.prestador.instagram.replace(/^@/, '').tri
   justify-content: center;
   gap: 0.75rem;
   flex-wrap: wrap;
+  padding: 0.25rem 0.5rem 0.75rem;
   animation: surgir 1.08s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
