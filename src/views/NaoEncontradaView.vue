@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import { useRouter, type RouteLocationRaw } from 'vue-router'
 import LayoutAdaptavel from '@/components/layout/LayoutAdaptavel.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -11,7 +11,6 @@ interface Atalho {
   icone: 'busca' | 'grade' | 'lista' | 'ajuda' | 'casa' | 'entrar' | 'conta'
 }
 
-const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
@@ -119,8 +118,6 @@ function voltar() {
         <p class="erro__texto">
           O endereço pode ter mudado, sido removido ou digitado com algum erro.
         </p>
-
-        <code class="erro__caminho">{{ route.fullPath }}</code>
 
         <form
           v-if="authStore.isAuthenticated"
@@ -420,20 +417,6 @@ function voltar() {
   font-size: 0.95rem;
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.78);
-}
-
-.erro__caminho {
-  position: relative;
-  max-width: 100%;
-  padding: 0.35rem 0.8rem;
-  border-radius: 0.6rem;
-  background: rgba(0, 0, 0, 0.22);
-  color: rgba(255, 255, 255, 0.85);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.8rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .erro__busca {
