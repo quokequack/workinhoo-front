@@ -54,7 +54,12 @@ const displayedBio = computed(() => {
         <p class="card__body">
           {{ displayedBio }}
         </p>
-        <button v-if="hasLongBio" class="show-more" :aria-expanded="bioExpanded" @click="bioExpanded = !bioExpanded">
+        <button
+          v-if="hasLongBio"
+          class="show-more"
+          :aria-expanded="bioExpanded"
+          @click="bioExpanded = !bioExpanded"
+        >
           {{ bioExpanded ? 'Mostrar menos' : 'Mostrar mais' }}
         </button>
       </div>
@@ -66,7 +71,9 @@ const displayedBio = computed(() => {
             Áreas atendidas
           </span>
         </h2>
-        <p class="areas-card__location">{{ prestador.area.cidade }} – {{ prestador.area.estado }}</p>
+        <p class="areas-card__location">
+          {{ prestador.area.cidade }} – {{ prestador.area.estado }}
+        </p>
         <p class="areas-card__label">Atende:</p>
         <div class="bairro-tags">
           <span v-for="bairro in prestador.area.bairros" :key="bairro" class="bairro-tag">
@@ -101,26 +108,32 @@ const displayedBio = computed(() => {
         <div class="especialidade-card__footer">
           <div>
             <div class="preco-label">A partir de:</div>
-            <div class="preco-valor">
-              R$ {{ esp.precoBase.toFixed(2).replace('.', ',') }}
-            </div>
+            <div class="preco-valor">R$ {{ esp.precoBase.toFixed(2).replace('.', ',') }}</div>
           </div>
-          <button class="btn btn-primary" type="button" @click="abrirModalSolicitarOrcamento(esp.nome)">
+          <button
+            class="btn-primario especialidade-botao"
+            type="button"
+            @click="abrirModalSolicitarOrcamento(esp.nome)"
+          >
             Solicitar orçamento
           </button>
         </div>
       </div>
     </div>
 
-    <ModalSolicitarOrcamento :aberto="modalSolicitarOrcamentoAberto" :prestador="props.prestador"
-      :servico-inicial="servicoInicialOrcamento" @fechar="fecharModalSolicitarOrcamento"
-      @enviado="handleEnviadoOrcamento" />
+    <ModalSolicitarOrcamento
+      :aberto="modalSolicitarOrcamentoAberto"
+      :prestador="props.prestador"
+      :servico-inicial="servicoInicialOrcamento"
+      @fechar="fecharModalSolicitarOrcamento"
+      @enviado="handleEnviadoOrcamento"
+    />
   </div>
 </template>
 
 <style scoped>
 #panel-sobre {
-  animation: panel-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sobre-grid {
@@ -133,9 +146,11 @@ const displayedBio = computed(() => {
 
 .card {
   position: relative;
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-neutral-light-white) 97%, white) 0%,
-      var(--color-neutral-light-white) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-neutral-light-white) 97%, white) 0%,
+    var(--color-neutral-light-white) 100%
+  );
   border: 0.0625rem solid var(--color-neutral-light-light);
   border-radius: 1rem;
   padding: 1.5rem;
@@ -155,11 +170,12 @@ const displayedBio = computed(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(135deg,
-      color-mix(in srgb, var(--color-primary-lightest) 14%, transparent) 0%,
-      transparent 38%,
-      color-mix(in srgb, var(--color-primary-lightest) 8%, transparent) 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary-lightest) 14%, transparent) 0%,
+    transparent 38%,
+    color-mix(in srgb, var(--color-primary-lightest) 8%, transparent) 100%
+  );
   opacity: 0;
   transition: opacity 260ms ease;
   pointer-events: none;
@@ -207,7 +223,6 @@ const displayedBio = computed(() => {
   border: none;
   cursor: pointer;
   padding: 0;
-  font-family: inherit;
 }
 
 .show-more:hover {
@@ -313,11 +328,12 @@ const displayedBio = computed(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(145deg,
-      color-mix(in srgb, var(--color-primary-lightest) 12%, transparent) 0%,
-      transparent 45%,
-      color-mix(in srgb, var(--color-primary-lightest) 8%, transparent) 100%);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-primary-lightest) 12%, transparent) 0%,
+    transparent 45%,
+    color-mix(in srgb, var(--color-primary-lightest) 8%, transparent) 100%
+  );
   opacity: 0;
   transition: opacity 260ms ease;
   pointer-events: none;
@@ -402,9 +418,11 @@ const displayedBio = computed(() => {
   border-bottom-left-radius: 1rem;
   border-bottom-right-radius: 1rem;
   border-top: 0.0625rem solid var(--color-neutral-light-light);
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-neutral-light-light) 94%, white) 0%,
-      var(--color-neutral-light-light) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-neutral-light-light) 94%, white) 0%,
+    var(--color-neutral-light-light) 100%
+  );
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: auto;
@@ -422,88 +440,6 @@ const displayedBio = computed(() => {
   color: var(--color-neutral-dark);
 }
 
-.btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  border-radius: 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background 220ms ease,
-    border-color 220ms ease,
-    filter 220ms ease;
-  border: 0.125rem solid transparent;
-  line-height: 1.5;
-  font-family: inherit;
-  cursor: pointer;
-  overflow: hidden;
-  isolation: isolate;
-  min-height: 2.75rem;
-}
-
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(120deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.22) 35%,
-      transparent 70%);
-  transform: translateX(-130%);
-  transition: transform 480ms ease;
-  z-index: 0;
-}
-
-.btn:hover::before {
-  transform: translateX(130%);
-}
-
-.btn>* {
-  position: relative;
-  z-index: 1;
-}
-
-.btn:active {
-  transform: scale(0.985);
-}
-
-.btn-primary {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-dark) 92%, white) 0%,
-      var(--color-primary-dark) 100%);
-  color: var(--color-neutral-light-white);
-  box-shadow: 0 0.625rem 1.5rem rgba(22, 29, 39, 0.1);
-}
-
-.btn-primary:hover {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-dark) 86%, white) 0%,
-      var(--color-primary-medium) 100%);
-  border-color: var(--color-primary-dark);
-  box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.14);
-  transform: translateY(-0.125rem);
-  filter: saturate(1.04);
-}
-
-@keyframes panel-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.875rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes section-fade {
   from {
     opacity: 0;
@@ -517,7 +453,6 @@ const displayedBio = computed(() => {
 }
 
 @media (max-width: 75rem) {
-
   .sobre-grid,
   .especialidades-grid,
   .section-title {
@@ -533,6 +468,10 @@ const displayedBio = computed(() => {
 }
 
 @media (max-width: 42.5rem) {
+  .especialidade-botao {
+    width: 100%;
+  }
+
   .sobre-grid {
     margin: 1.5rem 1rem;
     gap: 1rem;
@@ -570,10 +509,6 @@ const displayedBio = computed(() => {
   .especialidade-card__footer {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .btn {
-    width: 100%;
   }
 }
 
@@ -613,8 +548,7 @@ const displayedBio = computed(() => {
   .servico-tag,
   .preco-label,
   .especialidade-card__sub,
-  .areas-card__label,
-  .btn {
+  .areas-card__label {
     font-size: 0.75rem;
   }
 
@@ -624,12 +558,10 @@ const displayedBio = computed(() => {
 }
 
 @media (hover: none) {
-
   .card:hover,
   .especialidade-card:hover,
   .bairro-tag:hover,
   .servico-tag:hover,
-  .btn-primary:hover,
   .show-more:hover {
     transform: none;
   }
@@ -638,14 +570,9 @@ const displayedBio = computed(() => {
   .especialidade-card:hover::before {
     opacity: 0;
   }
-
-  .btn:hover::before {
-    transform: translateX(-130%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   #panel-sobre,
   .sobre-grid,
   .card,
@@ -656,9 +583,7 @@ const displayedBio = computed(() => {
   .especialidade-card,
   .especialidade-card::before,
   .especialidade-icon,
-  .servico-tag,
-  .btn,
-  .btn::before {
+  .servico-tag {
     animation: none !important;
     transition: none !important;
   }

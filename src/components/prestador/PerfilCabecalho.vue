@@ -47,8 +47,14 @@ function handleEnviadoOrcamento() {
       <div class="profile-hero__banner-glow profile-hero__banner-glow--two"></div>
 
       <div class="profile-hero__avatar-wrap">
-        <img class="profile-hero__avatar" :src="props.prestador.fotoPerfil"
-          :alt="`Foto de perfil de ${props.prestador.nome}`" width="96" height="96" loading="eager" />
+        <img
+          class="profile-hero__avatar"
+          :src="props.prestador.fotoPerfil"
+          :alt="`Foto de perfil de ${props.prestador.nome}`"
+          width="96"
+          height="96"
+          loading="eager"
+        />
       </div>
     </div>
 
@@ -63,11 +69,15 @@ function handleEnviadoOrcamento() {
       </div>
 
       <div class="profile-hero__actions">
-        <button class="btn btn-primary" type="button" @click="abrirModalSolicitarOrcamento">
+        <button
+          class="btn-primario perfil-botao"
+          type="button"
+          @click="abrirModalSolicitarOrcamento"
+        >
           Solicitar orçamento
         </button>
 
-        <button class="btn btn-outline" type="button" @click="abrirModalAvaliar">
+        <button class="btn-secundario perfil-botao" type="button" @click="abrirModalAvaliar">
           Avaliar
         </button>
       </div>
@@ -92,11 +102,19 @@ function handleEnviadoOrcamento() {
 
     <div class="divider"></div>
 
-    <ModalAvaliarPrestador :aberto="modalAvaliarAberto" :prestador="props.prestador" @fechar="fecharModalAvaliar"
-      @publicado="handlePublicado" />
+    <ModalAvaliarPrestador
+      :aberto="modalAvaliarAberto"
+      :prestador="props.prestador"
+      @fechar="fecharModalAvaliar"
+      @publicado="handlePublicado"
+    />
 
-    <ModalSolicitarOrcamento :aberto="modalSolicitarOrcamentoAberto" :prestador="props.prestador"
-      @fechar="fecharModalSolicitarOrcamento" @enviado="handleEnviadoOrcamento" />
+    <ModalSolicitarOrcamento
+      :aberto="modalSolicitarOrcamentoAberto"
+      :prestador="props.prestador"
+      @fechar="fecharModalSolicitarOrcamento"
+      @enviado="handleEnviadoOrcamento"
+    />
   </div>
 </template>
 
@@ -106,17 +124,18 @@ function handleEnviadoOrcamento() {
   overflow-x: hidden;
   overflow-y: visible;
   margin-bottom: 2.5rem;
-  animation: hero-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .profile-hero__banner {
   position: relative;
   min-height: 11.25rem;
-  background:
-    linear-gradient(135deg,
-      var(--color-primary-dark) 0%,
-      var(--color-primary-medium) 58%,
-      var(--color-primary-light) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-dark) 0%,
+    var(--color-primary-medium) 58%,
+    var(--color-primary-light) 100%
+  );
   border-radius: 1rem;
   z-index: 1;
 }
@@ -126,11 +145,12 @@ function handleEnviadoOrcamento() {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.1) 0%,
-      rgba(255, 255, 255, 0) 38%,
-      rgba(0, 0, 0, 0.08) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0) 38%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
   pointer-events: none;
   z-index: 1;
 }
@@ -210,7 +230,7 @@ function handleEnviadoOrcamento() {
   color: var(--color-neutral-dark);
   letter-spacing: -0.02em;
   margin-bottom: 0.5rem;
-  animation: hero-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .profile-hero__roles {
@@ -222,7 +242,7 @@ function handleEnviadoOrcamento() {
   color: var(--color-neutral-medium);
   margin-bottom: 1.25rem;
   flex-wrap: wrap;
-  animation: hero-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .profile-hero__roles span:nth-child(even) {
@@ -238,7 +258,7 @@ function handleEnviadoOrcamento() {
   gap: 0.75rem;
   margin-bottom: 1.5625rem;
   flex-wrap: wrap;
-  animation: hero-fade-up 1s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .profile-hero__meta {
@@ -247,103 +267,7 @@ function handleEnviadoOrcamento() {
   justify-content: center;
   gap: 0.75rem;
   flex-wrap: wrap;
-  animation: hero-fade-up 1.08s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  border-radius: 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition:
-    transform 180ms ease,
-    box-shadow 220ms ease,
-    background 220ms ease,
-    color 220ms ease,
-    border-color 220ms ease,
-    filter 220ms ease;
-  border: 0.125rem solid transparent;
-  line-height: 1.5;
-  width: min(100%, 11.25rem);
-  min-height: 2.8125rem;
-  cursor: pointer;
-  font-family: inherit;
-  overflow: hidden;
-  isolation: isolate;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(120deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.22) 35%,
-      transparent 70%);
-  transform: translateX(-130%);
-  transition: transform 480ms ease;
-  z-index: 0;
-}
-
-.btn:hover::before {
-  transform: translateX(130%);
-}
-
-.btn>* {
-  position: relative;
-  z-index: 1;
-}
-
-.btn:hover {
-  transform: translateY(-0.125rem);
-}
-
-.btn:active {
-  transform: translateY(0) scale(0.985);
-}
-
-.btn:focus-visible {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-primary-light) 55%, white);
-  outline-offset: 0.1875rem;
-}
-
-.btn-primary {
-  background: linear-gradient(180deg,
-      var(--color-primary-darkest) 0%,
-      var(--color-primary-dark) 100%);
-  color: #ffffff;
-  border: none;
-  box-shadow: 0 0.75rem 1.5rem rgba(22, 29, 39, 0.12);
-}
-
-.btn-primary:hover {
-  background: linear-gradient(180deg,
-      var(--color-primary-dark) 0%,
-      var(--color-primary-medium) 100%);
-  box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.16);
-  filter: saturate(1.05);
-}
-
-.btn-outline {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(0.5rem);
-  color: var(--color-primary-darkest);
-  border-color: var(--color-primary-darkest);
-  box-shadow: 0 0.5rem 1.25rem rgba(22, 29, 39, 0.06);
-}
-
-.btn-outline:hover {
-  background: var(--color-primary-medium);
-  color: #ffffff;
-  border-color: var(--color-primary-medium);
-  box-shadow: 0 1rem 2rem rgba(22, 29, 39, 0.14);
+  animation: surgir 1.08s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .meta-chip {
@@ -358,10 +282,7 @@ function handleEnviadoOrcamento() {
   font-weight: 500;
   color: var(--color-neutral-darkest);
   box-shadow: 0 0.25rem 0.3125rem 0 rgba(0, 0, 0, 0.05);
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.92) 0%,
-      rgba(255, 255, 255, 0.82) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.82) 100%);
   backdrop-filter: blur(0.375rem);
   transition:
     transform 180ms ease,
@@ -388,20 +309,7 @@ function handleEnviadoOrcamento() {
   width: 100%;
 }
 
-@keyframes hero-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes hero-float {
-
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -431,7 +339,16 @@ function handleEnviadoOrcamento() {
   }
 }
 
+.perfil-botao {
+  min-width: 11.25rem;
+  white-space: nowrap;
+}
+
 @media (max-width: 48rem) {
+  .perfil-botao {
+    min-width: min(100%, 14rem);
+  }
+
   .profile-hero {
     margin-bottom: 2rem;
   }
@@ -459,16 +376,16 @@ function handleEnviadoOrcamento() {
     gap: 0.625rem;
   }
 
-  .btn {
-    width: min(100%, 14rem);
-  }
-
   .profile-hero__meta {
     gap: 0.625rem;
   }
 }
 
 @media (max-width: 37.5rem) {
+  .perfil-botao {
+    width: 100%;
+  }
+
   .profile-hero {
     margin-bottom: 1.75rem;
   }
@@ -523,10 +440,6 @@ function handleEnviadoOrcamento() {
     margin-inline: auto;
   }
 
-  .btn {
-    width: 100%;
-  }
-
   .profile-hero__meta {
     flex-direction: column;
     align-items: stretch;
@@ -555,39 +468,25 @@ function handleEnviadoOrcamento() {
     font-size: 0.75rem;
   }
 
-  .btn {
-    min-height: 2.75rem;
-    font-size: 0.8125rem;
-  }
-
   .meta-chip {
     font-size: 0.71875rem;
   }
 }
 
 @media (hover: none) {
-
-  .btn:hover,
   .meta-chip:hover,
   .profile-hero__avatar:hover {
     transform: none;
   }
-
-  .btn:hover::before {
-    transform: translateX(-130%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .profile-hero,
   .profile-hero__name,
   .profile-hero__roles,
   .profile-hero__actions,
   .profile-hero__meta,
   .profile-hero__banner-glow,
-  .btn,
-  .btn::before,
   .meta-chip,
   .profile-hero__avatar {
     animation: none !important;

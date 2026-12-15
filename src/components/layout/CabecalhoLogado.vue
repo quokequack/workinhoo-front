@@ -1,23 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
+import BotaoMenu from '@/components/layout/BotaoMenu.vue'
+import MenuLateral from '@/components/layout/MenuLateral.vue'
 import { useAuthStore } from '@/stores/auth'
-
-interface NavItem {
-  label: string
-  href: string
-}
-
-const props = withDefaults(
-  defineProps<{ navItems?: NavItem[] }>(),
-  {
-    navItems: () => [
-      { label: 'Início', href: '#inicio' },
-      { label: 'Serviços', href: '#servicos' },
-      { label: 'Solicitações', href: '#solicitacoes' },
-    ],
-  },
-)
+import { useNavegacaoLogada } from '@/composables/useNavegacaoLogada'
 import searchIcon from '@/assets/icons/busca.svg'
 import profileIcon from '@/assets/icons/perfil.svg'
 import menuIcon from '@/assets/icons/seta-menu.svg'
@@ -28,10 +15,12 @@ import menuLogoutIcon from '@/assets/icons/menu-sair.svg'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const navegacao = useNavegacaoLogada()
 
 const menuMobileAberto = ref(false)
 const menuPerfilAberto = ref(false)
 const termoBusca = ref('')
+const menuPerfil = ref<HTMLElement | null>(null)
 
 function toggleMenuMobile() {
   menuMobileAberto.value = !menuMobileAberto.value
@@ -52,6 +41,26 @@ function fecharTudo() {
   menuPerfilAberto.value = false
 }
 
+function aoClicarFora(evento: MouseEvent) {
+  if (menuPerfilAberto.value && !menuPerfil.value?.contains(evento.target as Node)) {
+    menuPerfilAberto.value = false
+  }
+}
+
+function aoPressionarTecla(evento: KeyboardEvent) {
+  if (evento.key === 'Escape') menuPerfilAberto.value = false
+}
+
+onMounted(() => {
+  document.addEventListener('mousedown', aoClicarFora)
+  window.addEventListener('keydown', aoPressionarTecla)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('mousedown', aoClicarFora)
+  window.removeEventListener('keydown', aoPressionarTecla)
+})
+
 async function sair() {
   try {
     await authStore.logout()
@@ -63,70 +72,86 @@ async function sair() {
 </script>
 
 <template>
-  <header class="logged-header">
-    <div class="logged-header__container">
-      <div class="logged-header__top">
-        <div class="logged-header__brand-group">
-          <button class="logged-header__hamburger" :class="{ 'logged-header__hamburger--ativo': menuMobileAberto }"
-            type="button" aria-label="Abrir menu principal" @click="toggleMenuMobile">
-            <span class="logged-header__hamburger-line"></span>
-            <span class="logged-header__hamburger-line"></span>
-            <span class="logged-header__hamburger-line"></span>
-          </button>
+  <header class="cabecalho-logado">
+    <div class="cabecalho-logado__conteudo">
+      <div class="cabecalho-logado__topo">
+        <div class="cabecalho-logado__marca-grupo">
+          <BotaoMenu :aberto="menuMobileAberto" @click="toggleMenuMobile" />
 
-          <RouterLink to="/inicio" class="logged-header__brand" @click="fecharTudo">
-            <h1>Workinhoo</h1>
+          <RouterLink to="/inicio" class="cabecalho-logado__marca" @click="fecharTudo">
+            Workinhoo
           </RouterLink>
         </div>
 
-        <nav class="logged-header__nav">
-          <a v-for="item in props.navItems" :key="item.href" :href="item.href">
-            {{ item.label }}
-          </a>
+        <nav class="cabecalho-logado__nav">
+          <RouterLink v-for="item in navegacao" :key="item.rotulo" :to="item.para">
+            {{ item.rotulo }}
+          </RouterLink>
         </nav>
 
-        <div class="logged-header__actions">
-          <form class="search-box search-box--desktop" @submit.prevent>
-            <input v-model="termoBusca" type="text" placeholder="Qual serviço você procura?"
-              aria-label="Buscar serviços" />
+        <div class="cabecalho-logado__acoes">
+          <form class="busca busca--desktop" @submit.prevent>
+            <input
+              v-model="termoBusca"
+              type="text"
+              placeholder="Qual serviço você procura?"
+              aria-label="Buscar serviços"
+            />
             <button type="submit" aria-label="Buscar">
               <img :src="searchIcon" alt="" />
             </button>
           </form>
         </div>
 
-        <div class="logged-header__user-group">
-          <div class="profile-dropdown">
-            <button class="profile-trigger" :class="{ 'profile-trigger--ativo': menuPerfilAberto }" type="button"
-              aria-label="Abrir menu do usuário" @click="toggleMenuPerfil">
-              <span class="profile-trigger__avatar">
+        <div class="cabecalho-logado__usuario">
+          <div ref="menuPerfil" class="menu-perfil">
+            <button
+              class="menu-perfil__gatilho"
+              :class="{ 'menu-perfil__gatilho--ativo': menuPerfilAberto }"
+              type="button"
+              aria-label="Abrir menu do usuário"
+              @click="toggleMenuPerfil"
+            >
+              <span class="menu-perfil__avatar">
                 <img :src="profileIcon" alt="" />
               </span>
 
-              <span class="profile-trigger__chevron" :class="{ 'profile-trigger__chevron--ativo': menuPerfilAberto }">
+              <span
+                class="menu-perfil__seta"
+                :class="{ 'menu-perfil__seta--ativa': menuPerfilAberto }"
+              >
                 <img :src="menuIcon" alt="" />
               </span>
             </button>
 
-            <Transition name="profile-menu" appear>
-              <div v-if="menuPerfilAberto" class="profile-dropdown__panel">
-                <RouterLink :to="{ name: 'perfil' }" class="profile-dropdown__item" @click="fecharTudo">
-                  <img :src="menuUserIcon" alt="" class="profile-dropdown__item-icon" />
+            <Transition name="menu-perfil-transicao" appear>
+              <div v-if="menuPerfilAberto" class="menu-perfil__painel">
+                <RouterLink :to="{ name: 'perfil' }" class="menu-perfil__item" @click="fecharTudo">
+                  <img :src="menuUserIcon" alt="" class="menu-perfil__icone" />
                   <span>Ver perfil</span>
                 </RouterLink>
 
-                <a href="#" class="profile-dropdown__item" @click="fecharTudo">
-                  <img :src="menuCheckIcon" alt="" class="profile-dropdown__item-icon" />
+                <a href="#" class="menu-perfil__item" @click="fecharTudo">
+                  <img :src="menuCheckIcon" alt="" class="menu-perfil__icone" />
                   <span>Minhas solicitações</span>
                 </a>
 
-                <a href="#" class="profile-dropdown__item" @click="fecharTudo">
-                  <img :src="menuToolsIcon" alt="" class="profile-dropdown__item-icon" />
+                <a
+                  v-if="!authStore.isPrestador"
+                  href="#"
+                  class="menu-perfil__item"
+                  @click="fecharTudo"
+                >
+                  <img :src="menuToolsIcon" alt="" class="menu-perfil__icone" />
                   <span>Tornar-se prestador</span>
                 </a>
 
-                <a href="#" class="profile-dropdown__item profile-dropdown__item--danger" @click.prevent="sair">
-                  <img :src="menuLogoutIcon" alt="" class="profile-dropdown__item-icon" />
+                <a
+                  href="#"
+                  class="menu-perfil__item menu-perfil__item--perigo"
+                  @click.prevent="sair"
+                >
+                  <img :src="menuLogoutIcon" alt="" class="menu-perfil__icone" />
                   <span>Sair</span>
                 </a>
               </div>
@@ -135,50 +160,30 @@ async function sair() {
         </div>
       </div>
 
-      <form class="search-box search-box--mobile" @submit.prevent>
-        <input v-model="termoBusca" type="text" placeholder="Qual serviço você procura?" aria-label="Buscar serviços" />
+      <form class="busca busca--mobile" @submit.prevent>
+        <input
+          v-model="termoBusca"
+          type="text"
+          placeholder="Qual serviço você procura?"
+          aria-label="Buscar serviços"
+        />
         <button type="submit" aria-label="Buscar">
           <img :src="searchIcon" alt="" />
         </button>
       </form>
     </div>
 
-    <Transition name="overlay">
-      <div v-if="menuMobileAberto" class="logged-header__overlay" @click="fecharTudo"></div>
-    </Transition>
-
-    <Transition name="drawer">
-      <aside v-if="menuMobileAberto" class="logged-header__drawer">
-        <div class="logged-header__drawer-top">
-          <RouterLink to="/inicio" class="logged-header__drawer-brand" @click="fecharTudo">
-            <h2>Workinhoo</h2>
-          </RouterLink>
-
-          <button class="logged-header__drawer-close" type="button" aria-label="Fechar menu" @click="fecharMenuMobile">
-            <span></span>
-            <span></span>
-          </button>
-        </div>
-
-        <nav class="logged-header__drawer-nav">
-          <a
-            v-for="(item, i) in props.navItems"
-            :key="item.href"
-            :href="item.href"
-            class="logged-header__drawer-link"
-            @click="fecharTudo"
-          >
-            <span class="logged-header__drawer-link-num">{{ String(i + 1).padStart(2, '0') }}</span>
-            <span class="logged-header__drawer-link-text">{{ item.label }}</span>
-          </a>
-        </nav>
-      </aside>
-    </Transition>
+    <MenuLateral
+      :aberto="menuMobileAberto"
+      :itens="navegacao"
+      inicio="/inicio"
+      @fechar="fecharMenuMobile"
+    />
   </header>
 </template>
 
 <style scoped>
-.logged-header {
+.cabecalho-logado {
   position: fixed;
   height: 9rem;
   top: 0;
@@ -190,7 +195,7 @@ async function sair() {
   box-shadow: 0 2px 12px rgba(36, 45, 90, 0.07);
 }
 
-.logged-header__container {
+.cabecalho-logado__conteudo {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -199,7 +204,7 @@ async function sair() {
   padding: 0 1.25rem;
 }
 
-.logged-header__top {
+.cabecalho-logado__topo {
   display: flex;
   height: 4.25rem;
   padding: 0.875rem 0;
@@ -209,111 +214,49 @@ async function sair() {
   gap: 0.75rem;
 }
 
-.logged-header__brand-group {
+.cabecalho-logado__marca-grupo {
   display: flex;
   align-items: center;
   gap: 0.875rem;
   min-width: 0;
 }
 
-.logged-header__brand {
+.cabecalho-logado__marca {
   display: inline-flex;
   align-items: center;
+  color: var(--color-primary-medium);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
   text-decoration: none;
   transition:
     transform 0.25s ease,
     opacity 0.25s ease;
 }
 
-.logged-header__brand:hover {
+.cabecalho-logado__marca:hover {
   transform: translateY(-1px);
   opacity: 0.92;
 }
 
-.logged-header__brand h1 {
-  margin: 0;
-  color: #3e3aa6;
-  font-family: 'Poppins', sans-serif;
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  letter-spacing: -0.02em;
-}
-
-.logged-header__nav,
-.logged-header__actions {
+.cabecalho-logado__nav,
+.cabecalho-logado__acoes {
   display: none;
 }
 
-.logged-header__hamburger {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0.3125rem;
-  width: 2.75rem;
-  height: 2.75rem;
-  background: linear-gradient(135deg, #4d47c3 0%, #3e3aa6 100%);
-  border: none;
-  border-radius: 0.9rem;
-  cursor: pointer;
-  padding: 0;
-  flex-shrink: 0;
-  box-shadow: 0 10px 24px rgba(62, 58, 166, 0.24);
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.3s ease,
-    filter 0.3s ease;
-}
-
-.logged-header__hamburger:hover {
-  transform: translateY(-1px) scale(1.03);
-  box-shadow: 0 14px 28px rgba(62, 58, 166, 0.34);
-  filter: brightness(1.03);
-}
-
-.logged-header__hamburger:active {
-  transform: scale(0.94);
-}
-
-.logged-header__hamburger-line {
-  display: block;
-  width: 1.1rem;
-  height: 0.14rem;
-  background: #ffffff;
-  border-radius: 999px;
-  transition:
-    transform 0.42s cubic-bezier(0.23, 1, 0.32, 1),
-    opacity 0.28s ease,
-    width 0.28s ease;
-  transform-origin: center;
-}
-
-.logged-header__hamburger--ativo .logged-header__hamburger-line:nth-child(1) {
-  transform: translateY(0.45rem) rotate(45deg);
-}
-
-.logged-header__hamburger--ativo .logged-header__hamburger-line:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
-}
-
-.logged-header__hamburger--ativo .logged-header__hamburger-line:nth-child(3) {
-  transform: translateY(-0.45rem) rotate(-45deg);
-}
-
-.logged-header__user-group {
+.cabecalho-logado__usuario {
   display: flex;
   align-items: center;
   margin-left: auto;
 }
 
-.profile-dropdown {
+.menu-perfil {
   position: relative;
 }
 
-.profile-trigger {
+.menu-perfil__gatilho {
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -333,26 +276,26 @@ async function sair() {
     background-color 220ms ease;
 }
 
-.profile-trigger:hover {
+.menu-perfil__gatilho:hover {
   transform: translateY(-1px);
-  border-color: rgba(62, 58, 166, 0.28);
+  border-color: rgba(62, 58, 168, 0.28);
   box-shadow: 0 12px 28px rgba(36, 45, 90, 0.12);
   background: rgba(255, 255, 255, 0.96);
 }
 
-.profile-trigger:active {
+.menu-perfil__gatilho:active {
   transform: scale(0.985);
 }
 
-.profile-trigger--ativo {
-  border-color: rgba(62, 58, 166, 0.34);
+.menu-perfil__gatilho--ativo {
+  border-color: rgba(62, 58, 168, 0.34);
   box-shadow:
     0 10px 26px rgba(36, 45, 90, 0.12),
-    0 0 0 4px rgba(62, 58, 166, 0.06);
+    0 0 0 4px rgba(62, 58, 168, 0.06);
   background: rgba(255, 255, 255, 0.98);
 }
 
-.profile-trigger__avatar {
+.menu-perfil__avatar {
   display: flex;
   width: 2rem;
   height: 2rem;
@@ -364,12 +307,12 @@ async function sair() {
   flex-shrink: 0;
 }
 
-.profile-trigger__avatar img {
+.menu-perfil__avatar img {
   width: 1rem;
   height: 1rem;
 }
 
-.profile-trigger__chevron {
+.menu-perfil__seta {
   display: flex;
   width: 1.75rem;
   height: 1.75rem;
@@ -381,16 +324,16 @@ async function sair() {
     background-color 220ms ease;
 }
 
-.profile-trigger__chevron--ativo {
+.menu-perfil__seta--ativa {
   transform: rotate(180deg);
 }
 
-.profile-trigger__chevron img {
+.menu-perfil__seta img {
   width: 0.9rem;
   height: 0.9rem;
 }
 
-.profile-dropdown__panel {
+.menu-perfil__painel {
   position: absolute;
   top: calc(100% + 0.75rem);
   right: 0;
@@ -402,7 +345,7 @@ async function sair() {
   backdrop-filter: blur(16px);
   box-shadow:
     0 18px 38px rgba(24, 30, 61, 0.14),
-    0 6px 14px rgba(62, 58, 166, 0.06);
+    0 6px 14px rgba(62, 58, 168, 0.06);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -411,7 +354,7 @@ async function sair() {
   will-change: transform, opacity;
 }
 
-.profile-dropdown__item {
+.menu-perfil__item {
   display: flex;
   align-items: center;
   gap: 0.85rem;
@@ -420,7 +363,6 @@ async function sair() {
   border-radius: 0.85rem;
   text-decoration: none;
   color: #3f516e;
-  font-family: 'Poppins', sans-serif;
   font-size: 0.94rem;
   font-weight: 500;
   transition:
@@ -429,22 +371,22 @@ async function sair() {
     color 180ms ease;
 }
 
-.profile-dropdown__item:hover {
+.menu-perfil__item:hover {
   background: linear-gradient(135deg, #f4f6ff 0%, #eef3fb 100%);
   color: #2f347d;
   transform: translateX(2px);
 }
 
-.profile-dropdown__item:active {
+.menu-perfil__item:active {
   transform: scale(0.985);
 }
 
-.profile-dropdown__item--danger:hover {
+.menu-perfil__item--perigo:hover {
   background: linear-gradient(135deg, #fff1f3 0%, #ffe8ec 100%);
   color: #b42347;
 }
 
-.profile-dropdown__item-icon {
+.menu-perfil__icone {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
@@ -454,22 +396,22 @@ async function sair() {
     transform 180ms ease;
 }
 
-.profile-dropdown__item:hover .profile-dropdown__item-icon {
+.menu-perfil__item:hover .menu-perfil__icone {
   opacity: 1;
   transform: scale(1.05);
 }
 
-.search-box {
+.busca {
   display: flex;
   align-items: center;
   overflow: hidden;
 }
 
-.search-box--desktop {
+.busca--desktop {
   display: none;
 }
 
-.search-box--mobile {
+.busca--mobile {
   width: 100%;
   height: 3.1rem;
   padding-left: 1.125rem;
@@ -487,27 +429,26 @@ async function sair() {
     transform 0.25s ease;
 }
 
-.search-box--mobile:focus-within {
-  border-color: rgba(62, 58, 166, 0.42);
-  box-shadow: 0 0 0 4px rgba(62, 58, 166, 0.08);
+.busca--mobile:focus-within {
+  border-color: rgba(62, 58, 168, 0.42);
+  box-shadow: 0 0 0 4px rgba(62, 58, 168, 0.08);
 }
 
-.search-box--mobile input {
+.busca--mobile input {
   flex: 1;
   min-width: 0;
   border: none;
   outline: none;
   background: transparent;
-  color: #516b90;
-  font-family: 'Poppins', sans-serif;
+  color: var(--color-neutral-lightest);
   font-size: 0.95rem;
 }
 
-.search-box--mobile input::placeholder {
+.busca--mobile input::placeholder {
   color: #9bacc6;
 }
 
-.search-box--mobile button {
+.busca--mobile button {
   display: flex;
   width: 3.35rem;
   height: 100%;
@@ -518,8 +459,8 @@ async function sair() {
   border: none;
   border-left: 1px solid rgba(168, 184, 214, 0.4);
   border-radius: 0 1.5rem 1.5rem 0;
-  background: linear-gradient(135deg, #4d47c3 0%, #3e3aa6 100%);
-  box-shadow: 0 8px 18px rgba(62, 58, 166, 0.24);
+  background: linear-gradient(135deg, #4d47c3 0%, var(--color-primary-medium) 100%);
+  box-shadow: 0 8px 18px rgba(62, 58, 168, 0.24);
   cursor: pointer;
   transition:
     filter 0.25s ease,
@@ -527,199 +468,28 @@ async function sair() {
     box-shadow 0.25s ease;
 }
 
-.search-box--mobile button:hover {
+.busca--mobile button:hover {
   filter: brightness(1.04);
-  box-shadow: 0 12px 22px rgba(62, 58, 166, 0.3);
+  box-shadow: 0 12px 22px rgba(62, 58, 168, 0.3);
 }
 
-.search-box--mobile button:active {
+.busca--mobile button:active {
   transform: scale(0.97);
 }
 
-.search-box--mobile button img {
+.busca--mobile button img {
   width: 1.25rem;
   height: 1.25rem;
 }
 
-.logged-header__overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(17, 24, 47, 0.42);
-  backdrop-filter: blur(4px);
-  z-index: 200;
-}
-
-.logged-header__drawer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: min(84vw, 21rem);
-  height: 100dvh;
-  background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
-  z-index: 310;
-  display: flex;
-  flex-direction: column;
-  padding: 1.5rem 1.25rem 2rem;
-  box-shadow: 12px 0 40px rgba(20, 10, 50, 0.18);
-  border-radius: 0 1.5rem 1.5rem 0;
-  overflow: hidden;
-}
-
-.logged-header__drawer-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 2.25rem;
-}
-
-.logged-header__drawer-brand {
-  text-decoration: none;
-}
-
-.logged-header__drawer-brand h2 {
-  color: #3e3aa6;
-  font-family: 'Poppins', sans-serif;
-  font-weight: 700;
-  font-size: 1.35rem;
-}
-
-.logged-header__drawer-close {
-  position: relative;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.85rem;
-  background: #f3f6fb;
-  transition:
-    background 0.25s ease,
-    transform 0.2s ease;
-  border: none;
-}
-
-.logged-header__drawer-close:hover {
-  background: #eceffd;
-}
-
-.logged-header__drawer-close:active {
-  transform: scale(0.94);
-}
-
-.logged-header__drawer-close span {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 1.05rem;
-  height: 0.14rem;
-  background: #3f4b63;
-  border-radius: 999px;
-}
-
-.logged-header__drawer-close span:first-child {
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.logged-header__drawer-close span:last-child {
-  transform: translate(-50%, -50%) rotate(-45deg);
-}
-
-.logged-header__drawer-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.logged-header__drawer-link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.95rem;
-  padding: 1rem;
-  border-radius: 1rem;
-  text-decoration: none;
-  color: #35445f;
-  overflow: hidden;
-  transition: transform 0.22s ease;
-}
-
-.logged-header__drawer-link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 1rem;
-  background: linear-gradient(135deg, #4d47c3 0%, #6a63df 100%);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.logged-header__drawer-link:hover::after,
-.logged-header__drawer-link.router-link-active::after {
-  opacity: 1;
-}
-
-.logged-header__drawer-link:hover,
-.logged-header__drawer-link:active {
-  transform: translateX(4px);
-}
-
-.logged-header__drawer-link:hover .logged-header__drawer-link-num,
-.logged-header__drawer-link:hover .logged-header__drawer-link-text,
-.logged-header__drawer-link.router-link-active .logged-header__drawer-link-num,
-.logged-header__drawer-link.router-link-active .logged-header__drawer-link-text {
-  color: #ffffff;
-}
-
-.logged-header__drawer-link-num,
-.logged-header__drawer-link-text {
-  position: relative;
-  z-index: 1;
-  transition: color 0.25s ease;
-}
-
-.logged-header__drawer-link-num {
-  min-width: 1.6rem;
-  color: #4d47c3;
-  font-family: 'Poppins', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.logged-header__drawer-link-text {
-  font-family: 'Poppins', sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.overlay-enter-active,
-.overlay-leave-active {
-  transition: opacity 0.32s ease;
-}
-
-.overlay-enter-from,
-.overlay-leave-to {
-  opacity: 0;
-}
-
-.drawer-enter-active {
-  transition: transform 0.42s cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.drawer-leave-active {
-  transition: transform 0.28s cubic-bezier(0.55, 0, 1, 0.45);
-}
-
-.drawer-enter-from,
-.drawer-leave-to {
-  transform: translateX(-100%);
-}
-
-.profile-menu-enter-active {
+.menu-perfil-transicao-enter-active {
   transition:
     opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
     filter 240ms ease;
 }
 
-.profile-menu-leave-active {
+.menu-perfil-transicao-leave-active {
   transition:
     opacity 180ms ease,
     transform 180ms ease,
@@ -727,20 +497,20 @@ async function sair() {
   pointer-events: none;
 }
 
-.profile-menu-enter-from {
+.menu-perfil-transicao-enter-from {
   opacity: 0;
   transform: translateY(-6px) scale(0.985);
   filter: blur(4px);
 }
 
-.profile-menu-leave-to {
+.menu-perfil-transicao-leave-to {
   opacity: 0;
   transform: translateY(-4px) scale(0.99);
   filter: blur(2px);
 }
 
 @media (min-width: 768px) {
-  .logged-header {
+  .cabecalho-logado {
     position: relative;
     height: auto;
     z-index: 120;
@@ -749,33 +519,32 @@ async function sair() {
     box-shadow: none;
   }
 
-  .logged-header__container {
-    width: min(92%, 85rem);
+  .cabecalho-logado__conteudo {
+    width: min(90%, var(--largura-conteudo));
     margin: 0 auto;
     padding: 1.4rem 0;
     gap: 0;
   }
 
-  .logged-header__top {
+  .cabecalho-logado__topo {
     height: auto;
     padding: 0;
     gap: 1.5rem;
   }
 
-  .logged-header__brand-group {
+  .cabecalho-logado__marca-grupo {
     flex-shrink: 0;
   }
 
-  .logged-header__brand h1 {
+  .cabecalho-logado__marca {
     font-size: 2rem;
   }
 
-  .logged-header__hamburger,
-  .search-box--mobile {
+  .busca--mobile {
     display: none;
   }
 
-  .logged-header__nav {
+  .cabecalho-logado__nav {
     display: flex;
     width: auto;
     min-height: 1.5rem;
@@ -785,10 +554,9 @@ async function sair() {
     margin-right: auto;
   }
 
-  .logged-header__nav a {
+  .cabecalho-logado__nav a {
     position: relative;
-    color: #516b90;
-    font-family: 'Poppins', sans-serif;
+    color: var(--color-neutral-lightest);
     font-size: 0.98rem;
     font-weight: 500;
     text-decoration: none;
@@ -797,7 +565,7 @@ async function sair() {
       transform 0.2s ease;
   }
 
-  .logged-header__nav a::after {
+  .cabecalho-logado__nav a::after {
     content: '';
     position: absolute;
     left: 0;
@@ -805,27 +573,25 @@ async function sair() {
     width: 0;
     height: 0.14rem;
     border-radius: 999px;
-    background: linear-gradient(90deg, #4d47c3 0%, #3e3aa6 100%);
+    background: linear-gradient(90deg, #4d47c3 0%, var(--color-primary-medium) 100%);
     transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .logged-header__nav a:hover,
-  .logged-header__nav a.router-link-active {
+  .cabecalho-logado__nav a:hover {
     color: #2e378c;
   }
 
-  .logged-header__nav a:hover::after,
-  .logged-header__nav a.router-link-active::after {
+  .cabecalho-logado__nav a:hover::after {
     width: 100%;
   }
 
-  .logged-header__actions {
+  .cabecalho-logado__acoes {
     display: flex;
     align-items: center;
     flex-shrink: 0;
   }
 
-  .search-box--desktop {
+  .busca--desktop {
     display: flex;
     width: 21rem;
     height: 2.9rem;
@@ -842,28 +608,27 @@ async function sair() {
       transform 0.25s ease;
   }
 
-  .search-box--desktop:focus-within {
-    border-color: rgba(62, 58, 166, 0.42);
-    box-shadow: 0 0 0 4px rgba(62, 58, 166, 0.08);
+  .busca--desktop:focus-within {
+    border-color: rgba(62, 58, 168, 0.42);
+    box-shadow: 0 0 0 4px rgba(62, 58, 168, 0.08);
   }
 
-  .search-box--desktop input {
+  .busca--desktop input {
     flex: 1;
     min-width: 0;
     border: none;
     outline: none;
     background: transparent;
-    color: #516b90;
-    font-family: 'Poppins', sans-serif;
+    color: var(--color-neutral-lightest);
     font-size: 0.95rem;
   }
 
-  .search-box--desktop input::placeholder {
-    color: #516b90;
+  .busca--desktop input::placeholder {
+    color: var(--color-neutral-lightest);
     opacity: 0.55;
   }
 
-  .search-box--desktop button {
+  .busca--desktop button {
     display: flex;
     width: 3.4rem;
     height: 100%;
@@ -872,70 +637,62 @@ async function sair() {
     border: none;
     border-left: 1px solid rgba(168, 184, 214, 0.4);
     border-radius: 0 1.5rem 1.5rem 0;
-    background: linear-gradient(135deg, #4d47c3 0%, #3e3aa6 100%);
+    background: linear-gradient(135deg, #4d47c3 0%, var(--color-primary-medium) 100%);
     flex-shrink: 0;
     cursor: pointer;
-    box-shadow: 0 8px 18px rgba(62, 58, 166, 0.22);
+    box-shadow: 0 8px 18px rgba(62, 58, 168, 0.22);
     transition:
       filter 0.25s ease,
       transform 0.2s ease,
       box-shadow 0.25s ease;
   }
 
-  .search-box--desktop button:hover {
+  .busca--desktop button:hover {
     filter: brightness(1.04);
-    box-shadow: 0 12px 24px rgba(62, 58, 166, 0.3);
+    box-shadow: 0 12px 24px rgba(62, 58, 168, 0.3);
   }
 
-  .search-box--desktop button:active {
+  .busca--desktop button:active {
     transform: scale(0.97);
   }
 
-  .search-box--desktop button img {
+  .busca--desktop button img {
     width: 1.35rem;
     height: 1.35rem;
   }
 
-  .logged-header__user-group {
+  .cabecalho-logado__usuario {
     margin-left: 1rem;
     flex-shrink: 0;
   }
 
-  .profile-trigger {
+  .menu-perfil__gatilho {
     min-height: 3rem;
     padding: 0.3rem 0.4rem 0.3rem 0.3rem;
   }
 
-  .profile-trigger__avatar {
+  .menu-perfil__avatar {
     width: 2.35rem;
     height: 2.35rem;
   }
 
-  .profile-trigger__avatar img {
+  .menu-perfil__avatar img {
     width: 1.1rem;
     height: 1.1rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .logged-header__brand,
-  .logged-header__hamburger,
-  .logged-header__hamburger-line,
-  .profile-trigger,
-  .profile-trigger__chevron,
-  .profile-dropdown__item,
-  .search-box--mobile,
-  .search-box--mobile button,
-  .search-box--desktop,
-  .search-box--desktop button,
-  .logged-header__drawer-link,
-  .overlay-enter-active,
-  .overlay-leave-active,
-  .drawer-enter-active,
-  .drawer-leave-active,
-  .profile-menu-enter-active,
-  .profile-menu-leave-active {
+  .cabecalho-logado__marca,
+  .menu-perfil__gatilho,
+  .menu-perfil__seta,
+  .menu-perfil__item,
+  .busca--mobile,
+  .busca--mobile button,
+  .busca--desktop,
+  .busca--desktop button,
+  .menu-perfil-transicao-enter-active,
+  .menu-perfil-transicao-leave-active {
     transition: none;
   }
 }

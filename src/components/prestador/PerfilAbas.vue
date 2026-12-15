@@ -29,9 +29,18 @@ function changeTab(routeName: string) {
 
 <template>
   <nav class="profile-tabs" role="tablist" aria-label="Seções do perfil">
-    <button v-for="tab in tabs" :key="tab.id" :id="`tab-${tab.id}`" class="tab-btn"
-      :class="{ active: activeTab === tab.id }" role="tab" :aria-controls="`panel-${tab.id}`"
-      :aria-selected="activeTab === tab.id" type="button" @click="changeTab(tab.name)">
+    <button
+      v-for="tab in tabs"
+      :key="tab.id"
+      :id="`tab-${tab.id}`"
+      class="tab-btn"
+      :class="{ active: activeTab === tab.id }"
+      role="tab"
+      :aria-controls="`panel-${tab.id}`"
+      :aria-selected="activeTab === tab.id"
+      type="button"
+      @click="changeTab(tab.name)"
+    >
       <span class="tab-btn__label">{{ tab.label }}</span>
     </button>
   </nav>
@@ -47,7 +56,7 @@ function changeTab(routeName: string) {
   box-sizing: border-box;
   flex-wrap: wrap;
   align-items: center;
-  animation: tabs-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tab-btn {
@@ -60,7 +69,6 @@ function changeTab(routeName: string) {
   padding: 0.5rem 1.25rem;
   border: none;
   border-radius: 0.875rem;
-  font-family: inherit;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.2;
@@ -72,9 +80,11 @@ function changeTab(routeName: string) {
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   transform: translateY(0);
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-neutral-light-white) 96%, white) 0%,
-      var(--color-neutral-light-white) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-neutral-light-white) 96%, white) 0%,
+    var(--color-neutral-light-white) 100%
+  );
   box-shadow:
     0 0 0 0.0625rem rgba(22, 29, 39, 0.04),
     0 0.375rem 1.125rem rgba(0, 0, 0, 0.07);
@@ -93,10 +103,12 @@ function changeTab(routeName: string) {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(120deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.34) 35%,
-      transparent 70%);
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 35%,
+    transparent 70%
+  );
   transform: translateX(-140%);
   transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -120,32 +132,24 @@ function changeTab(routeName: string) {
 }
 
 .tab-btn.active {
-  background: linear-gradient(180deg,
-      color-mix(in srgb, var(--color-primary-darkest) 92%, white) 0%,
-      var(--color-primary-darkest) 100%);
-  color: #ffffff;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary-darkest) 92%, white) 0%,
+    var(--color-primary-darkest) 100%
+  );
+  color: var(--color-neutral-light-white);
   box-shadow:
     0 0.125rem 0.375rem rgba(22, 29, 39, 0.08),
     0 0.875rem 1.875rem rgba(22, 29, 39, 0.14);
 }
 
 .tab-btn.active::before {
-  background: linear-gradient(120deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.18) 35%,
-      transparent 70%);
-}
-
-@keyframes tabs-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(0.625rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 35%,
+    transparent 70%
+  );
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -166,7 +170,7 @@ function changeTab(routeName: string) {
   }
 
   .tab-btn.active:hover {
-    color: #ffffff;
+    color: var(--color-neutral-light-white);
     box-shadow:
       0 0.125rem 0.375rem rgba(22, 29, 39, 0.08),
       0 0.875rem 1.875rem rgba(22, 29, 39, 0.14);
@@ -221,7 +225,6 @@ function changeTab(routeName: string) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .profile-tabs,
   .tab-btn,
   .tab-btn::before,

@@ -1,8 +1,5 @@
-<script setup lang="ts">
-</script>
+<script setup lang="ts"></script>
 
 <template>
-  <div>
-    Provider profile view
-  </div>
+  <div>Provider profile view</div>
 </template>

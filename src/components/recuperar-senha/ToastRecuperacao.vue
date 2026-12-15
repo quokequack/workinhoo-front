@@ -10,7 +10,7 @@ const props = withDefaults(
     mensagem: string
     duracaoMs?: number
   }>(),
-  { duracaoMs: 3200 }
+  { duracaoMs: 3200 },
 )
 
 const emit = defineEmits<{ fechar: [] }>()
@@ -24,20 +24,20 @@ const estilos = computed(() => {
     return {
       fundo: 'var(--color-error-light)',
       barra: 'var(--color-error-dark)',
-      texto: 'var(--color-error-dark)'
+      texto: 'var(--color-error-dark)',
     }
   }
   if (props.tipo === 'sucesso') {
     return {
       fundo: 'var(--color-success-light)',
       barra: 'var(--color-success-dark)',
-      texto: 'var(--color-success-dark)'
+      texto: 'var(--color-success-dark)',
     }
   }
   return {
     fundo: 'var(--color-neutral-light-lightest)',
     barra: 'var(--color-primary-medium)',
-    texto: 'var(--color-primary-medium)'
+    texto: 'var(--color-primary-medium)',
   }
 })
 
@@ -72,7 +72,7 @@ watch(
   (aberto) => {
     if (aberto) iniciarAnimacao()
     else cancelarAnimacao()
-  }
+  },
 )
 
 onMounted(() => {
@@ -84,17 +84,33 @@ onBeforeUnmount(() => cancelarAnimacao())
 
 <template>
   <Transition name="toast" mode="out-in">
-    <div v-if="aberto" class="toast" :style="{ background: estilos.fundo }" role="status" aria-live="polite">
+    <div
+      v-if="aberto"
+      class="toast"
+      :style="{ background: estilos.fundo }"
+      role="status"
+      aria-live="polite"
+    >
       <div class="toast-conteudo">
         <div class="toast-icone" :style="{ color: estilos.texto }" aria-hidden="true">
           <template v-if="tipo === 'erro'">
             <img src="@/assets/icons/toast-aviso.svg" alt="Ícone de aviso" width="24" height="24" />
           </template>
           <template v-else-if="tipo === 'info'">
-            <img src="@/assets/icons/toast-email.svg" alt="Ícone de e-mail" width="24" height="24" />
+            <img
+              src="@/assets/icons/toast-email.svg"
+              alt="Ícone de e-mail"
+              width="24"
+              height="24"
+            />
           </template>
           <template v-else>
-            <img src="@/assets/icons/toast-sucesso.svg" alt="Ícone de sucesso" width="24" height="24" />
+            <img
+              src="@/assets/icons/toast-sucesso.svg"
+              alt="Ícone de sucesso"
+              width="24"
+              height="24"
+            />
           </template>
         </div>
 
@@ -102,13 +118,21 @@ onBeforeUnmount(() => cancelarAnimacao())
           {{ mensagem }}
         </div>
 
-        <button class="toast-fechar" type="button" @click="emit('fechar')" aria-label="Fechar toast">
+        <button
+          class="toast-fechar"
+          type="button"
+          @click="emit('fechar')"
+          aria-label="Fechar toast"
+        >
           ×
         </button>
       </div>
 
       <div class="toast-progresso">
-        <div class="toast-progresso-barra" :style="{ width: `${progresso}%`, background: estilos.barra }" />
+        <div
+          class="toast-progresso-barra"
+          :style="{ width: `${progresso}%`, background: estilos.barra }"
+        />
       </div>
     </div>
   </Transition>
@@ -152,7 +176,9 @@ onBeforeUnmount(() => cancelarAnimacao())
   font-size: 1.3rem;
   line-height: 1;
   padding: 0.1rem 0.25rem;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .toast-fechar:hover {
@@ -172,7 +198,9 @@ onBeforeUnmount(() => cancelarAnimacao())
 
 .toast-enter-active,
 .toast-leave-active {
-  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .toast-enter-from {
@@ -188,7 +216,9 @@ onBeforeUnmount(() => cancelarAnimacao())
 @media (max-width: 767px) {
   .toast {
     border-radius: 16px;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.14), 0 8px 32px rgba(0, 0, 0, 0.08);
+    box-shadow:
+      0 4px 24px rgba(0, 0, 0, 0.14),
+      0 8px 32px rgba(0, 0, 0, 0.08);
   }
 
   .toast-conteudo {

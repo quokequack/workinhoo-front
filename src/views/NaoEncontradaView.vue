@@ -9,8 +9,10 @@ const authStore = useAuthStore()
     <p class="nao-encontrada__codigo">404</p>
     <h1 class="nao-encontrada__titulo">Página não encontrada</h1>
     <p class="nao-encontrada__texto">O endereço que você acessou não existe ou foi removido.</p>
-    <RouterLink :to="{ name: authStore.isAuthenticated ? 'inicio' : 'pagina-inicial' }"
-      class="nao-encontrada__botao">
+    <RouterLink
+      :to="{ name: authStore.isAuthenticated ? 'inicio' : 'pagina-inicial' }"
+      class="nao-encontrada__botao"
+    >
       Voltar para o início
     </RouterLink>
   </main>
