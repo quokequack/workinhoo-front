@@ -120,7 +120,7 @@ const barras = computed<BarraRating[]>(() => {
 <style scoped>
 .panel-avaliacoes {
   padding: 1.5rem;
-  animation: fade-panel 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fade-panel 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .avaliacoes-header {
@@ -135,7 +135,7 @@ const barras = computed<BarraRating[]>(() => {
     0 0.0625rem 0.1875rem rgba(22, 29, 39, 0.07),
     0 1rem 2.25rem rgba(22, 29, 39, 0.04);
   align-items: center;
-  animation: surgir 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .rating-summary {

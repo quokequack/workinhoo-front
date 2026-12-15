@@ -137,7 +137,7 @@ useAoAlterarDados(() => carregar(true))
   width: min(90%, var(--largura-conteudo));
   margin-inline: auto;
   padding: 2rem 0 4rem;
-  animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .perfil-prestador::after {

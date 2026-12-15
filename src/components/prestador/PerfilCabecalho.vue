@@ -131,7 +131,7 @@ const instagram = computed(() => props.prestador.instagram.replace(/^@/, '').tri
   overflow-x: clip;
   overflow-y: visible;
   margin-bottom: 2rem;
-  animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .profile-hero__banner {
@@ -168,7 +168,6 @@ const instagram = computed(() => props.prestador.instagram.replace(/^@/, '').tri
   filter: blur(0.625rem);
   opacity: 0.28;
   pointer-events: none;
-  animation: hero-float 7s ease-in-out infinite;
   z-index: 0;
 }
 
@@ -237,7 +236,7 @@ const instagram = computed(() => props.prestador.instagram.replace(/^@/, '').tri
   color: var(--color-neutral-dark);
   letter-spacing: -0.02em;
   margin-bottom: 0.5rem;
-  animation: surgir 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
 
 .profile-hero__roles {
@@ -249,7 +248,7 @@ const instagram = computed(() => props.prestador.instagram.replace(/^@/, '').tri
   color: var(--color-neutral-medium);
   margin-bottom: 1.25rem;
   flex-wrap: wrap;
-  animation: surgir 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 
 .profile-hero__roles span:nth-child(even) {
@@ -265,7 +264,7 @@ const instagram = computed(() => props.prestador.instagram.replace(/^@/, '').tri
   gap: 0.75rem;
   margin-bottom: 1.5625rem;
   flex-wrap: wrap;
-  animation: surgir 1s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
 
 .profile-hero__meta {
@@ -275,7 +274,7 @@ const instagram = computed(() => props.prestador.instagram.replace(/^@/, '').tri
   gap: 0.75rem;
   flex-wrap: wrap;
   padding: 0.25rem 0.5rem 0.75rem;
-  animation: surgir 1.08s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
 .meta-chip {
@@ -325,17 +324,6 @@ a.meta-chip {
   background: var(--color-neutral-light-light);
   margin: 0 auto;
   width: 100%;
-}
-
-@keyframes hero-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-
-  50% {
-    transform: translate3d(0, -0.5rem, 0) scale(1.03);
-  }
 }
 
 @media (max-width: 64rem) {
@@ -459,17 +447,13 @@ a.meta-chip {
   }
 
   .profile-hero__meta {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    max-width: 20rem;
-    margin-inline: auto;
+    gap: 0.45rem;
+    padding-inline: 0.75rem;
   }
 
   .meta-chip {
-    width: 100%;
-    justify-content: center;
-    padding: 0.5rem 0.75rem;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.75rem;
   }
 }
 

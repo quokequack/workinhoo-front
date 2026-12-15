@@ -244,7 +244,6 @@ const passos = [
   border-radius: 100%;
   width: 8rem;
   height: 8rem;
-  animation: pulse-suave 3s ease-in-out infinite;
 }
 
 .como-funciona .banner div img {
@@ -254,7 +253,6 @@ const passos = [
 
 .star-icon {
   margin-bottom: -50px;
-  animation: girar-lento 12s linear infinite;
   transform-origin: center;
 }
 
@@ -416,27 +414,6 @@ const passos = [
   .como-funciona .banner div img {
     width: 9.5rem;
     height: 9.5rem;
-  }
-}
-
-@keyframes pulse-suave {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-@keyframes girar-lento {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
   }
 }
 

@@ -169,7 +169,7 @@ const temCondicoes = computed(
 
 <style scoped>
 #panel-sobre {
-  animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .sobre-grid {
@@ -323,7 +323,7 @@ const temCondicoes = computed(
   font-weight: 700;
   color: var(--color-neutral-dark);
   margin: 1.25rem 1.5rem;
-  animation: section-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: section-fade 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .divider {

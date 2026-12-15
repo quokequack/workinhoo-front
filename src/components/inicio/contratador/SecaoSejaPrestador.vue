@@ -100,7 +100,6 @@ const beneficios = [
   font-size: clamp(2rem, 4.3vw, 2.625rem);
   font-weight: 600;
   line-height: 1.2;
-  animation: softGlow 4.5s ease-in-out infinite;
 }
 
 .provider-cta__subtitle {
@@ -330,17 +329,6 @@ const beneficios = [
   .provider-cta__btn::before {
     animation: none !important;
     transition: none !important;
-  }
-}
-
-@keyframes softGlow {
-  0%,
-  100% {
-    text-shadow: 0 0 0 rgba(62, 58, 168, 0);
-  }
-
-  50% {
-    text-shadow: 0 0 1.2rem rgba(62, 58, 168, 0.14);
   }
 }
 </style>

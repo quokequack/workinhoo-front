@@ -166,7 +166,7 @@ function abrirModalOrcamento() {
 <style scoped>
 .portfolio-panel {
   padding: 0 1.5rem;
-  animation: surgir 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .section-title {
@@ -190,7 +190,7 @@ function abrirModalOrcamento() {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 1.25rem 0;
-  animation: surgir 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
 
 .filter-btn {
