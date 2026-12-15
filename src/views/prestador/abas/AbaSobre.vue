@@ -127,7 +127,7 @@ const temCondicoes = computed(
     </div>
 
     <template v-if="temCondicoes">
-      <div class="divider"></div>
+      <div class="divider divider--condicoes"></div>
 
       <h2 class="section-title">Preços e condições</h2>
 
@@ -429,7 +429,10 @@ const temCondicoes = computed(
 }
 
 .servico-tag {
-  padding: 0.25rem 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
   background: var(--color-primary-lightest);
   border-radius: 0.5rem;
   font-size: 0.75rem;
@@ -489,26 +492,43 @@ const temCondicoes = computed(
 }
 
 .servico-tag__preco {
-  margin-left: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.35rem;
+  background: var(--color-neutral-light-white);
+  font-size: 0.7rem;
   font-weight: 700;
-  color: var(--color-secondary-darkest);
+  color: var(--color-primary-darkest);
+}
+
+.servico-tag:has(.servico-tag__preco) {
+  padding-right: 0.35rem;
 }
 
 .servico-tag--vazio {
   opacity: 0.7;
 }
 
+.divider--condicoes {
+  margin-top: 2.5rem;
+}
+
 .condicoes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 1.25rem;
+  margin: 0 1.5rem;
+  align-items: start;
 }
 
 .condicoes__card {
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
 }
 
 .condicoes__titulo {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-neutral-light-light);
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-neutral-dark);
@@ -532,9 +552,10 @@ const temCondicoes = computed(
 }
 
 .condicoes__precos dd {
+  margin-top: 0.15rem;
   font-size: 1rem;
   font-weight: 700;
-  color: var(--color-secondary-darkest);
+  color: var(--color-neutral-dark);
 }
 
 .condicoes__extras {
@@ -565,6 +586,7 @@ const temCondicoes = computed(
 @media (max-width: 75rem) {
   .sobre-grid,
   .especialidades-grid,
+  .condicoes,
   .section-title {
     margin-left: 1.25rem;
     margin-right: 1.25rem;
@@ -591,6 +613,10 @@ const temCondicoes = computed(
   .section-title {
     margin: 1.25rem 1rem 1rem;
     font-size: 1.125rem;
+  }
+
+  .condicoes {
+    margin: 0 1rem;
   }
 
   .especialidades-grid {
