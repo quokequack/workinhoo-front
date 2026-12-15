@@ -167,6 +167,7 @@ const router = createRouter({
       path: '/:caminho(.*)*',
       name: 'nao-encontrada',
       component: () => import('@/views/NaoEncontradaView.vue'),
+      meta: { titulo: 'Página não encontrada' },
     },
   ],
 })
