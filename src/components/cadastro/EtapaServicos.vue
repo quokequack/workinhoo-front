@@ -23,13 +23,17 @@ interface OpcaoSelect {
   label: string
 }
 
-const props = defineProps<{
-  dados: Servicos
-  carregando: boolean
-  erro?: string | null
-  cidadesDisponiveis: { value: number; label: string }[]
-  especialidadesDisponiveis: { value: string; label: string }[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    dados: Servicos
+    carregando: boolean
+    erro?: string | null
+    cidadesDisponiveis: { value: number; label: string }[]
+    especialidadesDisponiveis: { value: string; label: string }[]
+    conversao?: boolean
+  }>(),
+  { erro: null, conversao: false },
+)
 
 const emit = defineEmits<{
   cadastrar: [dados: Servicos]
@@ -43,7 +47,7 @@ const enviado = ref(false)
 const agitando = ref(false)
 const entrou = ref(false)
 
-const isPrestador = ref(props.dados.is_prestador)
+const isPrestador = ref(props.conversao || props.dados.is_prestador)
 
 const especialidadesIds = ref<string[]>(Object.keys(props.dados.prestador?.especialidades ?? {}))
 
@@ -259,7 +263,7 @@ function handleCadastrar() {
     @animationend="onAnimacaoEntrar"
     novalidate
   >
-    <div class="pergunta-wrapper">
+    <div v-if="!conversao" class="pergunta-wrapper">
       <h3 class="pergunta-titulo">Você deseja oferecer serviços na plataforma?</h3>
       <div class="radio-grupo">
         <label class="radio-item">
@@ -277,7 +281,7 @@ function handleCadastrar() {
 
     <Transition name="servicos-expandir">
       <div v-if="isPrestador" class="servicos-bloco">
-        <div class="separador">
+        <div v-if="!conversao" class="separador">
           <div class="separador-linha"></div>
           <div class="separador-icone">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -293,7 +297,7 @@ function handleCadastrar() {
           <div class="separador-linha"></div>
         </div>
 
-        <h3 class="servicos-titulo">Informações profissionais</h3>
+        <h3 v-if="!conversao" class="servicos-titulo">Informações profissionais</h3>
 
         <div class="form-grupo">
           <label class="form-rotulo">Especialidades</label>
@@ -540,7 +544,7 @@ function handleCadastrar() {
             stroke-linejoin="round"
           />
         </svg>
-        Voltar
+        {{ conversao ? 'Cancelar' : 'Voltar' }}
       </button>
       <button type="submit" class="btn-primario" :disabled="carregando">
         <svg
@@ -561,7 +565,10 @@ function handleCadastrar() {
             stroke-linecap="round"
           />
         </svg>
-        {{ carregando ? 'Cadastrando...' : 'Cadastrar' }}
+        <template v-if="conversao">
+          {{ carregando ? 'Ativando perfil...' : 'Ativar perfil profissional' }}
+        </template>
+        <template v-else>{{ carregando ? 'Cadastrando...' : 'Cadastrar' }}</template>
       </button>
     </div>
   </form>
