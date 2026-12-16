@@ -210,6 +210,9 @@ const props = defineProps<{
   }
 
   .autenticacao__principal {
+    position: relative;
+    z-index: 1;
+    margin-left: -24px;
     border-top-left-radius: 24px;
     border-bottom-left-radius: 24px;
   }
