@@ -5,9 +5,10 @@ import MenuLateral from '@/components/layout/MenuLateral.vue'
 import type { ItemNavegacao } from '@/types/navegacao'
 
 const navegacao: ItemNavegacao[] = [
-  { rotulo: 'Sobre', href: '#sobre' },
-  { rotulo: 'Como funciona', href: '#como-funciona' },
-  { rotulo: 'Serviços', href: '#servicos' },
+  { rotulo: 'Sobre', para: { name: 'pagina-inicial', hash: '#sobre' } },
+  { rotulo: 'Como funciona', para: { name: 'pagina-inicial', hash: '#como-funciona' } },
+  { rotulo: 'Serviços', para: { name: 'pagina-inicial', hash: '#servicos' } },
+  { rotulo: 'Ajuda', para: { name: 'ajuda' } },
 ]
 
 const menuAberto = ref(false)
@@ -20,7 +21,7 @@ const menuAberto = ref(false)
     <nav class="cabecalho-publico__nav">
       <ul>
         <li v-for="item in navegacao" :key="item.rotulo">
-          <a :href="item.href">{{ item.rotulo }}</a>
+          <RouterLink v-if="item.para" :to="item.para">{{ item.rotulo }}</RouterLink>
         </li>
       </ul>
     </nav>

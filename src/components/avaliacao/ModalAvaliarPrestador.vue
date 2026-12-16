@@ -1,26 +1,35 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import type { Prestador } from '@/types/prestador'
+import { computed, ref, watch } from 'vue'
 import ratingIcon from '@/assets/icons/avaliacao.svg'
 import ModalSucesso from '@/components/comum/ModalSucesso.vue'
 import ModalBase from '@/components/comum/ModalBase.vue'
+import { enviarAvaliacao } from '@/services/avaliacoes'
+import type { Solicitacao } from '@/types/solicitacao'
+import { mensagemDeErro } from '@/utils/erros'
 
-const props = defineProps<{
-  aberto: boolean
-  prestador: Prestador
-}>()
+const props = withDefaults(
+  defineProps<{
+    aberto: boolean
+    nome: string
+    solicitacaoId: number | null
+    alvo?: 'prestador' | 'contratador'
+  }>(),
+  { alvo: 'prestador' },
+)
 
 const emit = defineEmits<{
   fechar: []
-  publicado: []
+  publicado: [solicitacao: Solicitacao]
 }>()
 
 const nota = ref(0)
 const notaHover = ref(0)
 const tagsSelecionadas = ref<string[]>([])
 const descricao = ref('')
+const enviando = ref(false)
+const erro = ref('')
 
-const tags = [
+const TAGS_PRESTADOR = [
   'Pontual',
   'Educado(a)',
   'Serviço rápido',
@@ -28,6 +37,19 @@ const tags = [
   'Resolveu o problema',
   'Recomendo',
 ]
+
+const TAGS_CONTRATADOR = [
+  'Pontual',
+  'Educado(a)',
+  'Comunicação clara',
+  'Pagou em dia',
+  'Local preparado',
+  'Recomendo',
+]
+
+const tags = computed(() => (props.alvo === 'prestador' ? TAGS_PRESTADOR : TAGS_CONTRATADOR))
+const primeiroNome = computed(() => props.nome.split(' ')[0])
+const ROTULOS_NOTA = ['', 'Muito ruim', 'Ruim', 'Regular', 'Bom', 'Excelente']
 
 const modalSucessoAberto = ref(false)
 
@@ -37,11 +59,25 @@ function toggleTag(tag: string) {
   else tagsSelecionadas.value.push(tag)
 }
 
-function publicar() {
-  if (nota.value === 0) return
-  emit('publicado')
-  emit('fechar')
-  abrirModalSucesso()
+async function publicar() {
+  if (nota.value === 0 || !props.solicitacaoId || enviando.value) return
+  enviando.value = true
+  erro.value = ''
+  try {
+    const solicitacao = await enviarAvaliacao({
+      solicitacao_id: props.solicitacaoId,
+      nota: nota.value,
+      texto: descricao.value.trim(),
+      tags: [...tagsSelecionadas.value],
+    })
+    emit('publicado', solicitacao)
+    emit('fechar')
+    modalSucessoAberto.value = true
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível publicar sua avaliação.')
+  } finally {
+    enviando.value = false
+  }
 }
 
 function resetarEstado() {
@@ -49,14 +85,7 @@ function resetarEstado() {
   notaHover.value = 0
   tagsSelecionadas.value = []
   descricao.value = ''
-}
-
-function abrirModalSucesso() {
-  modalSucessoAberto.value = true
-}
-
-function fecharModalSucesso() {
-  modalSucessoAberto.value = false
+  erro.value = ''
 }
 
 defineExpose({ resetarEstado })
@@ -72,14 +101,26 @@ watch(
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" rotulo="Avaliar prestador" largura="34rem" @fechar="emit('fechar')">
+  <ModalBase
+    :aberto="aberto"
+    :rotulo="alvo === 'prestador' ? 'Avaliar prestador' : 'Avaliar cliente'"
+    largura="34rem"
+    :fechavel="!enviando"
+    @fechar="emit('fechar')"
+  >
     <div class="modal-cabecalho">
       <img :src="ratingIcon" alt="" width="44" height="44" class="modal-avaliar__icone" />
       <h2 class="modal-titulo">
         Avalie seu atendimento com
-        <span class="nome-destaque">{{ prestador.nome.split(' ')[0] }}</span>
+        <span class="nome-destaque">{{ primeiroNome }}</span>
       </h2>
-      <p class="modal-subtitulo">Sua avaliação ajuda outros clientes da comunidade</p>
+      <p class="modal-subtitulo">
+        {{
+          alvo === 'prestador'
+            ? 'Sua avaliação ajuda outros clientes da comunidade'
+            : 'Sua avaliação ajuda outros profissionais a conhecerem este cliente'
+        }}
+      </p>
     </div>
 
     <div class="modal-corpo">
@@ -106,6 +147,7 @@ watch(
               />
             </svg>
           </button>
+          <span class="nota-rotulo" aria-live="polite">{{ ROTULOS_NOTA[notaHover || nota] }}</span>
         </div>
       </div>
 
@@ -139,18 +181,31 @@ watch(
           v-model="descricao"
           class="form-textarea"
           maxlength="255"
-          placeholder="Conte um pouco sobre sua experiência com esse profissional"
+          :placeholder="
+            alvo === 'prestador'
+              ? 'Conte um pouco sobre sua experiência com esse profissional'
+              : 'Conte como foi atender esse cliente'
+          "
           rows="4"
         ></textarea>
 
         <div class="contador-caracteres" aria-live="polite">{{ descricao.length }}/255</div>
       </div>
+
+      <p v-if="erro" class="erro-servidor-texto" role="alert">{{ erro }}</p>
     </div>
 
     <div class="modal-rodape">
-      <button class="btn-secundario" type="button" @click="emit('fechar')">Cancelar</button>
-      <button class="btn-primario" type="button" :disabled="nota === 0" @click="publicar">
-        Publicar avaliação
+      <button class="btn-secundario" type="button" :disabled="enviando" @click="emit('fechar')">
+        Cancelar
+      </button>
+      <button
+        class="btn-primario"
+        type="button"
+        :disabled="nota === 0 || enviando"
+        @click="publicar"
+      >
+        {{ enviando ? 'Publicando…' : 'Publicar avaliação' }}
       </button>
     </div>
   </ModalBase>
@@ -158,9 +213,13 @@ watch(
   <ModalSucesso
     :aberto="modalSucessoAberto"
     titulo="Avaliação publicada!"
-    subtitulo="Obrigado por avaliar esse prestador de serviço."
+    :subtitulo="
+      alvo === 'prestador'
+        ? 'Obrigado por avaliar esse prestador de serviço.'
+        : 'Obrigado por avaliar esse cliente.'
+    "
     botao-texto="Fechar"
-    @confirmar="fecharModalSucesso"
+    @confirmar="modalSucessoAberto = false"
   />
 </template>
 
@@ -174,8 +233,17 @@ watch(
   position: relative;
 }
 
+.nota-rotulo {
+  min-width: 5.5rem;
+  margin-left: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-primary-medium);
+}
+
 .stars-row {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
 }

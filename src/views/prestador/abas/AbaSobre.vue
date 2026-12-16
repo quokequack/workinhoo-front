@@ -1,49 +1,44 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { Prestador } from '@/types/prestador'
-
-import ModalSolicitarOrcamento from '@/components/orcamento/ModalSolicitarOrcamento.vue'
+import { formatarMoeda } from '@/utils/formatos'
 import locationIcon from '@/assets/icons/localizacao-circulo.svg'
 import specialtyIcon from '@/assets/icons/especialidade.svg'
 
 const props = defineProps<{
   prestador: Prestador
+  ehProprio: boolean
+  podeAvaliar?: boolean
 }>()
+
+const emit = defineEmits<{ solicitar: [especialidade: string]; avaliar: [] }>()
 
 const bioExpanded = ref(false)
 const BIO_LIMIT = 400
 
-const modalSolicitarOrcamentoAberto = ref(false)
-const servicoInicialOrcamento = ref('')
-
-function abrirModalSolicitarOrcamento(servico?: string) {
-  servicoInicialOrcamento.value = servico || ''
-  modalSolicitarOrcamentoAberto.value = true
-}
-
-function fecharModalSolicitarOrcamento() {
-  modalSolicitarOrcamentoAberto.value = false
-  servicoInicialOrcamento.value = ''
-}
-
-function handleEnviadoOrcamento() {
-  modalSolicitarOrcamentoAberto.value = false
-  servicoInicialOrcamento.value = ''
-}
-
-const hasLongBio = computed(() => {
-  return (props.prestador.bio?.length ?? 0) > BIO_LIMIT
-})
+const hasLongBio = computed(() => (props.prestador.bio?.length ?? 0) > BIO_LIMIT)
 
 const displayedBio = computed(() => {
   const bio = props.prestador.bio ?? ''
-
-  if (!hasLongBio.value || bioExpanded.value) {
-    return bio
-  }
-
+  if (!hasLongBio.value || bioExpanded.value) return bio
   return bio.slice(0, BIO_LIMIT) + '...'
 })
+
+const precosReferencia = computed(() =>
+  [
+    { rotulo: 'Por hora', valor: props.prestador.precosReferencia.hora },
+    { rotulo: 'Diária', valor: props.prestador.precosReferencia.diaria },
+    { rotulo: 'Quinzena', valor: props.prestador.precosReferencia.quinzena },
+    { rotulo: 'Mensal', valor: props.prestador.precosReferencia.mes },
+  ].filter((p) => p.valor !== null),
+)
+
+const temCondicoes = computed(
+  () =>
+    precosReferencia.value.length > 0 ||
+    props.prestador.formasPagamento.length > 0 ||
+    props.prestador.extras.length > 0,
+)
 </script>
 
 <template>
@@ -52,7 +47,7 @@ const displayedBio = computed(() => {
       <div class="card">
         <h2 class="card__title">Conheça o profissional</h2>
         <p class="card__body">
-          {{ displayedBio }}
+          {{ displayedBio || 'Este profissional ainda não escreveu uma apresentação.' }}
         </p>
         <button
           v-if="hasLongBio"
@@ -76,7 +71,8 @@ const displayedBio = computed(() => {
         </p>
         <p class="areas-card__label">Atende:</p>
         <div class="bairro-tags">
-          <span v-for="bairro in prestador.area.bairros" :key="bairro" class="bairro-tag">
+          <span v-if="prestador.area.atendeCidadeToda" class="bairro-tag"> Toda a cidade </span>
+          <span v-for="bairro in prestador.area.bairros" v-else :key="bairro" class="bairro-tag">
             {{ bairro }}
           </span>
         </div>
@@ -91,7 +87,7 @@ const displayedBio = computed(() => {
       <div v-for="esp in prestador.especialidades" :key="esp.id" class="especialidade-card">
         <div class="especialidade-card__header">
           <div class="especialidade-icon" aria-hidden="true">
-            <img :src="specialtyIcon" alt="Ícone de especialidade" width="35" height="35" />
+            <img :src="specialtyIcon" alt="" width="35" height="35" />
           </div>
           <div>
             <div class="especialidade-card__name">{{ esp.nome }}</div>
@@ -99,21 +95,29 @@ const displayedBio = computed(() => {
           </div>
         </div>
 
-        <div class="servico-tags">
-          <span v-for="servico in esp.servicos" :key="servico" class="servico-tag">
-            {{ servico }}
-          </span>
-        </div>
+        <ul v-if="esp.servicos.length" class="servico-lista">
+          <li v-for="servico in esp.servicos" :key="servico.nome" class="servico-item">
+            <span class="servico-item__nome">{{ servico.nome }}</span>
+            <span class="servico-item__guia" aria-hidden="true"></span>
+            <b class="servico-item__preco">
+              {{ servico.preco !== null ? formatarMoeda(servico.preco) : 'A combinar' }}
+            </b>
+          </li>
+        </ul>
+        <p v-else class="servico-vazio">Serviços combinados diretamente no orçamento.</p>
 
         <div class="especialidade-card__footer">
           <div>
             <div class="preco-label">A partir de:</div>
-            <div class="preco-valor">R$ {{ esp.precoBase.toFixed(2).replace('.', ',') }}</div>
+            <div class="preco-valor">
+              {{ esp.precoBase !== null ? formatarMoeda(esp.precoBase) : 'Sob consulta' }}
+            </div>
           </div>
           <button
+            v-if="!ehProprio"
             class="btn-primario especialidade-botao"
             type="button"
-            @click="abrirModalSolicitarOrcamento(esp.nome)"
+            @click="emit('solicitar', esp.nome)"
           >
             Solicitar orçamento
           </button>
@@ -121,19 +125,50 @@ const displayedBio = computed(() => {
       </div>
     </div>
 
-    <ModalSolicitarOrcamento
-      :aberto="modalSolicitarOrcamentoAberto"
-      :prestador="props.prestador"
-      :servico-inicial="servicoInicialOrcamento"
-      @fechar="fecharModalSolicitarOrcamento"
-      @enviado="handleEnviadoOrcamento"
-    />
+    <template v-if="temCondicoes">
+      <div class="divider divider--condicoes"></div>
+
+      <h2 class="section-title">Preços e condições</h2>
+
+      <div class="condicoes">
+        <div v-if="precosReferencia.length" class="card condicoes__card">
+          <h3 class="condicoes__titulo">Valores de referência</h3>
+          <dl class="condicoes__precos">
+            <div v-for="preco in precosReferencia" :key="preco.rotulo">
+              <dt>{{ preco.rotulo }}</dt>
+              <dd>{{ formatarMoeda(preco.valor) }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div v-if="prestador.formasPagamento.length" class="card condicoes__card">
+          <h3 class="condicoes__titulo">Formas de pagamento</h3>
+          <div class="bairro-tags">
+            <span v-for="forma in prestador.formasPagamento" :key="forma" class="bairro-tag">
+              {{ forma }}
+            </span>
+          </div>
+        </div>
+
+        <div v-if="prestador.extras.length" class="card condicoes__card">
+          <h3 class="condicoes__titulo">Adicionais</h3>
+          <ul class="condicoes__extras">
+            <li v-for="extra in prestador.extras" :key="extra.nome">
+              <span>{{ extra.nome }}</span>
+              <strong>{{
+                extra.preco !== null ? formatarMoeda(extra.preco) : 'A combinar'
+              }}</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
 #panel-sobre {
-  animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .sobre-grid {
@@ -287,7 +322,7 @@ const displayedBio = computed(() => {
   font-weight: 700;
   color: var(--color-neutral-dark);
   margin: 1.25rem 1.5rem;
-  animation: section-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: section-fade 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .divider {
@@ -384,30 +419,47 @@ const displayedBio = computed(() => {
   color: var(--color-neutral-light-dark);
 }
 
-.servico-tags {
+.servico-lista {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  flex-direction: column;
+  margin: 0 0 1.25rem;
   padding: 0 1.5rem;
+  list-style: none;
 }
 
-.servico-tag {
-  padding: 0.25rem 0.75rem;
-  background: var(--color-primary-lightest);
-  border-radius: 0.5rem;
-  font-size: 0.75rem;
-  color: var(--color-neutral-dark);
+.servico-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  font-size: 0.875rem;
+}
+
+.servico-item__nome {
+  min-width: 0;
+  color: var(--color-neutral-medium);
   font-weight: 500;
-  transition:
-    transform 180ms ease,
-    background 220ms ease,
-    box-shadow 220ms ease;
 }
 
-.servico-tag:hover {
-  transform: translateY(-0.0625rem);
-  box-shadow: 0 0.5rem 1rem rgba(22, 29, 39, 0.05);
+.servico-item__guia {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 1.5px dotted var(--color-neutral-light-medium);
+  transform: translateY(-0.2rem);
+}
+
+.servico-item__preco {
+  flex-shrink: 0;
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.servico-vazio {
+  margin: 0 0 1.25rem;
+  padding: 0 1.5rem;
+  color: var(--color-neutral-lightest);
+  font-size: 0.85rem;
 }
 
 .especialidade-card__footer {
@@ -418,11 +470,7 @@ const displayedBio = computed(() => {
   border-bottom-left-radius: 1rem;
   border-bottom-right-radius: 1rem;
   border-top: 0.0625rem solid var(--color-neutral-light-light);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-neutral-light-light) 94%, white) 0%,
-    var(--color-neutral-light-light) 100%
-  );
+  background: var(--color-neutral-light-lightest);
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: auto;
@@ -452,9 +500,85 @@ const displayedBio = computed(() => {
   }
 }
 
+.divider--condicoes {
+  margin-top: 2.5rem;
+}
+
+.condicoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem;
+  margin: 0 1.5rem;
+  align-items: stretch;
+}
+
+.condicoes__card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.condicoes__titulo {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-neutral-light-light);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-neutral-dark);
+}
+
+.condicoes__precos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.condicoes__precos div {
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--color-neutral-light-lightest);
+}
+
+.condicoes__precos dt {
+  font-size: 0.72rem;
+  color: var(--color-neutral-lightest);
+}
+
+.condicoes__precos dd {
+  margin-top: 0.15rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-neutral-dark);
+}
+
+.condicoes__extras {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.condicoes__extras li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed var(--color-neutral-light-medium);
+  font-size: 0.86rem;
+  color: var(--color-neutral-medium);
+}
+
+.condicoes__extras li:last-child {
+  border-bottom: none;
+}
+
+.condicoes__extras strong {
+  color: var(--color-neutral-dark);
+}
+
 @media (max-width: 75rem) {
   .sobre-grid,
   .especialidades-grid,
+  .condicoes,
   .section-title {
     margin-left: 1.25rem;
     margin-right: 1.25rem;
@@ -483,6 +607,10 @@ const displayedBio = computed(() => {
     font-size: 1.125rem;
   }
 
+  .condicoes {
+    margin: 0 1rem;
+  }
+
   .especialidades-grid {
     margin: 0 1rem;
     gap: 1rem;
@@ -491,7 +619,8 @@ const displayedBio = computed(() => {
 
   .card,
   .especialidade-card__header,
-  .servico-tags,
+  .servico-lista,
+  .servico-vazio,
   .especialidade-card__footer {
     padding-left: 1rem;
     padding-right: 1rem;
@@ -545,7 +674,7 @@ const displayedBio = computed(() => {
   }
 
   .bairro-tag,
-  .servico-tag,
+  .servico-item,
   .preco-label,
   .especialidade-card__sub,
   .areas-card__label {
@@ -561,7 +690,6 @@ const displayedBio = computed(() => {
   .card:hover,
   .especialidade-card:hover,
   .bairro-tag:hover,
-  .servico-tag:hover,
   .show-more:hover {
     transform: none;
   }
@@ -582,8 +710,7 @@ const displayedBio = computed(() => {
   .section-title,
   .especialidade-card,
   .especialidade-card::before,
-  .especialidade-icon,
-  .servico-tag {
+  .especialidade-icon {
     animation: none !important;
     transition: none !important;
   }

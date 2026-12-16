@@ -49,6 +49,11 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
+    definirUsuario(usuario: AuthUser) {
+      this.user = usuario
+      this.initialized = true
+    },
+
     clearAuth() {
       this.user = null
       this.initialized = true

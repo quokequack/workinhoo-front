@@ -46,3 +46,16 @@ npm run build
 ```sh
 npm run lint
 ```
+
+## API Laravel real
+
+Use no `.env` do frontend:
+
+```dotenv
+VITE_API_URL=http://localhost:8000/
+VITE_API_SIMULADA=false
+```
+
+Na API, aplique as migrations e configure `FRONTEND_URL=http://localhost:5173` e `SANCTUM_STATEFUL_DOMAINS` incluindo `localhost:5173`. Mantenha o mesmo hostname nos dois projetos para os cookies de sessão e CSRF. A documentação da API descreve carga dos catálogos, geocodificação e fila de e-mails.
+
+Os serviços normalizam os Resources Laravel para os tipos usados pelas telas: categorias por slug/ID, resultados paginados, perfis, preços e UUIDs do portfólio. Solicitações, recibos, avaliações e notificações usam o backend persistente. O modo simulado fica disponível somente quando `VITE_API_SIMULADA=true`.
