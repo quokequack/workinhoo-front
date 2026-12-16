@@ -7,38 +7,38 @@ import mecanicoImg from '@/assets/images/servicos/mecanico.webp'
 import tatuadorImg from '@/assets/images/servicos/tatuador.webp'
 import encanadorImg from '@/assets/images/servicos/encanador.webp'
 import pedreiroImg from '@/assets/images/servicos/pedreiro.webp'
+import cabeleireiraImg from '@/assets/images/servicos/cabeleireira.webp'
+import costureiraImg from '@/assets/images/servicos/costureira.webp'
+import cozinheiroImg from '@/assets/images/servicos/cozinheiro.webp'
+import fotografoImg from '@/assets/images/servicos/fotografo.webp'
+import jardineiroImg from '@/assets/images/servicos/jardineiro.webp'
+import montadorImg from '@/assets/images/servicos/montador.webp'
+import personalTrainerImg from '@/assets/images/servicos/personal-trainer.webp'
+import professoraImg from '@/assets/images/servicos/professora.webp'
+import tecnicoInformaticaImg from '@/assets/images/servicos/tecnico-informatica.webp'
 
-const areas = {
-  pintor: { nome: 'Pintor', imagem: pintorImg },
-  eletricista: { nome: 'Eletricista', imagem: eletricistaImg },
-  diarista: { nome: 'Diarista', imagem: diaristaImg },
-  mecanico: { nome: 'Mecânico', imagem: mecanicoImg },
-  tatuador: { nome: 'Tatuador', imagem: tatuadorImg },
-  encanador: { nome: 'Encanador', imagem: encanadorImg },
-  pedreiro: { nome: 'Pedreiro', imagem: pedreiroImg },
-}
-
-const REPETICOES = 3
-
-const linhasBase = [
+const linhas = [
   [
-    { ...areas.pintor, peso: 209 },
-    { ...areas.eletricista, peso: 406 },
-    { ...areas.diarista, peso: 271 },
-    { ...areas.mecanico, peso: 214 },
+    { nome: 'Pintor', imagem: pintorImg, peso: 209 },
+    { nome: 'Cozinheiro', imagem: cozinheiroImg, peso: 400 },
+    { nome: 'Cabeleireira', imagem: cabeleireiraImg, peso: 220 },
+    { nome: 'Eletricista', imagem: eletricistaImg, peso: 406 },
+    { nome: 'Fotógrafo', imagem: fotografoImg, peso: 230 },
+    { nome: 'Diarista', imagem: diaristaImg, peso: 300 },
+    { nome: 'Professora particular', imagem: professoraImg, peso: 400 },
+    { nome: 'Jardineiro', imagem: jardineiroImg, peso: 215 },
   ],
   [
-    { ...areas.tatuador, peso: 342 },
-    { ...areas.encanador, peso: 273 },
-    { ...areas.pedreiro, peso: 511 },
+    { nome: 'Tatuador', imagem: tatuadorImg, peso: 342 },
+    { nome: 'Costureira', imagem: costureiraImg, peso: 220 },
+    { nome: 'Encanador', imagem: encanadorImg, peso: 300 },
+    { nome: 'Técnico de informática', imagem: tecnicoInformaticaImg, peso: 250 },
+    { nome: 'Pedreiro', imagem: pedreiroImg, peso: 460 },
+    { nome: 'Personal trainer', imagem: personalTrainerImg, peso: 400 },
+    { nome: 'Mecânico', imagem: mecanicoImg, peso: 214 },
+    { nome: 'Montador de móveis', imagem: montadorImg, peso: 400 },
   ],
 ]
-
-const linhas = linhasBase.map((linha) =>
-  Array.from({ length: REPETICOES }, (_, volta) =>
-    linha.map((area) => ({ ...area, chave: `${area.nome}-${volta}` })),
-  ).flat(),
-)
 </script>
 
 <template>
@@ -61,7 +61,7 @@ const linhas = linhasBase.map((linha) =>
       >
         <div
           v-for="area in linha"
-          :key="area.chave"
+          :key="area.nome"
           class="servico-card"
           :style="{ '--peso': area.peso, backgroundImage: `url(${area.imagem})` }"
         >
@@ -172,12 +172,13 @@ const linhas = linhasBase.map((linha) =>
   position: absolute;
   z-index: 1;
   left: 1rem;
+  right: 1rem;
   bottom: 0.9rem;
   color: var(--color-neutral-light-white);
   font-size: 0.95rem;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -0.01em;
-  white-space: nowrap;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
@@ -198,6 +199,7 @@ const linhas = linhasBase.map((linha) =>
 
   .servico-card__nome {
     left: 1.25rem;
+    right: 1.25rem;
     bottom: 1.1rem;
     font-size: 1.1rem;
   }
