@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ErroCarregamento from '@/components/comum/ErroCarregamento.vue'
+
 import { computed, onMounted, ref } from 'vue'
 import LayoutLogado from '@/components/layout/LayoutLogado.vue'
 import HeroInicio from '@/components/inicio/HeroInicio.vue'
@@ -19,15 +21,20 @@ import especialidadesIcon from '@/assets/icons/especialidades-hero.svg'
 
 const perfil = ref<Prestador | null>(null)
 const recebidas = ref<Solicitacao[]>([])
+const erro = ref('')
 const carregado = ref(false)
 
 async function carregar() {
+  erro.value = ''
   const [dadosPerfil, solicitacoes] = await Promise.allSettled([
     buscarMeuPerfilProfissional(),
     listarSolicitacoes('prestador'),
   ])
   if (dadosPerfil.status === 'fulfilled') perfil.value = dadosPerfil.value
   if (solicitacoes.status === 'fulfilled') recebidas.value = solicitacoes.value
+  if (dadosPerfil.status === 'rejected' || solicitacoes.status === 'rejected') {
+    erro.value = 'Não foi possível carregar todos os dados do seu início.'
+  }
   carregado.value = true
 }
 
@@ -83,6 +90,7 @@ function aoResponder(atualizada: Solicitacao) {
       <EsqueletoCarregando :linhas="3" altura="6rem" />
     </div>
 
+    <ErroCarregamento v-else-if="erro" :mensagem="erro" @tentar="carregar" />
     <template v-else>
       <SecaoNumeros
         :recebidas="recebidas.length"

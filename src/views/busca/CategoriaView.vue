@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ErroCarregamento from '@/components/comum/ErroCarregamento.vue'
+
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import LayoutLogado from '@/components/layout/LayoutLogado.vue'
@@ -18,6 +20,7 @@ const router = useRouter()
 
 const categoria = ref<CategoriaServico | null>(null)
 const ranking = ref<PrestadorResumo[]>([])
+const erro = ref('')
 const carregando = ref(true)
 const carregandoRanking = ref(true)
 const especialidadeAtiva = ref<number | null>(null)
@@ -44,6 +47,8 @@ async function carregarRanking() {
         ? { especialidade: especialidadeAtiva.value }
         : { categoria: props.slug },
     )
+  } catch {
+    erro.value = 'Não foi possível carregar o ranking.'
   } finally {
     carregandoRanking.value = false
   }
@@ -51,16 +56,25 @@ async function carregarRanking() {
 
 async function carregar() {
   carregando.value = true
+  erro.value = ''
   especialidadeAtiva.value = null
-  const categorias = await listarCategorias()
-  categoria.value = categorias.find((c) => c.slug === props.slug) ?? null
-  carregando.value = false
-  if (!categoria.value) {
-    router.replace({ name: 'nao-encontrada', params: { caminho: ['categorias', props.slug] } })
-    return
+  try {
+    const categorias = await listarCategorias()
+    categoria.value = categorias.find((item) => item.slug === props.slug) ?? null
+    if (!categoria.value) {
+      await router.replace({
+        name: 'nao-encontrada',
+        params: { caminho: ['categorias', props.slug] },
+      })
+      return
+    }
+    document.title = `${categoria.value.nome} · Workinhoo`
+    await carregarRanking()
+  } catch {
+    erro.value = 'Não foi possível carregar a categoria.'
+  } finally {
+    carregando.value = false
   }
-  document.title = `${categoria.value.nome} · Workinhoo`
-  carregarRanking()
 }
 
 watch(especialidadeAtiva, carregarRanking)
@@ -81,6 +95,7 @@ onMounted(carregar)
         <RouterLink :to="linkBusca" class="botao-claro">Ver todos os profissionais</RouterLink>
       </template>
 
+      <ErroCarregamento v-if="erro" :mensagem="erro" @tentar="carregar" />
       <EsqueletoCarregando v-if="carregando" :linhas="3" altura="16rem" :colunas="3" />
 
       <template v-else-if="categoria">

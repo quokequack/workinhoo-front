@@ -5,13 +5,13 @@ import LayoutLogado from '@/components/layout/LayoutLogado.vue'
 import PaginaInterna from '@/components/comum/PaginaInterna.vue'
 import AbasSegmentadas from '@/components/comum/AbasSegmentadas.vue'
 import EstadoVazio from '@/components/comum/EstadoVazio.vue'
+import ErroCarregamento from '@/components/comum/ErroCarregamento.vue'
 import EsqueletoCarregando from '@/components/comum/EsqueletoCarregando.vue'
 import MenuOrdenacao from '@/components/comum/MenuOrdenacao.vue'
 import CartaoSolicitacao from '@/components/solicitacao/CartaoSolicitacao.vue'
 import { listarSolicitacoes } from '@/services/solicitacoes'
 import { useAoAlterarDados } from '@/composables/useAoAlterarDados'
 import { useAuthStore } from '@/stores/auth'
-import { useAvisosStore } from '@/stores/avisos'
 import type { PapelSolicitacao, Solicitacao, StatusSolicitacao } from '@/types/solicitacao'
 import { mensagemDeErro } from '@/utils/erros'
 import { normalizarBusca } from '@/utils/formatos'
@@ -32,10 +32,10 @@ const GRUPOS: Record<Exclude<FiltroStatus, 'todas' | 'acao'>, StatusSolicitacao[
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const avisos = useAvisosStore()
 
 const solicitacoes = ref<Solicitacao[]>([])
 const carregando = ref(true)
+const erroCarregamento = ref('')
 const busca = ref('')
 
 const papel = computed<PapelSolicitacao>({
@@ -126,10 +126,11 @@ function verTodas() {
 }
 
 async function carregar() {
+  erroCarregamento.value = ''
   try {
     solicitacoes.value = await listarSolicitacoes()
   } catch (erro) {
-    avisos.erro(mensagemDeErro(erro, 'Não foi possível carregar suas solicitações.'))
+    erroCarregamento.value = mensagemDeErro(erro, 'Não foi possível carregar suas solicitações.')
   } finally {
     carregando.value = false
   }
@@ -200,6 +201,8 @@ useAoAlterarDados(carregar)
         </div>
 
         <EsqueletoCarregando v-if="carregando" :linhas="4" altura="5.5rem" />
+
+        <ErroCarregamento v-else-if="erroCarregamento" :mensagem="erroCarregamento" @tentar="carregar" />
 
         <EstadoVazio
           v-else-if="!doPapel.length && papel === 'contratador'"

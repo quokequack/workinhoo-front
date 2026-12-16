@@ -59,7 +59,9 @@ export async function finalizarServico(id: number): Promise<Solicitacao> {
 }
 
 export async function obterLinkWhatsapp(id: number): Promise<string> {
-  const { data } = await api.get<{ url: string }>(`api/orcamentos/redirect/${id}`)
+  const { data } = await api.get<{ url: string }>(`api/orcamentos/redirect/${id}`, {
+    params: { formato: 'json' },
+  })
   return data.url
 }
 

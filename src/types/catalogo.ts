@@ -5,6 +5,7 @@ export interface EspecialidadeCatalogo {
 }
 
 export interface CategoriaServico {
+  id?: number
   slug: string
   nome: string
   descricao: string

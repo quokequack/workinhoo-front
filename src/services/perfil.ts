@@ -1,4 +1,6 @@
 import api from '@/services/api'
+import { adaptarPrestador, type PrestadorApi } from '@/services/adaptadores'
+import { buscarUsuarioLogado } from '@/services/autenticacao'
 import type { Avaliacao, PrecosReferencia, Prestador, ServicoOferecido } from '@/types/prestador'
 import type { AuthUser, ResumoContratador } from '@/types/usuario'
 
@@ -24,8 +26,8 @@ export interface DadosTornarPrestador extends DadosPerfilProfissional {
 }
 
 export async function buscarMeuPerfilProfissional(): Promise<Prestador> {
-  const { data } = await api.get<Prestador>('api/perfil/prestador')
-  return data
+  const { data } = await api.get<PrestadorApi | Prestador>('api/perfil/prestador')
+  return adaptarPrestador(data)
 }
 
 export async function buscarResumoContratador(): Promise<ResumoContratador> {
@@ -66,25 +68,25 @@ export async function enviarCodigoVerificacaoEmail() {
 }
 
 export async function confirmarEmail(codigo: string): Promise<AuthUser> {
-  const { data } = await api.post<AuthUser>('api/auth/email/verificar', { codigo })
-  return data
+  await api.post('api/auth/email/verificar', { codigo })
+  return buscarUsuarioLogado()
 }
 
 export async function atualizarPerfilProfissional(
   dados: DadosPerfilProfissional,
 ): Promise<Prestador> {
-  const { data } = await api.put<Prestador>('api/perfil/prestador', dados)
-  return data
+  const { data } = await api.put<PrestadorApi | Prestador>('api/perfil/prestador', dados)
+  return adaptarPrestador(data)
 }
 
 export async function atualizarServicos(dados: DadosServicos): Promise<Prestador> {
-  const { data } = await api.put<Prestador>('api/perfil/prestador/servicos', dados)
-  return data
+  const { data } = await api.put<PrestadorApi | Prestador>('api/perfil/prestador/servicos', dados)
+  return adaptarPrestador(data)
 }
 
 export async function tornarSePrestador(dados: DadosTornarPrestador): Promise<AuthUser> {
-  const { data } = await api.post<AuthUser>('api/perfil/tornar-prestador', dados)
-  return data
+  await api.post('api/prestadores', dados)
+  return buscarUsuarioLogado()
 }
 
 export async function excluirConta(senha: string) {

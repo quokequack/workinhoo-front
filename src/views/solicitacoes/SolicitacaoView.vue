@@ -335,7 +335,7 @@ useAoAlterarDados(carregar)
                   Avaliar {{ nomeParte }}
                 </button>
                 <RouterLink
-                  :to="{ name: 'recibo', params: { id: solicitacao.id } }"
+                  :to="{ name: 'recibo', params: { id: solicitacao.reciboId } }"
                   class="btn-secundario"
                 >
                   Ver recibo

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ErroCarregamento from '@/components/comum/ErroCarregamento.vue'
+
 import { computed, onMounted, ref } from 'vue'
 import LayoutLogado from '@/components/layout/LayoutLogado.vue'
 import PaginaInterna from '@/components/comum/PaginaInterna.vue'
@@ -8,6 +10,7 @@ import type { CategoriaServico } from '@/types/catalogo'
 import { normalizarBusca, pluralizar } from '@/utils/formatos'
 
 const categorias = ref<CategoriaServico[]>([])
+const erro = ref('')
 const carregando = ref(true)
 const filtro = ref('')
 
@@ -27,13 +30,18 @@ const porLetra = computed(() => {
   return [...grupos.entries()]
 })
 
-onMounted(async () => {
+async function carregar() {
+  erro.value = ''
+  carregando.value = true
   try {
     categorias.value = await listarCategorias()
+  } catch {
+    erro.value = 'Não foi possível carregar as categorias.'
   } finally {
     carregando.value = false
   }
-})
+}
+onMounted(carregar)
 </script>
 
 <template>
@@ -47,6 +55,7 @@ onMounted(async () => {
 
       <EsqueletoCarregando v-if="carregando" :linhas="6" altura="12rem" :colunas="3" />
 
+      <ErroCarregamento v-else-if="erro" :mensagem="erro" @tentar="carregar" />
       <div v-else class="categorias-grade">
         <RouterLink
           v-for="(categoria, i) in categorias"

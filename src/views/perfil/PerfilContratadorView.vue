@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ErroCarregamento from '@/components/comum/ErroCarregamento.vue'
+
 import { computed, onMounted, ref } from 'vue'
 import LayoutLogado from '@/components/layout/LayoutLogado.vue'
 import EsqueletoCarregando from '@/components/comum/EsqueletoCarregando.vue'
@@ -25,6 +27,7 @@ const authStore = useAuthStore()
 const resumo = ref<ResumoContratador | null>(null)
 const recentes = ref<Solicitacao[]>([])
 const avaliacoes = ref<Avaliacao[]>([])
+const erro = ref('')
 const carregando = ref(true)
 
 const usuario = computed(() => authStore.user)
@@ -45,6 +48,8 @@ const estatisticas = computed(() =>
 )
 
 async function carregar() {
+  carregando.value = true
+  erro.value = ''
   try {
     const [dadosResumo, solicitacoes, recebidas] = await Promise.all([
       buscarResumoContratador(),
@@ -54,6 +59,8 @@ async function carregar() {
     resumo.value = dadosResumo
     recentes.value = solicitacoes.slice(0, 3)
     avaliacoes.value = recebidas
+  } catch {
+    erro.value = 'Não foi possível carregar seu perfil.'
   } finally {
     carregando.value = false
   }
@@ -68,6 +75,7 @@ useAoAlterarDados(carregar)
     <div class="meu-perfil">
       <EsqueletoCarregando v-if="carregando" :linhas="2" altura="14rem" />
 
+      <ErroCarregamento v-else-if="erro" :mensagem="erro" @tentar="carregar" />
       <template v-else-if="usuario">
         <CabecalhoPerfil
           :foto="fotoOuAvatar(usuario.foto, usuario.nome)"

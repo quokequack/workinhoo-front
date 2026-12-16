@@ -29,6 +29,8 @@ export interface RespostaOrcamento {
 }
 
 export interface Solicitacao {
+  acordoId?: number | null
+  reciboId?: number | null
   id: number
   papel: PapelSolicitacao
   status: StatusSolicitacao

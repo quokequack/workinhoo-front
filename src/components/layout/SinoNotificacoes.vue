@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ErroCarregamento from '@/components/comum/ErroCarregamento.vue'
+
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { listarNotificacoes, marcarNotificacoesComoLidas } from '@/services/avaliacoes'
@@ -10,6 +12,7 @@ const router = useRouter()
 
 const aberto = ref(false)
 const notificacoes = ref<Notificacao[]>([])
+const erro = ref('')
 const carregando = ref(true)
 const raiz = ref<HTMLElement | null>(null)
 
@@ -42,10 +45,12 @@ const ICONES: Record<TipoNotificacao, { cor: string; caminho: string }> = {
 }
 
 async function carregar() {
+  carregando.value = true
+  erro.value = ''
   try {
     notificacoes.value = await listarNotificacoes()
   } catch {
-    notificacoes.value = []
+    erro.value = 'Não foi possível carregar suas notificações.'
   } finally {
     carregando.value = false
   }
@@ -129,7 +134,7 @@ defineExpose({ fechar: () => (aberto.value = false) })
           <div>
             <strong>Notificações</strong>
             <span v-if="naoLidas.length">{{ naoLidas.length }} não lidas</span>
-            <span v-else>Tudo em dia</span>
+            <span v-else-if="!erro && !carregando">Tudo em dia</span>
           </div>
           <button v-if="naoLidas.length" type="button" class="sino__marcar" @click="marcarTodas">
             Marcar todas como lidas
@@ -137,7 +142,8 @@ defineExpose({ fechar: () => (aberto.value = false) })
         </div>
 
         <div class="sino__lista">
-          <p v-if="carregando" class="sino__vazio">Carregando…</p>
+          <ErroCarregamento v-if="erro" :mensagem="erro" @tentar="carregar" />
+          <p v-else-if="carregando" class="sino__vazio">Carregando…</p>
 
           <div v-else-if="!notificacoes.length" class="sino__vazio">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true">

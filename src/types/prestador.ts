@@ -30,6 +30,7 @@ export interface Avaliacao {
 }
 
 export interface PortfolioItem {
+  tipoMidia?: 'imagem' | 'video'
   id: number | string
   imagemUrl: string
   alt: string

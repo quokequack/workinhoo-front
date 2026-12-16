@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ErroCarregamento from '@/components/comum/ErroCarregamento.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import LayoutLogado from '@/components/layout/LayoutLogado.vue'
@@ -48,6 +49,8 @@ const cidades = ref<Opcao<number>[]>([])
 const bairros = ref<Opcao<number>[]>([])
 const carregandoBairros = ref(false)
 const resultado = ref<ResultadoBusca | null>(null)
+const erroBusca = ref('')
+const erroCatalogos = ref('')
 const carregando = ref(true)
 const filtrosAbertos = ref(false)
 const localizacao = ref<{ lat: number; lng: number } | null>(null)
@@ -60,6 +63,7 @@ const filtros = computed(() => ({
   cidade: textoDaQuery('cidade'),
   bairro: textoDaQuery('bairro'),
   nota: Number(textoDaQuery('nota')) || 0,
+  page: Math.max(1, Number(textoDaQuery('page')) || 1),
   ordem: (OPCOES_ORDEM.some((o) => o.valor === textoDaQuery('ordem'))
     ? textoDaQuery('ordem')
     : 'relevancia') as OrdemBusca,
@@ -110,6 +114,7 @@ const ordem = computed<OrdemBusca>({
 
 function atualizarQuery(mudancas: Record<string, string | number | undefined | null>) {
   const query: LocationQueryRaw = { ...route.query }
+  if (!Object.hasOwn(mudancas, 'page')) delete query.page
   for (const [chave, valor] of Object.entries(mudancas)) {
     if (valor === undefined || valor === null || valor === '' || valor === 0) delete query[chave]
     else query[chave] = String(valor)
@@ -173,6 +178,8 @@ async function carregarBairros(cidadeId: string) {
   carregandoBairros.value = true
   try {
     bairros.value = await listarBairros(Number(cidadeId))
+  } catch {
+    avisos.erro('Não foi possível carregar os bairros. Selecione a cidade novamente.')
   } finally {
     carregandoBairros.value = false
   }
@@ -183,6 +190,7 @@ let requisicaoAtual = 0
 async function carregar() {
   const id = ++requisicaoAtual
   carregando.value = true
+  erroBusca.value = ''
   try {
     const dados = await buscarPrestadores({
       q: filtros.value.q || undefined,
@@ -192,12 +200,15 @@ async function carregar() {
       bairro: Number(filtros.value.bairro) || null,
       nota_min: filtros.value.nota || null,
       ordem: filtros.value.ordem,
+      page: filtros.value.page,
       lat: localizacao.value?.lat ?? null,
       lng: localizacao.value?.lng ?? null,
     })
     if (id === requisicaoAtual) resultado.value = dados
   } catch (erro) {
-    if (id === requisicaoAtual) avisos.erro(mensagemDeErro(erro, 'Não foi possível buscar agora.'))
+    if (id === requisicaoAtual) {
+      erroBusca.value = mensagemDeErro(erro, 'Não foi possível buscar agora.')
+    }
   } finally {
     if (id === requisicaoAtual) carregando.value = false
   }
@@ -213,12 +224,22 @@ watch(
 
 watch(() => filtros.value.cidade, carregarBairros)
 
-onMounted(async () => {
+async function carregarCatalogos() {
+  erroCatalogos.value = ''
+  const [listaCategorias, listaCidades] = await Promise.allSettled([
+    listarCategorias(),
+    listarCidades(),
+  ])
+  if (listaCategorias.status === 'fulfilled') categorias.value = listaCategorias.value
+  if (listaCidades.status === 'fulfilled') cidades.value = listaCidades.value
+  if (listaCategorias.status === 'rejected' || listaCidades.status === 'rejected') {
+    erroCatalogos.value = 'Não foi possível carregar todos os filtros de busca.'
+  }
+  await carregarBairros(filtros.value.cidade)
+}
+onMounted(() => {
   carregar()
-  const [listaCategorias, listaCidades] = await Promise.all([listarCategorias(), listarCidades()])
-  categorias.value = listaCategorias
-  cidades.value = listaCidades
-  carregarBairros(filtros.value.cidade)
+  carregarCatalogos()
 })
 
 useAoAlterarDados(carregar)
@@ -388,6 +409,12 @@ useAoAlterarDados(carregar)
             <MenuOrdenacao v-model="ordem" :opcoes="OPCOES_ORDEM" />
           </div>
 
+          <ErroCarregamento
+            v-if="erroCatalogos"
+            :mensagem="erroCatalogos"
+            @tentar="carregarCatalogos"
+          />
+          <ErroCarregamento v-if="erroBusca" :mensagem="erroBusca" @tentar="carregar" />
           <p v-if="resultado?.bairroDetectado && localizacao" class="resultados__local">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -436,6 +463,29 @@ useAoAlterarDados(carregar)
               :style="{ animationDelay: `${Math.min(i, 8) * 40}ms` }"
             />
           </div>
+          <nav
+            v-if="resultado && (resultado.ultimaPagina ?? 1) > 1"
+            aria-label="Paginação dos profissionais"
+            class="paginacao-busca"
+          >
+            <button
+              type="button"
+              class="btn-secundario"
+              :disabled="carregando || filtros.page <= 1"
+              @click="atualizarQuery({ page: filtros.page - 1 })"
+            >
+              Anterior
+            </button>
+            <span>Página {{ resultado.pagina }} de {{ resultado.ultimaPagina }}</span>
+            <button
+              type="button"
+              class="btn-secundario"
+              :disabled="carregando || filtros.page >= (resultado.ultimaPagina ?? 1)"
+              @click="atualizarQuery({ page: filtros.page + 1 })"
+            >
+              Próxima
+            </button>
+          </nav>
         </section>
       </div>
     </PaginaInterna>
@@ -443,6 +493,14 @@ useAoAlterarDados(carregar)
 </template>
 
 <style scoped>
+.paginacao-busca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
 .busca-grande {
   display: flex;
   align-items: center;

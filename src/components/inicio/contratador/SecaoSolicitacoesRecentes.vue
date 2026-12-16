@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ErroCarregamento from '@/components/comum/ErroCarregamento.vue'
+
 import { computed, onMounted, ref } from 'vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
@@ -14,13 +16,16 @@ import solicitacoesVazioImg from '@/assets/images/ilustracoes/solicitacoes-vazio
 const LIMITE = 5
 
 const solicitacoes = ref<Solicitacao[]>([])
+const erro = ref('')
 const carregado = ref(false)
 
 async function carregar() {
+  erro.value = ''
+  carregado.value = false
   try {
     solicitacoes.value = await listarSolicitacoes('contratador')
   } catch {
-    solicitacoes.value = []
+    erro.value = 'Não foi possível carregar suas solicitações.'
   } finally {
     carregado.value = true
   }
@@ -64,7 +69,8 @@ const temSolicitacoes = computed(() => solicitacoesRecentes.value.length > 0)
       </template>
     </CabecalhoSecao>
 
-    <template v-if="!carregado">
+    <ErroCarregamento v-if="erro" :mensagem="erro" @tentar="carregar" />
+    <template v-else-if="!carregado">
       <div class="requests__grid requests__grid--carregando" aria-hidden="true">
         <div v-for="n in LIMITE" :key="n" class="request-card request-card--esqueleto"></div>
       </div>

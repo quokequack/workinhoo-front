@@ -5,7 +5,7 @@ import LayoutLogado from '@/components/layout/LayoutLogado.vue'
 import PaginaInterna from '@/components/comum/PaginaInterna.vue'
 import ModalSucesso from '@/components/comum/ModalSucesso.vue'
 import EtapaServicos from '@/components/cadastro/EtapaServicos.vue'
-import { listarCidades, listarEspecialidades, type Opcao } from '@/services/catalogo'
+import { useCatalogosCadastro } from '@/composables/useCatalogosCadastro'
 import { tornarSePrestador } from '@/services/perfil'
 import { useAuthStore } from '@/stores/auth'
 import { mensagemDeErro } from '@/utils/erros'
@@ -18,8 +18,17 @@ type DadosEtapa = InstanceType<typeof EtapaServicos>['$props']['dados']
 const router = useRouter()
 const authStore = useAuthStore()
 
-const cidades = ref<Opcao<number>[]>([])
-const especialidades = ref<Opcao<string>[]>([])
+const {
+  cidades,
+  especialidades,
+  carregandoCidades,
+  carregandoEspecialidades,
+  erroCidades,
+  erroEspecialidades,
+  carregarCidades,
+  carregarEspecialidades,
+  carregarCatalogos,
+} = useCatalogosCadastro()
 const carregando = ref(false)
 const erro = ref<string | null>(null)
 const sucessoAberto = ref(false)
@@ -85,14 +94,7 @@ function concluir() {
   router.push({ name: 'perfil', query: { aba: 'servicos' } })
 }
 
-onMounted(async () => {
-  const [listaCidades, listaEspecialidades] = await Promise.all([
-    listarCidades(),
-    listarEspecialidades(),
-  ])
-  cidades.value = listaCidades
-  especialidades.value = listaEspecialidades
-})
+onMounted(carregarCatalogos)
 </script>
 
 <template>
@@ -131,6 +133,12 @@ onMounted(async () => {
             :erro="erro"
             :cidades-disponiveis="cidades"
             :especialidades-disponiveis="especialidades"
+            :carregando-cidades="carregandoCidades"
+            :carregando-especialidades="carregandoEspecialidades"
+            :erro-cidades="erroCidades"
+            :erro-especialidades="erroEspecialidades"
+            @recarregar-cidades="carregarCidades"
+            @recarregar-especialidades="carregarEspecialidades"
             @atualizar="dados = $event"
             @cadastrar="ativar"
             @voltar="router.back()"

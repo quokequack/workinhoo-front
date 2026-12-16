@@ -28,6 +28,10 @@ const props = withDefaults(
     dados: Servicos
     carregando: boolean
     erro?: string | null
+    carregandoCidades: boolean
+    carregandoEspecialidades: boolean
+    erroCidades?: string | null
+    erroEspecialidades?: string | null
     cidadesDisponiveis: { value: number; label: string }[]
     especialidadesDisponiveis: { value: string; label: string }[]
     conversao?: boolean
@@ -36,6 +40,8 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
+  recarregarCidades: []
+  recarregarEspecialidades: []
   cadastrar: [dados: Servicos]
   voltar: []
   atualizar: [dados: Servicos]
@@ -75,8 +81,6 @@ const prestadorForm = reactive({
 
 const opcoesCidades = computed(() => props.cidadesDisponiveis)
 const opcoesEspecialidades = computed(() => props.especialidadesDisponiveis)
-const carregandoCidades = computed(() => props.cidadesDisponiveis.length === 0)
-const carregandoEspecialidades = computed(() => props.especialidadesDisponiveis.length === 0)
 const opcoesBairros = ref<OpcaoSelect[]>([])
 const carregandoBairros = ref(false)
 let montado = false
@@ -309,6 +313,16 @@ function handleCadastrar() {
             :carregando="carregandoEspecialidades"
             :class="{ 'select-erro': enviado && !especialidadesIds.length }"
           />
+          <p v-if="erroEspecialidades" class="erro-texto" role="alert">
+            {{ erroEspecialidades }}
+            <button
+              type="button"
+              class="catalogo-recarregar"
+              @click="emit('recarregarEspecialidades')"
+            >
+              Tentar novamente
+            </button>
+          </p>
           <p v-if="enviado && !especialidadesIds.length" class="erro-texto">
             Selecione ao menos uma especialidade
           </p>
@@ -426,6 +440,12 @@ function handleCadastrar() {
             :carregando="carregandoCidades"
             :class="{ 'select-erro': enviado && !prestadorForm.cidade_id }"
           />
+          <p v-if="erroCidades" class="erro-texto" role="alert">
+            {{ erroCidades }}
+            <button type="button" class="catalogo-recarregar" @click="emit('recarregarCidades')">
+              Tentar novamente
+            </button>
+          </p>
           <p v-if="enviado && !prestadorForm.cidade_id" class="erro-texto">Selecione uma cidade</p>
         </div>
 
@@ -575,6 +595,15 @@ function handleCadastrar() {
 </template>
 
 <style scoped>
+.catalogo-recarregar {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .pergunta-wrapper {
   display: flex;
   flex-direction: column;

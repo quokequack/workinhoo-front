@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ErroCarregamento from '@/components/comum/ErroCarregamento.vue'
+
 import { onMounted, ref } from 'vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
@@ -10,13 +12,16 @@ import type { PrestadorResumo } from '@/types/prestador'
 import prestadoresVazioImg from '@/assets/images/ilustracoes/prestadores-vazio.webp'
 
 const prestadores = ref<PrestadorResumo[]>([])
+const erro = ref('')
 const carregado = ref(false)
 
 async function carregar() {
+  erro.value = ''
+  carregado.value = false
   try {
     prestadores.value = await listarDestaques()
   } catch {
-    prestadores.value = []
+    erro.value = 'Não foi possível carregar os destaques.'
   } finally {
     carregado.value = true
   }
@@ -32,7 +37,8 @@ useAoAlterarDados(carregar)
       <template #titulo>Prestadores <em>em destaque</em></template>
     </CabecalhoSecao>
 
-    <div v-if="!carregado" class="destaques-esqueleto" aria-hidden="true">
+    <ErroCarregamento v-if="erro" :mensagem="erro" @tentar="carregar" />
+    <div v-else-if="!carregado" class="destaques-esqueleto" aria-hidden="true">
       <span v-for="n in 4" :key="n"></span>
     </div>
 

@@ -8,7 +8,7 @@ import EtapaDadosPessoais from '@/components/cadastro/EtapaDadosPessoais.vue'
 import EtapaServicos from '@/components/cadastro/EtapaServicos.vue'
 import ModalSucesso from '@/components/comum/ModalSucesso.vue'
 import { cadastrar } from '@/services/autenticacao'
-import { listarCidades, listarEspecialidades } from '@/services/catalogo'
+import { useCatalogosCadastro } from '@/composables/useCatalogosCadastro'
 
 interface DadosPessoais {
   nome: string
@@ -33,8 +33,17 @@ interface Servicos {
   } | null
 }
 
-const cidades = ref<{ value: number; label: string }[]>([])
-const especialidades = ref<{ value: string; label: string }[]>([])
+const {
+  cidades,
+  especialidades,
+  carregandoCidades,
+  carregandoEspecialidades,
+  erroCidades,
+  erroEspecialidades,
+  carregarCidades,
+  carregarEspecialidades,
+  carregarCatalogos,
+} = useCatalogosCadastro()
 
 const router = useRouter()
 const carregando = ref(false)
@@ -211,18 +220,7 @@ function voltar() {
   if (stepAtual.value > 1) stepAtual.value--
 }
 
-onMounted(async () => {
-  try {
-    const [listaCidades, listaEspecialidades] = await Promise.all([
-      listarCidades('al'),
-      listarEspecialidades(),
-    ])
-    cidades.value = listaCidades
-    especialidades.value = listaEspecialidades
-  } catch {
-    erroGlobal.value = 'Não foi possível carregar as cidades e especialidades. Recarregue a página.'
-  }
-})
+onMounted(carregarCatalogos)
 
 onBeforeRouteLeave(() => limparSession())
 </script>
@@ -264,6 +262,12 @@ onBeforeRouteLeave(() => limparSession())
           :erro="erroGlobal"
           :cidades-disponiveis="cidades"
           :especialidades-disponiveis="especialidades"
+          :carregando-cidades="carregandoCidades"
+          :carregando-especialidades="carregandoEspecialidades"
+          :erro-cidades="erroCidades"
+          :erro-especialidades="erroEspecialidades"
+          @recarregar-cidades="carregarCidades"
+          @recarregar-especialidades="carregarEspecialidades"
           @cadastrar="handleCadastrar"
           @voltar="voltar"
           @atualizar="(d) => (formData.servicos = d)"

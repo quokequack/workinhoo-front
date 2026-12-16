@@ -13,7 +13,8 @@ const props = withDefaults(
 )
 
 const profissaoPrincipal = computed(
-  () => props.prestador.especialidades[0] ?? props.prestador.profissao.split(' | ')[0] ?? '',
+  () =>
+    props.prestador.especialidades[0] ?? (props.prestador.profissao ?? '').split(' | ')[0] ?? '',
 )
 const outrasEspecialidades = computed(() => props.prestador.especialidades.slice(1, 3))
 const restantes = computed(() => Math.max(0, props.prestador.especialidades.length - 3))
@@ -26,7 +27,7 @@ const area = computed(() =>
 
 const distancia = computed(() => {
   const km = props.prestador.distanciaKm
-  if (km === null) return ''
+  if (km === null || km === undefined || !Number.isFinite(km)) return ''
   return km < 1
     ? `${Math.round(km * 1000)} m de você`
     : `${km.toFixed(1).replace('.', ',')} km de você`
