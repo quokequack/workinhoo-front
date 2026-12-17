@@ -25,6 +25,14 @@ const colunasRodape: ColunaRodape[] = [
       { rotulo: 'Cadastrar', para: { name: 'cadastrar' } },
     ],
   },
+  {
+    titulo: 'Suporte',
+    links: [
+      { rotulo: 'Central de ajuda', para: { name: 'ajuda' } },
+      { rotulo: 'Termos de uso', para: { name: 'termos' } },
+      { rotulo: 'Privacidade', para: { name: 'privacidade' } },
+    ],
+  },
 ]
 </script>
 

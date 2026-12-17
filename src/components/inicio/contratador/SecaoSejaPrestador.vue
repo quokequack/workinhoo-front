@@ -9,184 +9,252 @@ const beneficios = [
     titulo: 'Crie um perfil profissional',
     texto: 'Monte seu perfil e apresente suas habilidades para novos clientes.',
     icone: criePerfilIcon,
-    classe: 'provider-benefit--green',
   },
   {
     titulo: 'Divulgue seus serviços',
     texto: 'Mostre seus serviços de forma simples e aumente sua visibilidade.',
     icone: divulgueIcon,
-    classe: 'provider-benefit--yellow',
   },
   {
     titulo: 'Alcance clientes da sua região',
     texto: 'Conecte-se com pessoas próximas que estão em busca de profissionais como você.',
     icone: alcanceIcon,
-    classe: 'provider-benefit--red',
   },
 ]
 </script>
 
 <template>
   <SecaoInicio>
-    <div class="provider-cta__inner">
-      <div class="provider-cta__heading reveal reveal--delay-1">
+    <div class="provider-cta reveal">
+      <span class="provider-cta__brilho provider-cta__brilho--um" aria-hidden="true"></span>
+      <span class="provider-cta__brilho provider-cta__brilho--dois" aria-hidden="true"></span>
+
+      <div class="provider-cta__heading">
+        <span class="provider-cta__eyebrow">Para profissionais</span>
         <h2 class="provider-cta__title">
           Transforme sua habilidade em
           <span class="provider-cta__highlight">oportunidades</span>
         </h2>
         <p class="provider-cta__subtitle">
-          Cadastre seu perfil e conecte-se com clientes de forma simples e rápida
+          Cadastre seu perfil e conecte-se com clientes de forma simples e rápida. Sem mensalidade,
+          sem complicação.
         </p>
+        <RouterLink :to="{ name: 'tornar-se-prestador' }" class="provider-cta__btn">
+          Quero ser prestador
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M5 12h14M13 6l6 6-6 6"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </RouterLink>
       </div>
 
-      <div class="provider-cta__cards reveal reveal--delay-2">
-        <article
-          v-for="beneficio in beneficios"
+      <ol class="provider-cta__cards">
+        <li
+          v-for="(beneficio, indice) in beneficios"
           :key="beneficio.titulo"
           class="provider-benefit"
-          :class="beneficio.classe"
+          :style="{ '--atraso': `${indice * 90 + 150}ms` }"
         >
           <div class="provider-benefit__icon-wrap">
-            <img :src="beneficio.icone" :alt="beneficio.titulo" />
+            <img :src="beneficio.icone" alt="" />
           </div>
 
           <div class="provider-benefit__text">
             <h3>{{ beneficio.titulo }}</h3>
             <p>{{ beneficio.texto }}</p>
           </div>
-        </article>
-      </div>
 
-      <button type="button" class="provider-cta__btn reveal reveal--delay-3">
-        Quero ser prestador &gt;
-      </button>
+          <span class="provider-benefit__numero" aria-hidden="true">0{{ indice + 1 }}</span>
+        </li>
+      </ol>
     </div>
   </SecaoInicio>
 </template>
 
 <style scoped>
-.provider-cta__inner {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 2.5rem;
+.provider-cta {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  padding: 2.25rem 1.5rem;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(166, 164, 223, 0.28) 0%, transparent 38%),
+    linear-gradient(120deg, rgba(30, 29, 82, 1) 0%, var(--color-primary-dark) 55%, #4d47c3 100%);
+  color: var(--color-neutral-light-white);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 0.25rem 1rem rgba(22, 29, 39, 0.12),
+    0 2rem 4rem rgba(39, 37, 106, 0.22);
+}
+
+.provider-cta__brilho {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.provider-cta__brilho--um {
+  top: -6rem;
+  left: -5rem;
+  width: 18rem;
+  height: 18rem;
+  background: rgba(107, 104, 202, 0.55);
+}
+
+.provider-cta__brilho--dois {
+  right: -6rem;
+  bottom: -8rem;
+  width: 22rem;
+  height: 22rem;
+  background: rgba(93, 213, 173, 0.22);
 }
 
 .provider-cta__heading {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  text-align: center;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.provider-cta__eyebrow {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .provider-cta__title {
   margin: 0;
-  max-width: 48.875rem;
-  color: var(--color-neutral-dark);
-  text-align: center;
-  font-size: clamp(1.875rem, 4vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: clamp(1.875rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .provider-cta__highlight {
   display: block;
-  color: var(--color-primary-medium);
-  font-size: clamp(2rem, 4.3vw, 2.625rem);
-  font-weight: 600;
-  line-height: 1.2;
-  animation: softGlow 4.5s ease-in-out infinite;
+  color: var(--color-warning-light);
 }
 
 .provider-cta__subtitle {
+  max-width: 28rem;
   margin: 0;
-  color: var(--color-neutral-medium);
-  text-align: center;
-  font-size: clamp(0.875rem, 1.5vw, 1.125rem);
-  font-weight: 400;
-  line-height: normal;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.provider-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  padding: 0.95rem 1.5rem;
+  border-radius: var(--raio-botao);
+  background: var(--color-neutral-light-white);
+  color: var(--color-primary-darkest);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 1rem 2rem rgba(10, 9, 40, 0.3);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+}
+
+.provider-cta__btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.provider-cta__btn:hover {
+  transform: translateY(-0.15rem);
+  box-shadow: 0 1.25rem 2.5rem rgba(10, 9, 40, 0.38);
+}
+
+.provider-cta__btn:hover svg {
+  transform: translateX(0.25rem);
+}
+
+.provider-cta__btn:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 3px;
 }
 
 .provider-cta__cards {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  width: 100%;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .provider-benefit {
+  position: relative;
   display: flex;
-  width: 100%;
-  min-height: 10.5rem;
-  padding: 1.75rem 1.5rem;
   align-items: center;
-  gap: 1.5rem;
-  border-radius: 1rem;
-  box-shadow:
-    0 0.25rem 0.75rem rgba(0, 0, 0, 0.06),
-    0 1.2rem 2.25rem rgba(0, 0, 0, 0.08);
-  box-sizing: border-box;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--raio-cartao);
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(1.5rem);
   transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 240ms ease;
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--atraso),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--atraso),
+    background 220ms ease,
+    border-color 220ms ease;
+}
+
+.reveal--visivel .provider-benefit {
+  opacity: 1;
+  transform: none;
 }
 
 .provider-benefit:hover {
-  transform: translateY(-0.35rem);
-  box-shadow:
-    0 0.5rem 1rem rgba(0, 0, 0, 0.08),
-    0 1.5rem 2.6rem rgba(0, 0, 0, 0.1);
-  filter: saturate(1.02);
-}
-
-.provider-benefit:hover .provider-benefit__icon-wrap {
-  transform: scale(1.05) rotate(-4deg);
-  box-shadow: 0 1rem 1.75rem rgba(22, 29, 39, 0.12);
-}
-
-.provider-benefit--green {
-  background: linear-gradient(
-    90deg,
-    var(--color-success-medium) 0%,
-    var(--color-secondary-lightest) 100%
-  );
-}
-
-.provider-benefit--yellow {
-  background: linear-gradient(
-    90deg,
-    var(--color-warning-medium) 0%,
-    var(--color-warning-light) 100%
-  );
-}
-
-.provider-benefit--red {
-  background: linear-gradient(90deg, var(--color-error-medium) 0%, #ffb7be 100%);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .provider-benefit__icon-wrap {
   display: flex;
-  width: 3.75rem;
-  height: 3.75rem;
-  min-width: 3.75rem;
+  width: 3rem;
+  height: 3rem;
   flex-shrink: 0;
-  justify-content: center;
   align-items: center;
-  border-radius: 2.557rem;
+  justify-content: center;
+  border-radius: 0.9rem;
   background: var(--color-neutral-light-white);
-  box-shadow: 0 0.25rem 0.25rem 0.25rem rgba(0, 0, 0, 0.05);
-  transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms ease;
+  box-shadow: 0 0.6rem 1.2rem rgba(10, 9, 40, 0.25);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.provider-benefit:hover .provider-benefit__icon-wrap {
+  transform: rotate(-6deg) scale(1.05);
 }
 
 .provider-benefit__icon-wrap img {
-  width: 1.5rem;
-  height: 1.5rem;
-  object-fit: contain;
+  width: 1.35rem;
+  height: 1.35rem;
 }
 
 .provider-benefit__text {
@@ -194,149 +262,60 @@ const beneficios = [
   flex: 1;
   min-width: 0;
   flex-direction: column;
-  justify-content: center;
-  gap: 0.35rem;
+  gap: 0.2rem;
 }
 
 .provider-benefit__text h3 {
   margin: 0;
-  color: var(--color-neutral-medium);
   font-size: 1rem;
   font-weight: 600;
-  line-height: 1.5rem;
 }
 
 .provider-benefit__text p {
   margin: 0;
-  color: var(--color-neutral-medium);
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.125rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 
-.provider-cta__btn {
-  position: relative;
-  display: inline-flex;
-  padding: 0.9rem 1.75rem;
-  justify-content: center;
-  align-items: center;
-  border-radius: 0.85rem;
-  border: 2px solid var(--color-primary-darkest);
-  background: transparent;
-  color: var(--color-primary-darkest);
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: normal;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background 220ms ease,
-    color 220ms ease,
-    border-color 220ms ease,
-    box-shadow 240ms ease;
-}
-
-.provider-cta__btn::before {
-  content: '';
+.provider-benefit__numero {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, transparent 0%, rgba(62, 58, 168, 0.09) 38%, transparent 72%);
-  transform: translateX(-130%);
-  transition: transform 500ms ease;
+  right: 0.9rem;
+  bottom: -0.9rem;
+  color: rgba(255, 255, 255, 0.06);
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
 }
 
-.provider-cta__btn:hover::before {
-  transform: translateX(130%);
-}
-
-.provider-cta__btn:hover {
-  transform: translateY(-0.12rem);
-  background: rgba(62, 58, 168, 0.05);
-  border-color: var(--color-primary-medium);
-  color: var(--color-primary-medium);
-  box-shadow: 0 1rem 1.75rem rgba(62, 58, 168, 0.08);
-}
-
-@media (min-width: 768px) {
-  .provider-cta__inner {
-    gap: 4rem;
-  }
-
-  .provider-cta__cards {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: stretch;
-    gap: 1rem;
-    padding: 1rem 0;
-  }
-
-  .provider-benefit {
-    flex: 1 1 0;
-    width: 0;
-    min-width: 0;
-    min-height: 12rem;
-    padding: 3rem 2rem;
-    gap: 1.5rem;
+@media (min-width: 900px) {
+  .provider-cta {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     align-items: center;
+    gap: 3.5rem;
+    padding: 3.5rem;
   }
 
-  .provider-benefit__icon-wrap {
-    width: 3.75rem;
-    height: 3.75rem;
-    min-width: 3.75rem;
-    flex-shrink: 0;
-  }
-
-  .provider-benefit__text {
-    flex: 1;
-    min-width: 0;
-    gap: 0.5rem;
-  }
-
-  .provider-benefit__text h3 {
-    font-size: 1.125rem;
-    line-height: 1.875rem;
-  }
-
-  .provider-benefit__text p {
-    font-size: 1rem;
-    line-height: 1.125rem;
-  }
-
-  .provider-cta__btn {
-    font-size: 1rem;
-    padding: 0.75rem 1.5rem;
+  .provider-benefit__numero {
+    font-size: 5rem;
   }
 }
 
 @media (hover: none) {
-  .provider-benefit:hover,
   .provider-cta__btn:hover {
     transform: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .provider-cta__highlight,
   .provider-benefit,
   .provider-benefit__icon-wrap,
   .provider-cta__btn,
-  .provider-cta__btn::before {
-    animation: none !important;
+  .provider-cta__btn svg {
+    opacity: 1;
+    transform: none;
     transition: none !important;
-  }
-}
-
-@keyframes softGlow {
-  0%,
-  100% {
-    text-shadow: 0 0 0 rgba(62, 58, 168, 0);
-  }
-
-  50% {
-    text-shadow: 0 0 1.2rem rgba(62, 58, 168, 0.14);
   }
 }
 </style>

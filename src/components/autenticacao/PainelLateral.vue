@@ -19,6 +19,9 @@ defineProps<{
 
 <template>
   <aside class="sidebar">
+    <span class="sidebar-brilho sidebar-brilho--um" aria-hidden="true"></span>
+    <span class="sidebar-brilho sidebar-brilho--dois" aria-hidden="true"></span>
+
     <header class="sidebar-cabecalho">
       <router-link :to="btnTo" class="btn-acao" :class="{ 'btn-acao--animate': btnAnimate }">
         <img v-if="btnIcone" :src="btnIcone" :alt="`Ícone ${btnLabel}`" width="12" height="12" />
@@ -35,6 +38,7 @@ defineProps<{
 
     <div class="sidebar-corpo">
       <div class="sidebar-texto">
+        <span class="sidebar-marca">Workinhoo</span>
         <h2 class="sidebar-titulo">
           <slot name="titulo">
             {{ titulo }}
@@ -51,7 +55,9 @@ defineProps<{
 
       <ul v-if="lista && lista.length" class="sidebar-lista">
         <li v-for="(item, index) in lista" :key="index">
-          <img :src="checkBrancoIcon" alt="Ícone de check" width="17" height="17" />
+          <span class="sidebar-lista__check">
+            <img :src="checkBrancoIcon" alt="" width="12" height="12" />
+          </span>
           {{ item }}
         </li>
       </ul>
@@ -70,8 +76,11 @@ defineProps<{
     flex-direction: column;
     width: 360px;
     min-width: 320px;
-    background: var(--color-primary-medium);
+    background:
+      radial-gradient(circle at 85% 10%, rgba(166, 164, 223, 0.3) 0%, transparent 40%),
+      linear-gradient(160deg, rgba(30, 29, 82, 1) 0%, var(--color-primary-dark) 55%, #4d47c3 100%);
     padding: 1.75rem 2rem 2.5rem;
+    isolation: isolate;
     position: sticky;
     top: 0;
     height: 100dvh;
@@ -85,6 +94,39 @@ defineProps<{
     width: 420px;
     padding: 2rem 2.5rem 3rem;
   }
+}
+
+.sidebar-brilho {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(50px);
+  pointer-events: none;
+}
+
+.sidebar-brilho--um {
+  top: 30%;
+  left: -8rem;
+  width: 18rem;
+  height: 18rem;
+  background: rgba(107, 104, 202, 0.5);
+}
+
+.sidebar-brilho--dois {
+  right: -8rem;
+  bottom: -6rem;
+  width: 20rem;
+  height: 20rem;
+  background: rgba(93, 213, 173, 0.22);
+}
+
+.sidebar-marca {
+  margin-bottom: 0.75rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .sidebar-cabecalho {
@@ -166,9 +208,10 @@ defineProps<{
 
 .sidebar-titulo {
   color: white;
-  font-size: 1.4rem;
+  font-size: 1.65rem;
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
 }
 
 .sidebar-titulo :deep(strong) {
@@ -183,8 +226,13 @@ defineProps<{
 
 .sidebar-imagem {
   width: 100%;
-  max-width: 240px;
+  max-width: 260px;
   margin: 0 auto;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(6px);
   flex-shrink: 0;
 }
 
@@ -208,5 +256,16 @@ defineProps<{
   color: white;
   font-size: 0.85rem;
   font-weight: 500;
+}
+
+.sidebar-lista__check {
+  display: flex;
+  width: 1.4rem;
+  height: 1.4rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(93, 213, 173, 0.25);
 }
 </style>

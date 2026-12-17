@@ -1,53 +1,131 @@
 <script setup lang="ts">
-import { computed, watchEffect } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import LayoutLogado from '@/components/layout/LayoutLogado.vue'
+import EsqueletoCarregando from '@/components/comum/EsqueletoCarregando.vue'
 import PerfilCabecalho from '@/components/prestador/PerfilCabecalho.vue'
 import PerfilAbas from '@/components/prestador/PerfilAbas.vue'
-import { prestadorMock } from '@/mocks/prestador'
+import ModalSolicitarOrcamento from '@/components/orcamento/ModalSolicitarOrcamento.vue'
+import ModalAvaliarPrestador from '@/components/avaliacao/ModalAvaliarPrestador.vue'
+import { buscarAvaliacaoPendente, buscarPrestador } from '@/services/prestadores'
+import { useAoAlterarDados } from '@/composables/useAoAlterarDados'
+import { useAuthStore } from '@/stores/auth'
+import { useAvisosStore } from '@/stores/avisos'
+import type { Prestador } from '@/types/prestador'
+import { mensagemDeErro, statusDoErro } from '@/utils/erros'
 
 const route = useRoute()
 const router = useRouter()
+const authStore = useAuthStore()
+const avisos = useAvisosStore()
+
+const prestador = ref<Prestador | null>(null)
+const avaliacaoPendente = ref<number | null>(null)
+const carregando = ref(true)
+const modalSolicitar = ref(false)
+const modalAvaliar = ref(false)
+const servicoInicial = ref('')
 
 const prestadorId = computed(() => Number(route.params.id))
+const ehProprio = computed(() => authStore.user?.prestador_id === prestadorId.value)
 
-watchEffect(() => {
-  if (prestadorId.value !== prestadorMock.id) {
-    router.replace({
-      name: 'nao-encontrada',
-      params: { caminho: route.path.slice(1).split('/') },
-    })
+function irParaNaoEncontrada() {
+  router.replace({ name: 'nao-encontrada', params: { caminho: route.path.slice(1).split('/') } })
+}
+
+async function carregar(silencioso = false) {
+  const id = prestadorId.value
+  if (!Number.isFinite(id)) return
+  if (!silencioso) carregando.value = true
+  try {
+    const [dados, pendente] = await Promise.all([
+      buscarPrestador(id),
+      ehProprio.value ? Promise.resolve(null) : buscarAvaliacaoPendente(id).catch(() => null),
+    ])
+    if (id !== prestadorId.value) return
+    prestador.value = dados
+    avaliacaoPendente.value = pendente
+    document.title = `${dados.nome} · Workinhoo`
+    abrirSolicitacaoDaQuery()
+  } catch (erro) {
+    if (statusDoErro(erro) === 404) irParaNaoEncontrada()
+    else avisos.erro(mensagemDeErro(erro, 'Não foi possível carregar o perfil.'))
+  } finally {
+    carregando.value = false
   }
-})
+}
 
-const totalAvaliacoes = computed(() => prestadorMock.avaliacoes.length)
+function abrirSolicitacaoDaQuery() {
+  if (route.query.solicitar !== '1') return
+  const query = { ...route.query }
+  delete query.solicitar
+  router.replace({ query })
+  if (!ehProprio.value) abrirSolicitar()
+}
 
-const notaMedia = computed(() => {
-  if (prestadorMock.avaliacoes.length === 0) return 0
+function abrirSolicitar(servico = '') {
+  if (ehProprio.value) return
+  servicoInicial.value = servico
+  modalSolicitar.value = true
+}
 
-  const soma = prestadorMock.avaliacoes.reduce((acc, avaliacao) => acc + avaliacao.nota, 0)
-  return soma / prestadorMock.avaliacoes.length
-})
+function abrirAvaliar() {
+  if (avaliacaoPendente.value) modalAvaliar.value = true
+}
 
-const prestadorComResumo = computed(() => ({
-  ...prestadorMock,
-  nota: Number(notaMedia.value.toFixed(1)),
-  totalAvaliacoes: totalAvaliacoes.value,
-}))
+function aoPublicar() {
+  avaliacaoPendente.value = null
+  carregar(true)
+}
+
+watch(prestadorId, () => carregar(), { immediate: true })
+useAoAlterarDados(() => carregar(true))
 </script>
 
 <template>
   <LayoutLogado>
     <div class="perfil-prestador">
-      <PerfilCabecalho :prestador="prestadorComResumo" />
+      <EsqueletoCarregando v-if="carregando && !prestador" :linhas="3" altura="12rem" />
 
-      <PerfilAbas />
+      <template v-else-if="prestador">
+        <PerfilCabecalho
+          :prestador="prestador"
+          :eh-proprio="ehProprio"
+          :pode-avaliar="!!avaliacaoPendente"
+          @solicitar="abrirSolicitar()"
+          @avaliar="abrirAvaliar"
+        />
 
-      <router-view v-slot="{ Component }">
-        <Transition name="tab-fade" mode="out-in">
-          <component :is="Component" :prestador="prestadorComResumo" />
-        </Transition>
-      </router-view>
+        <PerfilAbas />
+
+        <router-view v-slot="{ Component }">
+          <Transition name="tab-fade" mode="out-in">
+            <component
+              :is="Component"
+              :prestador="prestador"
+              :eh-proprio="ehProprio"
+              :pode-avaliar="!!avaliacaoPendente"
+              @solicitar="abrirSolicitar"
+              @avaliar="abrirAvaliar"
+            />
+          </Transition>
+        </router-view>
+
+        <ModalSolicitarOrcamento
+          :aberto="modalSolicitar"
+          :prestador="prestador"
+          :servico-inicial="servicoInicial"
+          @fechar="modalSolicitar = false"
+        />
+
+        <ModalAvaliarPrestador
+          :aberto="modalAvaliar"
+          :nome="prestador.nome"
+          :solicitacao-id="avaliacaoPendente"
+          @fechar="modalAvaliar = false"
+          @publicado="aoPublicar"
+        />
+      </template>
     </div>
   </LayoutLogado>
 </template>
@@ -59,7 +137,7 @@ const prestadorComResumo = computed(() => ({
   width: min(90%, var(--largura-conteudo));
   margin-inline: auto;
   padding: 2rem 0 4rem;
-  animation: surgir 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .perfil-prestador::after {

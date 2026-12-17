@@ -218,7 +218,6 @@ watch([itensPorVez, () => props.avaliacoes], () => {
 }
 
 .depoimentos__aspas {
-  animation: flutuar 6s ease-in-out infinite;
 }
 
 .depoimentos__titulo {
@@ -375,17 +374,6 @@ watch([itensPorVez, () => props.avaliacoes], () => {
 .depoimento__data {
   color: var(--color-neutral-lightest);
   font-size: 0.8125rem;
-}
-
-@keyframes flutuar {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-
-  50% {
-    transform: translate3d(0, -0.3125rem, 0);
-  }
 }
 
 @media (max-width: 67.5rem) {

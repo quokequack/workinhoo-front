@@ -1,31 +1,29 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { useRevelarAoRolar } from '@/composables/useRevelarAoRolar'
 import type { ColunaRodape } from '@/types/navegacao'
 
 defineProps<{
   colunas: ColunaRodape[]
 }>()
 
-const rodape = ref<HTMLElement | null>(null)
-useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
+function voltarAoTopo() {
+  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' })
+}
 </script>
 
 <template>
-  <footer ref="rodape" class="rodape" :style="{ '--rodape-colunas': colunas.length + 1 }">
+  <footer class="rodape" :style="{ '--rodape-colunas': colunas.length + 1 }">
     <div class="rodape__content">
-      <section class="rodape__brand reveal">
+      <section class="rodape__brand">
         <h2>Workinhoo</h2>
-        <p>Conectando você a profissionais locais.</p>
+        <p>
+          Conectando você a profissionais locais de confiança, com orçamento rápido e avaliações
+          reais.
+        </p>
       </section>
 
-      <section
-        v-for="(coluna, i) in colunas"
-        :key="coluna.titulo"
-        class="rodape__column reveal"
-        :class="`reveal--delay-${i + 1}`"
-      >
+      <section v-for="coluna in colunas" :key="coluna.titulo" class="rodape__column">
         <h3>{{ coluna.titulo }}</h3>
         <ul>
           <li v-for="link in coluna.links" :key="link.rotulo">
@@ -35,7 +33,7 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
         </ul>
       </section>
 
-      <section class="rodape__column reveal" :class="`reveal--delay-${colunas.length + 1}`">
+      <section class="rodape__column">
         <h3>Contato</h3>
         <ul>
           <li><a href="mailto:workinhoo@gmail.com">workinhoo@gmail.com</a></li>
@@ -43,16 +41,30 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
       </section>
     </div>
 
-    <div class="rodape__bottom reveal reveal--delay-4">
+    <div class="rodape__bottom">
       <p>© 2026 Workinhoo. Todos os direitos reservados.</p>
+      <button type="button" class="rodape__topo" @click="voltarAoTopo">
+        Voltar ao topo
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 19V5M6 11l6-6 6 6"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
     </div>
+
+    <p class="rodape__marca-d-agua" aria-hidden="true">Workinhoo</p>
   </footer>
 </template>
 
 <style scoped>
 .rodape {
   width: 100%;
-  padding: 4rem 0 2rem;
+  padding: 4rem 0 0;
   background:
     radial-gradient(circle at top left, rgba(87, 81, 198, 0.12) 0%, transparent 28%),
     radial-gradient(circle at bottom right, rgba(121, 112, 255, 0.08) 0%, transparent 22%),
@@ -82,9 +94,10 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   width: min(90%, var(--largura-conteudo));
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 18.4375rem repeat(var(--rodape-colunas), minmax(0, 1fr));
+  grid-template-columns: minmax(14rem, 1.4fr) repeat(var(--rodape-colunas), auto);
+  justify-content: space-between;
   align-items: start;
-  column-gap: 4rem;
+  column-gap: 3rem;
 }
 
 .rodape__brand,
@@ -96,6 +109,7 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
 
 .rodape__brand {
   gap: 0.75rem;
+  max-width: 19rem;
 }
 
 .rodape__column {
@@ -110,6 +124,16 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
 .rodape__column a,
 .rodape__bottom p {
   margin: 0;
+}
+
+.rodape__column h3 {
+  white-space: nowrap;
+}
+
+.rodape .rodape__brand h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .rodape__brand h2,
@@ -204,10 +228,72 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
 .rodape__bottom {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   width: min(90%, var(--largura-conteudo));
-  margin: 5rem auto 0;
+  margin: 3.5rem auto 0;
   padding: 1.5rem 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.rodape__topo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rodape__topo svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rodape__topo:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.rodape__topo:hover svg {
+  transform: translateY(-0.15rem);
+}
+
+.rodape__topo:focus-visible {
+  outline: 2px solid #b2adff;
+  outline-offset: 3px;
+}
+
+.rodape__marca-d-agua {
+  position: relative;
+  z-index: 0;
+  margin: 2rem 0 -0.18em;
+  background: linear-gradient(180deg, rgba(178, 173, 255, 0.16) 0%, rgba(178, 173, 255, 0) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(4rem, 17vw, 16rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
 }
 
 .rodape__bottom p {
@@ -225,7 +311,7 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
 
 @media (max-width: 1024px) {
   .rodape {
-    padding: 3rem 0 2rem;
+    padding: 3rem 0 0;
   }
 
   .rodape__content {
@@ -246,7 +332,7 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
 
 @media (max-width: 768px) {
   .rodape {
-    padding: 2.5rem 0 1.5rem;
+    padding: 2.5rem 0 0;
   }
 
   .rodape__content {
@@ -267,7 +353,9 @@ useRevelarAoRolar(rodape, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' })
   .rodape__column a,
   .rodape__column a::after,
   .rodape__brand p,
-  .rodape__bottom p {
+  .rodape__bottom p,
+  .rodape__topo,
+  .rodape__topo svg {
     transition: none;
   }
 }

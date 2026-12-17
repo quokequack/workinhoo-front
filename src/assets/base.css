@@ -1,50 +1,42 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
 :root {
-  /* Primary */
   --color-primary-darkest: #27256a;
   --color-primary-dark: #333088;
   --color-primary-medium: #3e3aa8;
   --color-primary-light: #6b68ca;
   --color-primary-lightest: #a6a4df;
 
-  /* Secondary */
   --color-secondary-darkest: #1d7258;
   --color-secondary-dark: #25936e;
   --color-secondary-medium: #2db487;
   --color-secondary-light: #5dd5ad;
   --color-secondary-lightest: #9ee6ce;
 
-  /* WhatsApp */
   --color-whatsapp-darkest: #188c42;
   --color-whatsapp-dark: #22c55e;
   --color-whatsapp-medium: #62e492;
 
-  /* Neutral Light */
   --color-neutral-light-dark: #aebdd5;
   --color-neutral-light-medium: #c9d3e3;
   --color-neutral-light-light: #e4e9f1;
   --color-neutral-light-lightest: #f5f7fa;
   --color-neutral-light-white: #ffffff;
 
-  /* Neutral Dark */
   --color-neutral-darkest: #161d27;
   --color-neutral-dark: #1f2937;
   --color-neutral-medium: #33445b;
   --color-neutral-light: #425876;
   --color-neutral-lightest: #516b90;
 
-  /* Success */
   --color-success-dark: #298267;
   --color-success-medium: #3ac0a0;
   --color-success-light: #e7f4eb;
 
-  /* Warning */
   --color-warning-dark: #f59e0b;
   --color-warning-medium: #f8ba4f;
   --color-warning-light: #fad189;
 
-  /* Error */
   --color-error-dark: #ed3241;
   --color-error-medium: #ff616d;
   --color-error-light: #ffe2e5;

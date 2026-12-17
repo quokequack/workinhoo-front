@@ -1,438 +1,309 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { onMounted, ref } from 'vue'
 import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import CabecalhoSecao from '@/components/inicio/CabecalhoSecao.vue'
-import { useCarrosselPaginado } from '@/composables/useCarrosselPaginado'
-import { categorias } from '@/mocks/inicioContratador'
-import setaCategorias from '@/assets/icons/seta-categorias.svg'
-import setaVerTodos from '@/assets/icons/seta-ver-todos.svg'
+import EsteiraInfinita from '@/components/comum/EsteiraInfinita.vue'
+import { listarCategorias } from '@/services/catalogo'
+import { pluralizar } from '@/utils/formatos'
+import type { CategoriaServico } from '@/types/catalogo'
 
-const POR_PAGINA = 7
+const categorias = ref<CategoriaServico[]>([])
+const carregado = ref(false)
 
-const { indice, animando, direcao, podeVoltar, podeAvancar, avancar, voltar, iniciarArraste } =
-  useCarrosselPaginado(0, () => categorias.length - POR_PAGINA)
-
-const categoriasVisiveis = computed(() => categorias.slice(indice.value, indice.value + POR_PAGINA))
-const classeTrilho = computed(() => (animando.value ? `carousel-track--${direcao.value}` : ''))
+onMounted(async () => {
+  try {
+    categorias.value = await listarCategorias()
+  } finally {
+    carregado.value = true
+  }
+})
 </script>
 
 <template>
   <SecaoInicio id="servicos">
-    <CabecalhoSecao class="reveal" titulo="Categorias de serviços" />
+    <CabecalhoSecao
+      class="reveal"
+      subtitulo="Escolha uma área e encontre o profissional certo para o que você precisa"
+    >
+      <template #titulo>Categorias de <em>serviços</em></template>
+    </CabecalhoSecao>
 
-    <div class="categories__mobile reveal reveal--delay-1">
-      <div class="categories__track">
-        <article v-for="categoria in categorias" :key="categoria.nome" class="category-card">
-          <img
-            class="category-card__icon"
-            :src="categoria.imagem"
-            :alt="`Ícone da categoria ${categoria.nome}`"
-          />
-          <h3>{{ categoria.nome }}</h3>
-          <p>+ {{ categoria.quantidade }} especialidades</p>
-        </article>
-      </div>
-
-      <p class="categories__hint">Deslize para ver mais</p>
+    <div v-if="!carregado" class="categorias-esqueleto" aria-hidden="true">
+      <span v-for="n in 5" :key="n"></span>
     </div>
 
-    <div class="categories__desktop reveal reveal--delay-1">
-      <div class="categories__carousel">
-        <button
-          type="button"
-          class="categories__arrow"
-          :class="{
-            'categories__arrow--disabled': !podeVoltar || animando,
-          }"
-          :disabled="!podeVoltar || animando"
-          aria-label="Voltar categorias"
-          @click="voltar"
-        >
-          <img :src="setaCategorias" alt="" />
-        </button>
+    <EsteiraInfinita v-else class="reveal reveal--delay-1" rotulo="Categorias de serviços" larga>
+      <RouterLink
+        v-for="(categoria, i) in categorias"
+        :key="categoria.slug"
+        :to="{ name: 'categoria', params: { slug: categoria.slug } }"
+        class="categoria"
+        :style="{ '--atraso': `${Math.min(i, 6) * 50}ms` }"
+      >
+        <span class="categoria__icone">
+          <img :src="categoria.imagem" alt="" draggable="false" />
+        </span>
 
-        <div class="categories__desktop-viewport" @mousedown="iniciarArraste">
-          <div class="categories__desktop-track" :class="classeTrilho">
-            <article
-              v-for="categoria in categoriasVisiveis"
-              :key="categoria.nome"
-              class="category-card"
-            >
-              <img
-                class="category-card__icon"
-                :src="categoria.imagem"
-                :alt="`Ícone da categoria ${categoria.nome}`"
+        <span class="categoria__textos">
+          <strong class="categoria__nome">{{ categoria.nome }}</strong>
+          <span class="categoria__descricao">{{ categoria.descricao }}</span>
+        </span>
+
+        <span class="categoria__rodape">
+          <span class="categoria__contagem">
+            {{ pluralizar(categoria.especialidades.length, 'especialidade', 'especialidades') }}
+          </span>
+          <span class="categoria__seta" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12h14M13 6l6 6-6 6"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               />
-              <h3>{{ categoria.nome }}</h3>
-              <p>+ {{ categoria.quantidade }} especialidades</p>
-            </article>
-          </div>
-        </div>
+            </svg>
+          </span>
+        </span>
+      </RouterLink>
+    </EsteiraInfinita>
 
-        <button
-          type="button"
-          class="categories__arrow categories__arrow--next"
-          :class="{
-            'categories__arrow--disabled': !podeAvancar || animando,
-          }"
-          :disabled="!podeAvancar || animando"
-          aria-label="Avançar categorias"
-          @click="avancar"
-        >
-          <img :src="setaCategorias" alt="" />
-        </button>
-      </div>
-    </div>
-
-    <a href="#" class="section-link reveal reveal--delay-2">
-      <span>Ver todos</span>
-      <img :src="setaVerTodos" alt="" />
-    </a>
+    <RouterLink :to="{ name: 'categorias' }" class="ver-todas reveal reveal--delay-2">
+      Ver todas as categorias
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M5 12h14M13 6l6 6-6 6"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </RouterLink>
   </SecaoInicio>
 </template>
 
 <style scoped>
-.section-link {
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  text-decoration: none;
-  color: var(--color-neutral-dark);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: normal;
-  transition:
-    color 220ms ease,
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 220ms ease;
-}
-
-.section-link:hover {
-  color: var(--color-primary-medium);
-  transform: translateX(0.1875rem);
-}
-
-.section-link:hover img {
-  transform: translateX(0.125rem);
-}
-
-.section-link img {
-  width: 0.375rem;
-  height: 0.5625rem;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.categories__mobile {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
-  width: 100%;
-}
-
-.categories__desktop {
-  display: none;
-}
-
-.categories__track {
-  display: flex;
-  gap: 1.25rem;
-  overflow-x: auto;
-  padding: 1rem 1rem 2rem;
-  width: 100%;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  scroll-snap-type: x mandatory;
-  cursor: grab;
-}
-
-.categories__track:active {
-  cursor: grabbing;
-}
-
-.categories__track::-webkit-scrollbar {
-  display: none;
-}
-
-.category-card {
+.categoria {
   position: relative;
-  flex: 0 0 6.6009rem;
-  width: 6.6009rem;
-  min-height: 5.9408rem;
-  padding: 0.6601rem 0.99rem;
-  border-radius: 0.75rem;
-  background: var(--color-neutral-light-white);
-  box-shadow:
-    0 0.125rem 0.375rem rgba(0, 0, 0, 0.04),
-    0 0.875rem 1.5rem rgba(22, 29, 39, 0.06);
   display: flex;
+  flex: 0 0 14.5rem;
+  width: 14.5rem;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0.264rem;
-  text-align: center;
-  scroll-snap-align: start;
-  border: 1px solid rgba(201, 211, 227, 0.55);
+  gap: 1rem;
+  min-height: 15rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(201, 211, 227, 0.6);
+  border-radius: 1rem;
+  background: var(--color-neutral-light-white);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  box-shadow: 0 0.375rem 1.25rem rgba(22, 29, 39, 0.04);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--atraso);
   transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms ease,
-    background 220ms ease;
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
 }
 
-.category-card::before {
+.categoria::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    140deg,
-    rgba(166, 164, 223, 0.12) 0%,
-    transparent 42%,
-    transparent 100%
-  );
+  top: -3rem;
+  right: -3rem;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(166, 164, 223, 0.28), transparent 70%);
   opacity: 0;
-  transition: opacity 240ms ease;
+  transition: opacity 280ms ease;
   pointer-events: none;
-  border-radius: inherit;
 }
 
-.category-card:hover {
-  transform: translateY(-0.25rem);
-  border-color: rgba(107, 104, 202, 0.3);
+.categoria:hover {
+  transform: translateY(-0.3rem);
+  border-color: rgba(107, 104, 202, 0.35);
   box-shadow:
-    0 0.4rem 1rem rgba(22, 29, 39, 0.08),
-    0 1.25rem 2rem rgba(22, 29, 39, 0.08);
+    0 0.5rem 1.25rem rgba(22, 29, 39, 0.06),
+    0 1.25rem 2.25rem rgba(62, 58, 168, 0.1);
 }
 
-.category-card:hover::before {
+.categoria:hover::before {
   opacity: 1;
 }
 
-.category-card:hover .category-card__icon {
-  transform: translateY(-0.125rem) scale(1.06);
+.categoria:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
 }
 
-.category-card__icon {
-  width: 2.6404rem;
-  height: 2.6404rem;
+.categoria__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--color-primary-lightest) 35%, white);
+  transition: background 280ms ease;
+}
+
+.categoria__icone img {
+  width: 2rem;
+  height: 2rem;
   object-fit: contain;
-  flex-shrink: 0;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: filter 280ms ease;
 }
 
-.category-card h3 {
-  margin: 0;
-  color: var(--color-neutral-lightest);
-  text-align: center;
-  font-size: 0.5281rem;
-  font-weight: 600;
-  line-height: normal;
-  transition: color 220ms ease;
+.categoria:hover .categoria__icone {
+  background: linear-gradient(140deg, var(--color-primary-medium), var(--color-primary-darkest));
 }
 
-.category-card:hover h3 {
-  color: var(--color-neutral-medium);
+.categoria:hover .categoria__icone img {
+  filter: brightness(0) invert(1);
 }
 
-.category-card p {
-  margin: 0;
-  color: var(--color-neutral-light-dark);
-  text-align: center;
-  font-size: 0.3961rem;
-  font-weight: 500;
-  line-height: normal;
-}
-
-.categories__hint {
+.categoria__textos {
   display: flex;
-  justify-content: flex-end;
-  width: 100%;
-  padding: 0 1.25rem;
-  color: var(--color-neutral-lightest);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: normal;
-  opacity: 0.86;
-  margin-top: -1.5rem;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
-@media (min-width: 768px) {
-  .categories__mobile {
-    display: none;
+.categoria__nome {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-neutral-dark);
+}
+
+.categoria__descricao {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--color-neutral-lightest);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.categoria__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-neutral-light-light);
+}
+
+.categoria__contagem {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-primary-medium);
+}
+
+.categoria__seta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-neutral-light-lightest);
+  color: var(--color-primary-darkest);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 220ms ease,
+    color 220ms ease;
+}
+
+.categoria:hover .categoria__seta {
+  transform: translateX(0.2rem);
+  background: var(--color-primary-medium);
+  color: var(--color-neutral-light-white);
+}
+
+.categorias-esqueleto {
+  display: flex;
+  gap: 1rem;
+  overflow: hidden;
+}
+
+.categorias-esqueleto span {
+  flex: 0 0 14.5rem;
+  height: 15rem;
+  border-radius: 1rem;
+  background: linear-gradient(
+    100deg,
+    rgba(228, 233, 241, 0.6) 30%,
+    rgba(245, 247, 250, 0.95) 50%,
+    rgba(228, 233, 241, 0.6) 70%
+  );
+  background-size: 200% 100%;
+  animation: carregando-categorias 1.4s ease-in-out infinite;
+}
+
+.ver-todas {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--color-primary-darkest);
+  border-radius: var(--raio-botao, 0.75rem);
+  color: var(--color-primary-darkest);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 220ms ease,
+    color 220ms ease;
+}
+
+.ver-todas svg {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ver-todas:hover {
+  transform: translateY(-0.1rem);
+  background: var(--color-primary-darkest);
+  color: var(--color-neutral-light-white);
+}
+
+.ver-todas:hover svg {
+  transform: translateX(0.2rem);
+}
+
+@keyframes carregando-categorias {
+  from {
+    background-position: 100% 0;
   }
 
-  .categories__desktop {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    width: 100%;
-  }
-
-  .categories__carousel {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-    padding: 0.575rem 0;
-  }
-
-  .categories__desktop-viewport {
-    position: relative;
-    flex: 1;
-    padding: 0.75rem 0;
-    overflow: visible;
-    cursor: grab;
-  }
-
-  .categories__desktop-viewport:active {
-    cursor: grabbing;
-  }
-
-  .categories__desktop-track {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 1rem;
-    width: 100%;
-    transition:
-      transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 300ms ease;
-    will-change: transform, opacity;
-    user-select: none;
-  }
-
-  .categories__desktop-track.carousel-track--next {
-    animation: desktopTrackNext 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .categories__desktop-track.carousel-track--prev {
-    animation: desktopTrackPrev 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .categories__arrow {
-    display: flex;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 1rem;
-    justify-content: center;
-    align-items: center;
-    flex-shrink: 0;
-    border: none;
-    border-radius: 0.75rem;
-    background: var(--color-primary-medium);
-    box-shadow: 0 0.875rem 1.5rem rgba(62, 58, 168, 0.18);
-    cursor: pointer;
-    transition:
-      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 240ms ease,
-      filter 220ms ease,
-      opacity 220ms ease;
-  }
-
-  .categories__arrow:hover:not(.categories__arrow--disabled) {
-    transform: translateY(-0.12rem);
-    box-shadow: 0 1rem 1.8rem rgba(62, 58, 168, 0.24);
-    filter: brightness(1.03);
-  }
-
-  .categories__arrow img {
-    width: 1.25rem;
-    height: 1.1875rem;
-  }
-
-  .categories__arrow--next img {
-    transform: rotate(180deg);
-  }
-
-  .categories__arrow--disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .category-card {
-    flex: unset;
-    width: 100%;
-    min-height: 8.5rem;
-    padding: 1rem 0.875rem;
-    border-radius: 0.9rem;
-    gap: 0.5rem;
-  }
-
-  .category-card__icon {
-    width: 3.25rem;
-    height: 3.25rem;
-  }
-
-  .category-card h3 {
-    font-size: 0.72rem;
-  }
-
-  .category-card p {
-    font-size: 0.58rem;
-  }
-
-  .section-link {
-    gap: 0.75rem;
-    font-size: 0.875rem;
-  }
-
-  .section-link img {
-    width: 0.5rem;
-    height: 0.75rem;
+  to {
+    background-position: -100% 0;
   }
 }
 
 @media (hover: none) {
-  .category-card:hover,
-  .categories__arrow:hover,
-  .section-link:hover {
+  .categoria:hover,
+  .ver-todas:hover {
     transform: none;
-  }
-
-  .category-card:hover::before {
-    opacity: 0;
-    transform: translateX(-130%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .section-link,
-  .section-link img,
-  .category-card,
-  .category-card::before,
-  .category-card__icon,
-  .categories__arrow,
-  .categories__desktop-track {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-@keyframes desktopTrackNext {
-  0% {
-    opacity: 0.72;
-    transform: translateX(22px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes desktopTrackPrev {
-  0% {
-    opacity: 0.72;
-    transform: translateX(-22px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateX(0);
+  .categoria,
+  .categoria__icone,
+  .categoria__seta,
+  .ver-todas {
+    animation: none;
+    transition: none;
   }
 }
 </style>

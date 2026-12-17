@@ -2,7 +2,11 @@
 import { ref, computed, watch } from 'vue'
 import ModalBase from '@/components/comum/ModalBase.vue'
 import ModalSucesso from '@/components/comum/ModalSucesso.vue'
+import CampoMoeda from '@/components/comum/CampoMoeda.vue'
+import { responderSolicitacao } from '@/services/solicitacoes'
 import type { Solicitacao } from '@/types/solicitacao'
+import { formatarData } from '@/utils/datas'
+import { mensagemDeErro } from '@/utils/erros'
 
 const props = defineProps<{
   aberto: boolean
@@ -11,49 +15,41 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   fechar: []
-  enviado: []
+  enviado: [solicitacao: Solicitacao]
 }>()
 
-const valorEmCentavos = ref(0)
+const valor = ref<number | null>(null)
 const observacoes = ref('')
+const enviando = ref(false)
+const erro = ref('')
 const modalSucessoAberto = ref(false)
 
-const valorFormatado = computed(() => {
-  const centavos = valorEmCentavos.value % 100
-  const reais = Math.floor(valorEmCentavos.value / 100)
-  const reaisStr = reais.toLocaleString('pt-BR')
-  return `${reaisStr},${String(centavos).padStart(2, '0')}`
-})
+const podeEnviar = computed(() => (valor.value ?? 0) > 0 && !enviando.value)
 
-function onValorKeydown(e: KeyboardEvent) {
-  const permitidas = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End']
-  if (permitidas.includes(e.key)) return
-  if (!/^\d$/.test(e.key)) e.preventDefault()
-}
-
-function onValorInput(e: Event) {
-  const input = e.target as HTMLInputElement
-  const digitos = input.value.replace(/\D/g, '')
-  valorEmCentavos.value = parseInt(digitos || '0', 10)
-  input.value = valorFormatado.value
-}
-
-const podeEnviar = computed(() => valorEmCentavos.value > 0)
-
-function enviar() {
-  if (!podeEnviar.value) return
-  modalSucessoAberto.value = true
-  emit('enviado')
-  emit('fechar')
+async function enviar() {
+  if (!props.solicitacao || !podeEnviar.value) return
+  enviando.value = true
+  erro.value = ''
+  try {
+    const atualizada = await responderSolicitacao(
+      props.solicitacao.id,
+      valor.value ?? 0,
+      observacoes.value.trim(),
+    )
+    emit('enviado', atualizada)
+    emit('fechar')
+    modalSucessoAberto.value = true
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível enviar o orçamento.')
+  } finally {
+    enviando.value = false
+  }
 }
 
 function resetar() {
-  valorEmCentavos.value = 0
+  valor.value = null
   observacoes.value = ''
-}
-
-function fecharSucesso() {
-  modalSucessoAberto.value = false
+  erro.value = ''
 }
 
 watch(
@@ -69,6 +65,7 @@ watch(
     :aberto="aberto && !!solicitacao"
     rotulo="Responder solicitação"
     largura="34rem"
+    :fechavel="!enviando"
     @fechar="emit('fechar')"
   >
     <div class="modal-cabecalho">
@@ -82,26 +79,31 @@ watch(
           <div class="info-pair">
             <div class="info-row">
               <dt class="info-label">Solicitante</dt>
-              <dd class="info-value">{{ solicitacao.clienteNome }}</dd>
+              <dd class="info-value info-cliente">
+                <img :src="solicitacao.contratador.foto" alt="" />
+                {{ solicitacao.contratador.nome }}
+              </dd>
             </div>
             <div class="info-row">
-              <dt class="info-label">Data</dt>
-              <dd class="info-value">{{ solicitacao.dataRecebida }}</dd>
+              <dt class="info-label">Recebida em</dt>
+              <dd class="info-value">{{ formatarData(solicitacao.criadaEm) }}</dd>
             </div>
           </div>
           <div class="info-pair">
             <div class="info-row">
               <dt class="info-label">Serviço</dt>
-              <dd class="info-value">{{ solicitacao.servicoSolicitado }}</dd>
+              <dd class="info-value">
+                {{ solicitacao.servico ?? solicitacao.especialidade }}
+              </dd>
             </div>
-            <div v-if="solicitacao.localAtendimento" class="info-row">
+            <div class="info-row">
               <dt class="info-label">Local</dt>
-              <dd class="info-value">{{ solicitacao.localAtendimento }}</dd>
+              <dd class="info-value">{{ solicitacao.bairro }}, {{ solicitacao.cidade }}</dd>
             </div>
           </div>
-          <div v-if="solicitacao.faixaHorario" class="info-row info-row--full">
+          <div class="info-row info-row--full">
             <dt class="info-label">Faixa de horário</dt>
-            <dd class="info-value">{{ solicitacao.faixaHorario }}</dd>
+            <dd class="info-value">{{ solicitacao.horarios.join(', ') }}</dd>
           </div>
           <div v-if="solicitacao.descricao" class="info-row info-row--full info-row--last">
             <dt class="info-label">Descrição</dt>
@@ -115,19 +117,7 @@ watch(
 
         <div class="form-grupo">
           <label class="form-rotulo" for="modal-valor">Valor</label>
-          <div class="input-prefix-wrap">
-            <span class="input-prefix">R$</span>
-            <input
-              id="modal-valor"
-              type="text"
-              inputmode="numeric"
-              :value="valorFormatado"
-              class="valor-input"
-              placeholder="0,00"
-              @keydown="onValorKeydown"
-              @input="onValorInput"
-            />
-          </div>
+          <CampoMoeda id="modal-valor" v-model="valor" class="campo-valor" />
         </div>
 
         <div class="form-grupo">
@@ -145,13 +135,17 @@ watch(
           />
           <div class="contador-caracteres" aria-live="polite">{{ observacoes.length }}/500</div>
         </div>
+
+        <p v-if="erro" class="erro-servidor-texto" role="alert">{{ erro }}</p>
       </div>
     </div>
 
     <div class="modal-rodape">
-      <button class="btn-secundario" type="button" @click="emit('fechar')">Cancelar</button>
+      <button class="btn-secundario" type="button" :disabled="enviando" @click="emit('fechar')">
+        Cancelar
+      </button>
       <button class="btn-primario" type="button" :disabled="!podeEnviar" @click="enviar">
-        Enviar orçamento
+        {{ enviando ? 'Enviando…' : 'Enviar orçamento' }}
       </button>
     </div>
   </ModalBase>
@@ -159,9 +153,9 @@ watch(
   <ModalSucesso
     :aberto="modalSucessoAberto"
     titulo="Orçamento enviado!"
-    subtitulo="Sua proposta foi enviada ao cliente com sucesso."
+    subtitulo="Sua proposta foi enviada ao cliente. Você será avisado quando ele decidir."
     botao-texto="Fechar"
-    @confirmar="fecharSucesso"
+    @confirmar="modalSucessoAberto = false"
   />
 </template>
 
@@ -244,46 +238,21 @@ watch(
   margin: 0;
 }
 
-.input-prefix-wrap {
-  display: inline-flex;
-  align-items: stretch;
-  width: fit-content;
-  height: 40px;
-  overflow: hidden;
-  border: 1.5px solid var(--color-neutral-light-medium);
-  border-radius: var(--raio-campo);
-  background: var(--color-neutral-light-white);
-  transition:
-    border-color 0.22s ease,
-    box-shadow 0.22s ease;
+.campo-valor {
+  max-width: 14rem;
 }
 
-.input-prefix-wrap:focus-within {
-  border-color: var(--color-primary-medium);
-  box-shadow: var(--anel-foco);
-}
-
-.input-prefix {
+.info-cliente {
   display: flex;
   align-items: center;
-  padding: 0 0.75rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--color-neutral-medium);
-  border-right: 1.5px solid var(--color-neutral-light-medium);
-  background: var(--color-neutral-light-lightest);
-  white-space: nowrap;
-  user-select: none;
+  gap: 0.6rem;
 }
 
-.valor-input {
-  padding: 0 0.75rem;
-  font-size: 0.82rem;
-  color: var(--color-neutral-dark);
-  background: transparent;
-  border: none;
-  outline: none;
-  width: 9rem;
+.info-cliente img {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 @media (max-width: 30rem) {
@@ -295,8 +264,7 @@ watch(
 @media (prefers-reduced-motion: reduce) {
   .info-pair,
   .info-row,
-  .proposta-section,
-  .input-prefix-wrap {
+  .proposta-section {
     animation: none !important;
     transition: none !important;
   }

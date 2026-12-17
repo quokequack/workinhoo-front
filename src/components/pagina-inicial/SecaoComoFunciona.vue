@@ -36,418 +36,278 @@ const passos = [
 
 <template>
   <section id="como-funciona" class="como-funciona">
-    <div class="como-funciona-title">
-      <h2 class="como-funciona-titulo">Como funciona</h2>
-    </div>
+    <div class="como-funciona__conteudo">
+      <header class="como-funciona__cabecalho reveal">
+        <span class="como-funciona__eyebrow">Passo a passo</span>
+        <h2>Como <span>funciona</span></h2>
+        <p>Do primeiro clique ao serviço feito, em três passos.</p>
+      </header>
 
-    <template v-for="(passo, i) in passos" :key="passo.numero">
-      <div v-if="i > 0">
-        <img src="@/assets/icons/seta-baixo-circulo.svg" alt="" class="como-funciona-seta" />
-      </div>
-
-      <div
-        class="como-funciona-passo reveal"
-        :class="i % 2 ? 'como-funciona-passo-invertido' : 'como-funciona-passo-normal'"
-      >
-        <div v-if="i % 2" class="como-funciona-imagem-wrapper">
-          <img :src="passo.imagem" :alt="passo.imagemAlt" class="como-funciona-imagem" />
-        </div>
-
-        <div class="como-funciona-conteudo">
-          <span class="como-funciona-numero">{{ passo.numero }}</span>
-          <div class="como-funciona-cabecalho">
-            <div class="como-funciona-icone-wrapper">
-              <img :src="passo.icone" alt="" class="como-funciona-icone" />
+      <ol class="passos">
+        <li
+          v-for="(passo, i) in passos"
+          :key="passo.numero"
+          class="passo reveal"
+          :class="{ 'passo--invertido': i % 2 }"
+        >
+          <div class="passo__texto">
+            <span class="passo__numero">{{ passo.numero }}</span>
+            <div class="passo__titulo">
+              <span class="passo__icone">
+                <img :src="passo.icone" alt="" />
+              </span>
+              <h3>{{ passo.titulo }}</h3>
             </div>
-            <h3 class="como-funciona-subtitulo">{{ passo.titulo }}</h3>
+            <p>{{ passo.descricao }}</p>
           </div>
-          <p class="como-funciona-descricao">{{ passo.descricao }}</p>
-        </div>
 
-        <div v-if="!(i % 2)" class="como-funciona-imagem-wrapper">
-          <img :src="passo.imagem" :alt="passo.imagemAlt" class="como-funciona-imagem" />
-        </div>
-      </div>
-    </template>
+          <span class="passo__marcador" aria-hidden="true"></span>
 
-    <div class="banner reveal">
-      <h2>É prestador de serviço?</h2>
-      <p>
-        <b>Cadastre-se</b> na plataforma e <b>divulgue seus serviços</b> para encontrar novos
-        clientes e aumentar suas oportunidades de trabalho.
-      </p>
-      <div>
-        <img src="@/assets/icons/aperto-de-mao.svg" alt="" />
-      </div>
+          <div class="passo__imagem">
+            <img :src="passo.imagem" :alt="passo.imagemAlt" />
+          </div>
+        </li>
+      </ol>
     </div>
-
-    <img src="@/assets/icons/estrela-decorativa.svg" alt="" class="star-icon" />
   </section>
 </template>
 
 <style scoped>
 .como-funciona {
+  padding: 4rem 0;
+  background: var(--color-neutral-light-white);
+}
+
+.como-funciona__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  width: min(90%, 64rem);
+  margin: 0 auto;
+}
+
+.como-funciona__cabecalho {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
-  background-color: #aebdd526;
-}
-
-.como-funciona-title {
-  background-color: #a6b4ca;
-  width: 100%;
-  padding: 1.5rem 0;
-}
-
-.como-funciona-titulo {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--color-neutral-light-white);
+  gap: 0.9rem;
   text-align: center;
 }
 
-.como-funciona-passo {
+.como-funciona__eyebrow {
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary-lightest) 25%, white);
+  color: var(--color-primary-medium);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.como-funciona__cabecalho h2 {
+  margin: 0;
+  color: var(--color-neutral-dark);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.como-funciona__cabecalho h2 span {
+  color: var(--color-primary-medium);
+}
+
+.como-funciona__cabecalho p {
+  margin: 0;
+  color: var(--color-neutral-light);
+  font-size: clamp(1rem, 1.4vw, 1.1rem);
+}
+
+.passos {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-  width: min(90%, var(--largura-conteudo));
+  gap: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.como-funciona-passo-invertido {
-  flex-direction: column-reverse;
-}
-
-.como-funciona-conteudo {
+.passo {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  width: 100%;
+  gap: 1.25rem;
 }
 
-.como-funciona-numero {
-  display: block;
+.passo__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.passo__numero {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-medium) 0%,
+    var(--color-secondary-medium) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   font-size: 3.5rem;
   font-weight: 800;
-  color: var(--color-neutral-darkest);
   line-height: 1;
-  margin: 0;
+  letter-spacing: -0.04em;
 }
 
-.como-funciona-cabecalho {
+.passo__titulo {
   display: flex;
   align-items: center;
   gap: 0.75rem;
 }
 
-.como-funciona-icone-wrapper {
-  width: 60px;
-  height: 60px;
-  background-color: var(--color-primary-medium);
-  border-radius: 14px;
+.passo__icone {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
   flex-shrink: 0;
-  transition:
-    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.3s ease;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.8rem;
+  background: var(--color-primary-medium);
+  box-shadow: 0 0.6rem 1.2rem rgba(62, 58, 168, 0.28);
 }
 
-.como-funciona-icone-wrapper:hover {
-  transform: scale(1.12) rotate(-5deg);
-  box-shadow: 0 8px 24px rgba(88, 60, 196, 0.35);
+.passo__icone img {
+  width: 1.3rem;
+  height: 1.3rem;
 }
 
-.como-funciona-icone {
-  width: 38px;
-  height: 38px;
-  filter: brightness(0) invert(1);
-}
-
-.como-funciona-subtitulo {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--color-neutral-darkest);
+.passo__titulo h3 {
   margin: 0;
-}
-
-.como-funciona-descricao {
-  font-size: 1rem;
   color: var(--color-neutral-dark);
-  line-height: 1.5;
-  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
-.como-funciona-imagem-wrapper {
-  width: 100%;
-  background-color: var(--color-neutral-light-white);
-  border-radius: 24px;
+.passo__texto p {
+  max-width: 26rem;
+  margin: 0;
+  color: var(--color-neutral-light);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.passo__marcador {
+  display: none;
+}
+
+.passo__imagem {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  box-shadow: 0px 0px 20px 2px #2db4871a;
-  height: 14rem;
-  padding: 1rem;
-  transition:
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.35s ease;
+  padding: 1.5rem;
+  border: 1px solid var(--color-neutral-light-light);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(93, 213, 173, 0.14) 0%, transparent 45%),
+    var(--color-neutral-light-lightest);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.como-funciona-imagem-wrapper:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 20px 40px rgba(45, 180, 135, 0.18);
-}
-
-.como-funciona-imagem {
+.passo__imagem img {
   width: 100%;
-  height: 100%;
+  max-width: 18rem;
+  height: 11rem;
   object-fit: contain;
 }
 
-.como-funciona .banner {
-  background-color: var(--color-primary-medium);
-  width: min(90%, var(--largura-conteudo));
-  border-radius: 24px;
-  box-shadow: 0px 5px 20px 2px #8b8b8b1a;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-  padding: 2rem 1.5rem;
-  margin: 2rem 0;
-}
-
-.como-funciona .banner h2 {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--color-neutral-light-white);
-  text-align: center;
-}
-
-.como-funciona .banner p {
-  font-size: 1rem;
-  font-weight: 400;
-  width: 100%;
-  margin: 0 auto;
-  color: var(--color-neutral-light-white);
-  text-align: center;
-}
-
-.como-funciona .banner div {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: var(--color-neutral-light-white);
-  border-radius: 100%;
-  width: 8rem;
-  height: 8rem;
-  animation: pulse-suave 3s ease-in-out infinite;
-}
-
-.como-funciona .banner div img {
-  width: 8rem;
-  height: 8rem;
-}
-
-.star-icon {
-  margin-bottom: -50px;
-  animation: girar-lento 12s linear infinite;
-  transform-origin: center;
-}
-
-.como-funciona-seta {
-  animation: bounce-down 1.8s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .star-icon,
-  .como-funciona .banner div,
-  .como-funciona > div > img {
-    animation: none !important;
-    transition: none !important;
-  }
+.passo:hover .passo__imagem {
+  transform: translateY(-4px);
 }
 
 @media (min-width: 768px) {
   .como-funciona {
-    gap: 3rem;
+    padding: 5.5rem 0;
   }
 
-  .como-funciona-title {
-    padding: 1.75rem 0;
+  .como-funciona__conteudo {
+    gap: 4rem;
   }
 
-  .como-funciona-titulo {
-    font-size: 2rem;
+  .passos {
+    gap: 4rem;
   }
 
-  .como-funciona-passo {
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 3rem;
-    width: min(90%, var(--largura-conteudo));
+  .passos::before {
+    content: '';
+    position: absolute;
+    top: 2rem;
+    bottom: 2rem;
+    left: 50%;
+    width: 2px;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      var(--color-neutral-light-medium) 12%,
+      var(--color-neutral-light-medium) 88%,
+      transparent 100%
+    );
+    transform: translateX(-50%);
   }
 
-  .como-funciona-passo-invertido {
-    flex-direction: row;
+  .passo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0;
   }
 
-  .como-funciona-numero {
+  .passo__marcador {
+    position: relative;
+    z-index: 1;
+    display: block;
+    justify-self: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 3px solid var(--color-neutral-light-white);
+    border-radius: 50%;
+    background: var(--color-primary-medium);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary-lightest) 35%, white);
+  }
+
+  .passo--invertido .passo__texto {
+    order: 3;
+  }
+
+  .passo--invertido .passo__marcador {
+    order: 2;
+  }
+
+  .passo--invertido .passo__imagem {
+    order: 1;
+  }
+
+  .passo__numero {
     font-size: 4.5rem;
   }
 
-  .como-funciona-icone-wrapper {
-    width: 68px;
-    height: 68px;
-  }
-
-  .como-funciona-icone {
-    width: 44px;
-    height: 44px;
-  }
-
-  .como-funciona-subtitulo {
-    font-size: 1.25rem;
-  }
-
-  .como-funciona-descricao {
-    font-size: 1.1rem;
-  }
-
-  .como-funciona-imagem-wrapper {
-    height: 18rem;
-    max-width: 28rem;
-  }
-
-  .como-funciona .banner {
-    width: min(90%, var(--largura-conteudo));
-    padding: 3rem;
-    gap: 3rem;
-    margin: 3rem 0;
-  }
-
-  .como-funciona .banner h2 {
-    font-size: 2rem;
-  }
-
-  .como-funciona .banner p {
-    font-size: 1.2rem;
-    width: 85%;
-  }
-
-  .como-funciona .banner div {
-    width: 9.5rem;
-    height: 9.5rem;
-  }
-
-  .como-funciona .banner div img {
-    width: 9.5rem;
-    height: 9.5rem;
+  .passo__imagem img {
+    height: 13rem;
   }
 }
 
-@media (min-width: 1280px) {
-  .como-funciona {
-    gap: 3rem;
-  }
-
-  .como-funciona-titulo {
-    font-size: 2rem;
-  }
-
-  .como-funciona-passo {
-    gap: 3rem;
-    max-width: 85%;
-    width: auto;
-  }
-
-  .como-funciona-numero {
-    font-size: 4.5rem;
-  }
-
-  .como-funciona-icone-wrapper {
-    width: 70px;
-    height: 70px;
-    border-radius: 16px;
-  }
-
-  .como-funciona-icone {
-    width: 44px;
-    height: 44px;
-  }
-
-  .como-funciona-subtitulo {
-    font-size: 1.25rem;
-  }
-
-  .como-funciona-descricao {
-    font-size: 1.1rem;
-  }
-
-  .como-funciona-imagem-wrapper {
-    height: 18rem;
-    max-width: 30rem;
-    padding: 1.25rem;
-  }
-
-  .como-funciona .banner {
-    gap: 3rem;
-    padding: 3rem;
-    margin: 3rem 0;
-  }
-
-  .como-funciona .banner h2 {
-    font-size: 2rem;
-  }
-
-  .como-funciona .banner p {
-    font-size: 1.2rem;
-    width: 80%;
-  }
-
-  .como-funciona .banner div {
-    width: 9.5rem;
-    height: 9.5rem;
-  }
-
-  .como-funciona .banner div img {
-    width: 9.5rem;
-    height: 9.5rem;
+@media (hover: none) {
+  .passo:hover .passo__imagem {
+    transform: none;
   }
 }
 
-@keyframes pulse-suave {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-@keyframes girar-lento {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes bounce-down {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(6px);
+@media (prefers-reduced-motion: reduce) {
+  .passo__imagem {
+    transition: none !important;
   }
 }
 </style>

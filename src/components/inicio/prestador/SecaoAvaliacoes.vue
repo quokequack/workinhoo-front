@@ -3,21 +3,33 @@ import SecaoInicio from '@/components/inicio/SecaoInicio.vue'
 import MenuOrdenacao from '@/components/comum/MenuOrdenacao.vue'
 import CarrosselDepoimentos from '@/components/avaliacao/CarrosselDepoimentos.vue'
 import { opcoesOrdemAvaliacoes, useOrdenacaoAvaliacoes } from '@/composables/useOrdenacaoAvaliacoes'
-import { avaliacoes } from '@/mocks/inicioPrestador'
+import EstadoVazio from '@/components/comum/EstadoVazio.vue'
+import type { Avaliacao } from '@/types/prestador'
 
-const { ordem, avaliacoesOrdenadas } = useOrdenacaoAvaliacoes(avaliacoes)
+const props = defineProps<{ avaliacoes: Avaliacao[] }>()
+
+const { ordem, avaliacoesOrdenadas } = useOrdenacaoAvaliacoes(() => props.avaliacoes)
 </script>
 
 <template>
   <SecaoInicio id="avaliacoes">
-    <div class="avaliacoes-toolbar reveal">
-      <MenuOrdenacao v-model="ordem" :opcoes="opcoesOrdemAvaliacoes" />
-    </div>
+    <template v-if="avaliacoes.length > 0">
+      <div class="avaliacoes-toolbar reveal">
+        <MenuOrdenacao v-model="ordem" :opcoes="opcoesOrdemAvaliacoes" />
+      </div>
 
-    <CarrosselDepoimentos
-      class="reveal reveal--delay-1"
-      titulo="O que estão dizendo sobre você"
-      :avaliacoes="avaliacoesOrdenadas"
+      <CarrosselDepoimentos
+        class="reveal reveal--delay-1"
+        titulo="O que estão dizendo sobre você"
+        :avaliacoes="avaliacoesOrdenadas"
+      />
+    </template>
+
+    <EstadoVazio
+      v-else
+      class="reveal"
+      titulo="Você ainda não recebeu avaliações"
+      texto="Conclua seus primeiros serviços pela plataforma e peça para o cliente avaliar o seu trabalho."
     />
   </SecaoInicio>
 </template>

@@ -56,7 +56,7 @@ function changeTab(routeName: string) {
   box-sizing: border-box;
   flex-wrap: wrap;
   align-items: center;
-  animation: surgir 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: surgir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tab-btn {
