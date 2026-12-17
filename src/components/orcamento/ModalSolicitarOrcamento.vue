@@ -160,10 +160,7 @@ function enviar() {
         </div>
 
         <div class="form-grupo">
-          <label class="form-rotulo">
-            Descrição do problema ou necessidade
-            <span class="rotulo-opcional">(opcional)</span>
-          </label>
+          <label class="form-rotulo">Descrição do problema ou necessidade</label>
 
           <textarea
             v-model="descricao"
